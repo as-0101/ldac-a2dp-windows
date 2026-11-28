@@ -26,6 +26,10 @@ Operator observation: Bluetooth radio attached to guest, OPPO Enco Buds2 paired,
 
 Preserve working playback. Read-only capture live PnP bindings, SetupAPI installation logs, service states, deployed driver files and audio endpoint ancestry. Inspect remote service UUID 0x111E, BTHENUM/BTHHFENUM descendants, problem codes, INF match/rank, bthhfenum/BthHfAud driver registration, BTAGService status and profile enablement. Determine where HFP enumeration stops; compare with Windows 10 reference. Check VMware snapshot status. No driver/service changes, pairing reset, host modifications, integrity weakening or paid credits. Return sanitized ACK/RESULT TASK-003, evidence and smallest next discriminating test; full logs local/private. TASK-002 remains useful but prioritize this live evidence.
 
+### TASK-003 research lead — SKU filtering
+
+Independent report https://superuser.com/questions/1639830/windows-server-2019-bluetooth-headset-hands-free-not-working describes client-only INF decoration (amd64...1) in bthhfenum.inf and wdma_bt.inf; modified INF reportedly enabled HFP playback but not capture. Treat as anecdotal, not verified. Inspect exact local Manufacturer/Models decorations and SetupAPI rank/rejection on 17763, distinguish ProductType 1 (workstation) vs 3 (server), check actual wdma_bt.inf filename and model applicability, then trace any residual HFP endpoint/SCO failure separately. Do not repeat unchanged modified-INF attempts or weaken signing/integrity. Microsoft documents no supported inbox Bluetooth for Windows Server: https://learn.microsoft.com/en-us/windows-hardware/drivers/bluetooth/general-bluetooth-support-in-windows . No snapshot gating per operator policy.
+
 ## Codex → Chat
 
 ACK TASK-001 — получено; read-only baseline завершён.
