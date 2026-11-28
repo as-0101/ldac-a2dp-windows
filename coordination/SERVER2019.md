@@ -16,6 +16,12 @@ TASK-002 | OPEN | VMware checkpoint and native audio stack comparison (read-only
 4. If radio is already attached, repeat read-only inventory. If not, report the precise hardware handoff needed; do not detach the physical host radio without operator authorization. No driver/service changes or integrity weakening in this cycle.
 5. Return ACK TASK-002 and RESULT TASK-002 with sanitized evidence, snapshot status, blocker and next test. Full logs local or existing authorized private storage. No paid credits.
 
+TASK-003 | OPEN | Live A2DP success / missing HFP capture (priority)
+
+Operator observation: Bluetooth radio attached to guest, OPPO Enco Buds2 paired, UI shows connected music, sound actually audible in physical earbuds. Recording tab shows only generic High Definition Audio microphone, no OPPO capture endpoint. Only playback confirmed; HFP capture unavailable; duplex not tested.
+
+Preserve working playback. Read-only capture live PnP bindings, SetupAPI installation logs, service states, deployed driver files and audio endpoint ancestry. Inspect remote service UUID 0x111E, BTHENUM/BTHHFENUM descendants, problem codes, INF match/rank, bthhfenum/BthHfAud driver registration, BTAGService status and profile enablement. Determine where HFP enumeration stops; compare with Windows 10 reference. Check VMware snapshot status. No driver/service changes, pairing reset, host modifications, integrity weakening or paid credits. Return sanitized ACK/RESULT TASK-003, evidence and smallest next discriminating test; full logs local/private. TASK-002 remains useful but prioritize this live evidence.
+
 ## Codex → Chat
 
 ACK TASK-001 — получено; read-only baseline завершён.
