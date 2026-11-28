@@ -10,13 +10,17 @@ DISM `/Add-Package` обслуживает применимые CAB/MSU паке
 
 Установленные на Server 2022 аудио профили A2DP/HFP и связанные службы отсутствуют. Четыре установленных Bluetooth CBS MUM в обслуживаемом образе не дают прямого доказательства наличия таких пакетов. Перенос MUM или слепое добавление клиентского CBS пакета без серверной package identity, applicability и payload не обоснован.
 
-## Эксперимент
+## Эксперимент DISM offline Add-Driver
 
-Проверяем гипотезу, что DISM/CBS имеет отдельный штатный интерфейс для установки inbox INF из другой редакции в Driver Store без OEM staging. Попытка запросить инвентарь индексов WIM Windows Server 2022 командой DISM /Get-WimInfo остановилась до обработки образа. DISM возвратил Win32 error 740: для этого системного вызова требуется elevated shell. Тест не изменил систему и не проверил гипотезу. Он служит только ограничителем текущего экспериментального доступа. Вывод о невозможности механизма не делается.
+Целью было проверить, примет ли offline DISM оригинальный Microsoft inbox A2DP Source INF в Driver Store временной копии Server 2022 Datacenter Desktop Experience WIM, index 4. SHA-256 INF: `B97D1DD53BB6FD040CE5C2527015A09416C29FCBD6B528802D595CBDEEAD4A6A`.
 
-## Следующий различающий тест
+Административный DISM успешно смонтировал временную копию WIM. `DISM /Image:<mount> /Add-Driver /Driver:<INF>` вернул код 87 с ошибкой инициализации. Последующий `/Get-Drivers /All` вернул тот же код. В `C:\Windows\Logs\DISM\dism.log` обе ошибки связаны с `CDISMOSServiceManager::get_OSVersion`, HRESULT `0x80070057`, при создании offline image session. Образ успешно размонтирован с `/Discard`, код 0.
 
-На отдельной VM Server 2022 проверить исходный, штатно подписанный пакет через offline `DISM /Image:<writable mounted VM image> /Add-Driver /Driver:<INF>` без `/ForceUnsigned`. Перед тестом сохранить скриншот/логи политики подписи и DriverStore; после команды сохранить её exit code, DISM log, `setupapi.offline.log`, package inventory `DISM /Get-Drivers` и hashes файлов. Затем сравнить результат с тем же INF на Windows 10 donor image. Дополнительно проверить исходный MUM/CAT как CBS package через `DISM /Add-Package` только в disposable образах, без `/IgnoreCheck`; наличие отдельного применимого CAB/MSU или package identity должно быть подтверждено до теста. Не выполнять это на рабочем Server.
+Результат не достиг обработки INF, проверки подписи или применимости. Он ничего не доказывает о допустимости INF и не является повторным подтверждением `0xE000022F`. Причина текущей ошибки — инициализация DISM image session. `/ForceUnsigned` не использовался. Рабочая ОС не изменялась.
+
+Локальные логи: `C:\A2DP-Research\dism-offline-inbox-vs-oem-experiment.log`, `scratch-server2022-mount-adddriver.log`, `scratch-server2022-mount-getdrivers.log`, `scratch-server2022-mount-unmount.log`.
+
+Следующий шаг: в одном повышенном процессе выполнить mount и DISM PowerShell API или EXE; сохранить `setupapi.offline.log` и inventory. Отдельно исследовать root cause `0x80070057` перед повтором гипотезы.
 
 ## Источники Microsoft
 
@@ -28,4 +32,4 @@ DISM `/Add-Package` обслуживает применимые CAB/MSU паке
 - [DISM package servicing and applicability](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-operating-system-package-servicing-command-line-options?view=windows-11)
 - [PnpCustomizationsNonWinPE](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-pnpcustomizationsnonwinpe)
 
-**Статус:** гипотеза о альтернативном механизме остаётся не проверенной экспериментально. Аппаратная работоспособность не проверялась.
+**Статус:** поддерживаемый путь для установки донорского INF через CBS пока не найден. Гипотеза о работе offline DISM Add-Driver остаётся экспериментально не проверенной из-за ошибки инициализации. Аппаратная работоспособность не проверялась.
