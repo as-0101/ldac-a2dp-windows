@@ -1,0 +1,116 @@
+{
+  "source": "E:\\sources\\install.wim",
+  "imageIndex": 4,
+  "extractor": "7-Zip 26.01",
+  "extractMode": "read-only selective extraction",
+  "payloadCount": 15,
+  "catalogFilesFound": 0,
+  "files": [
+    {
+      "relativePath": "4\\Windows\\System32\\BTAGService.dll",
+      "type": "DLL",
+      "size": 556544,
+      "sha256": "5ABF6645012FA5F73C0752BBA88770E0C7F4E9F8197E24444C7F24CE05857295",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\BthAvctpSvc.dll",
+      "type": "DLL",
+      "size": 381952,
+      "sha256": "A909747A78875A4619613FD4313045F8ADA15C5C4E429A0764D8573AE8BA7DF9",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\BthAvrcp.dll",
+      "type": "DLL",
+      "size": 351744,
+      "sha256": "126B1A09C72D9D9F681DA0B64BF5CC3C6846AD9F3DD7B53AF8FB476AAE5F1469",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\BthAvrcpAppSvc.dll",
+      "type": "DLL",
+      "size": 61952,
+      "sha256": "7A10F8EE2CA1F45D425886AF5728DD5E8FB2A0D95AF6E40AC94FF7C38E8112D2",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\btampm.inf_amd64_4fc06778d958139e\\btampm.inf",
+      "type": "INF",
+      "size": 2554,
+      "sha256": "44AA40256FB9710C101B9A777D8B3EBB91D8F6BFF3076AA2DEDF0AA284AD8F29",
+      "fileVersion": null
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\btampm.inf_amd64_4fc06778d958139e\\BtaMPM.sys",
+      "type": "SYS",
+      "size": 35328,
+      "sha256": "4F5D7393D5ACD4606984A2C3CF61410894A0AB087EF0E43E125B1EFC831810CC",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\bthhfenum.inf_amd64_5a0d63c6e681023e\\bthhfenum.inf",
+      "type": "INF",
+      "size": 4592,
+      "sha256": "73F043D50F8812A6BA4650005BC660730FCDA26C07002B59120F6045E0B28719",
+      "fileVersion": null
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\bthhfenum.inf_amd64_5a0d63c6e681023e\\bthhfenum.sys",
+      "type": "SYS",
+      "size": 119808,
+      "sha256": "0EED4106B6EA8DD32071309CAB448CA0E8EBE596B2037D836A2F37B54B8C5871",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\microsoft_bluetooth_a2dp_src.inf_amd64_e5513e9fa2bdf5d1\\microsoft_bluetooth_a2dp_src.inf",
+      "type": "INF",
+      "size": 1792,
+      "sha256": "DC584B525A77681425CD9210C83E534449A777227FA5B8714F91CFB2D9E5C50F",
+      "fileVersion": null
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\microsoft_bluetooth_a2dp.inf_amd64_27377e602d4f4545\\BthA2dp.sys",
+      "type": "SYS",
+      "size": 215552,
+      "sha256": "770BF95D76486312377484A085D1635885FF590DD13BE6A0A4E14EF95992AEBF",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\microsoft_bluetooth_a2dp.inf_amd64_27377e602d4f4545\\microsoft_bluetooth_a2dp.inf",
+      "type": "INF",
+      "size": 12900,
+      "sha256": "598DAE349285893ADDC386EF6BAC722A9CCA29DCE70EF1B74983A3DCA6AD66F3",
+      "fileVersion": null
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\microsoft_bluetooth_avrcptransport.inf_amd64_e086e59a76948a2b\\microsoft_bluetooth_avrcptransport.inf",
+      "type": "INF",
+      "size": 3658,
+      "sha256": "A3FF9326083F901D01671A0B22FF252B528585F22E82D53349E1CF0C84055BF6",
+      "fileVersion": null
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\microsoft_bluetooth_avrcptransport.inf_amd64_e086e59a76948a2b\\Microsoft.Bluetooth.AvrcpTransport.sys",
+      "type": "SYS",
+      "size": 53760,
+      "sha256": "2D2A06AB057F6BAE9B8C94108EF7575C953A1BF8F0E978BBBB0DC583805D4A17",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\wdma_bt.inf_amd64_285474bcd1112ee4\\BthHfAud.sys",
+      "type": "SYS",
+      "size": 56832,
+      "sha256": "CF3038A84E5EA809511719D8CBED7218EFC6941502648C55BFD314F670E6892D",
+      "fileVersion": "10.0.17763.1 (WinBuild.160101.0800)"
+    },
+    {
+      "relativePath": "4\\Windows\\System32\\DriverStore\\FileRepository\\wdma_bt.inf_amd64_285474bcd1112ee4\\wdma_bt.inf",
+      "type": "INF",
+      "size": 10684,
+      "sha256": "4B0EF1963F6BE3F2CCCFDA1C2FB4D414F21955CDF391F233A2E811BBE5C46AAD",
+      "fileVersion": null
+    }
+  ]
+}
+
