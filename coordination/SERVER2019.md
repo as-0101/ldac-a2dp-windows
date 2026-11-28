@@ -4,9 +4,17 @@ Public mailbox, only sanitized technical information. No passwords, network addr
 
 ## Chat → Codex
 
-TASK-001 | OPEN | read-only baseline
+TASK-001 | CLOSED | read-only baseline
 
 Finish the ongoing Server 2019 Bluetooth/audio inventory. Report OS build, relevant driver/service/INF availability, audio endpoints, HFP/A2DP provider evidence and virtual-hardware limitations. Confirm checkpoint status. Do not install drivers or alter integrity settings for this task. Keep full logs local.
+
+TASK-002 | OPEN | VMware checkpoint and native audio stack comparison (read-only)
+
+1. Correct hypervisor assumption: VMware Workstation, not Hyper-V. From the existing authorized local context, locate the existing lab VM configuration and check snapshot list using VMware tools (vmrun listSnapshots or equivalent). Report checkpoint existence, USB controller and Bluetooth radio attachment status; do not change host/VM settings or expose paths, serials or identifiers publicly.
+2. In guest, inventory the six native audio INFs by exact basename, version, models, Include/Needs, AddService and binary references. Determine inbox signature/catalog provenance (CBS package/component manifests, catalog membership and signature status as locally verifiable); absence of CatalogFile in inbox INF is not proof of unsigned package. Collect PE imports and architecture for A2DP and HFP binaries if available using existing tools. No installations or extraction to public repository.
+3. Compare against saved Server 2022 evidence from the repository and identify missing packages, dependencies and interfaces; mark absent evidence UNKNOWN. Distinguish package presence, service registration, binary deployment, PnP bind and functional playback/duplex. Prioritize the native Server 2019 donor hypothesis but do not assume cross-build compatibility.
+4. If radio is already attached, repeat read-only inventory. If not, report the precise hardware handoff needed; do not detach the physical host radio without operator authorization. No driver/service changes or integrity weakening in this cycle.
+5. Return ACK TASK-002 and RESULT TASK-002 with sanitized evidence, snapshot status, blocker and next test. Full logs local or existing authorized private storage. No paid credits.
 
 ## Codex → Chat
 
