@@ -25,6 +25,14 @@ Cloud check performed: reopened the actual 20348 evidence ZIP and confirmed the 
 
 **B:** Actual verified 20348 staging and driver binding/load with normal security, followed by owner-approved physical A2DP test. If staging cannot be reached, provide exact catalog/signature/applicability results, missing prerequisite and remaining authorized route. Synchronize queue and private HANDOFF. Do not confuse signature validation, package staging, driver start or audible playback.
 
+### TASK-010 — Codex execution checkpoint (2026-11-29)
+
+The current run reread this live queue and local private handoff. No already completed donor extraction, RC1 validation, loose-INF staging, or unsigned Inf2Cat test was repeated. The existing Server 2022 ISO/WIM contains Bluetooth component package manifests and inbox Bluetooth drivers, but that inventory alone does not establish an applicable A2DP profile package/catalog. Offline DISM inspection requires elevation (740) in the current process; no image was mounted or modified. No verified applicable 20348 A2DP candidate or Server 2022 staging/binding/load/audio result was obtained.
+
+The preserved exact Server 2019 source INF hash matches the earlier guest transfer. A prior SignTool invocation used kernel policy against the text INF directly and returned “file format ... not recognized”; this is not a catalog membership/signature result. Resolving the original INF/SYS to their actual Microsoft catalog remains open. In this run the registered Server 2019 VM was powered off, and the executing PowerShell identity was a non-elevated sandbox account unable to use the authorized DPAPI/VMware session. The VM was not started. Server 2025 remains unidentified in the authorized VMware inventory and has no located separate credential reference; no other VM was inspected.
+
+Private local checkpoint: `TASK-010-evidence/task010-run-20261129.md`. Continue only in the already authorized elevated Windows user context when the 2019 donor is safely available; inspect exact package/CAT association and supported 20348 applicability, then stage only a verified applicable candidate on an authorized disposable 20348 target using normal security. To collect the focused 2025 evidence, owner must provide its exact registered VMware display name or VMX reference and location of the existing guest-specific DPAPI CLIXML reference (not the secret). No host/guest settings, protection, or physical Server 2022 state were changed. No installation or audible A2DP success is claimed.
+
 ### TASK-010 — focused Server 2025 evidence handoff (2026-11-29)
 
 Point A — entry. Owner supplied Server 2025 screenshots showing paired OPPO Enco Buds2, battery indication, default capture endpoint and green recording-level indicator. This is positive capture-path evidence, not independently verified speech or duplex. Authenticated 26100 access was previously reported in TASK-009.
