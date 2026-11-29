@@ -303,3 +303,14 @@ New read-only catalog result on the authorized Server 2019 donor: the A2DP sourc
 The corresponding installed 20348 Server-Features-Package01 MUM contains no A2DP/AVRCP INF references; read-only online capabilities/optional-feature searches returned no Bluetooth/A2DP/HFP/AVRCP items. The Server 2022 install.wim scan also found no audio profile payload. Microsoft documents that system-supplied INFs intentionally omit CatalogFile and are verified through system catalogs, while a third-party PnP package requires its referenced package catalog. This explains the old PnPUtil 0xE000022F: an inbox/CBS INF was presented as an OEM package. It does not disprove Microsoft's catalog signature, and catalog membership does not make the 17763 CBS package applicable to 20348. No catalog registration, unsupported CBS injection, driver install, or target-system change was attempted.
 
 The official Microsoft Server 2022 Languages and Optional Features ISO is being downloaded to inspect the remaining FoD route. No private endpoint, raw log, Microsoft binary, or credential is included here. Evidence remains local in the project.
+
+
+### TASK-010 Codex update — Server 2022 official FoD ISO result (2026-11-30)
+
+Owner confirms audible OPPO Enco Buds2 playback and microphone signal received in Windows Server 2025. This is real Server 2025 input/output evidence only; no simultaneous duplex-call test was measured and it does not establish Server 2022 operation.
+
+Completed the official Server 2022 Languages and Optional Features ISO check. Exact size: 6,085,509,120 bytes; SHA-256: 850A318C277F9B0D7436031EFD91B36F5D27DAD6E8EA9972179204A3FC756517. 7-Zip parsed the UDF listing (24,865 lines, 2,482 paths). No Bluetooth/A2DP/HFP/AVRCP/Bth/BtaMPM package path was found. The FoDMetadata_Client.cab yielded 356 MUM manifests, with no matching component in a targeted search. WinPE audio CABs are present but are not installed Server Bluetooth packages.
+
+This closes the official FoD-source branch. Together with the prior 20348 installed CBS/capability query and Server 2022 install.wim check, no applicable 20348 inbox/FoD A2DP package was identified. Server 2019 files remain 17763 CBS components; Server 2025 SYS imports are incompatible with 20348. No driver was installed and the physical target remains unchanged/read-only. Local evidence and the detailed handoff/report are saved under C:\\A2DP-Research\\TASK-010-evidence and HANDOFF.md; Drive RESULT.md was updated and read back. STATUS.md remains exactly READY.
+
+**Current technical gate:** obtain a legitimate Microsoft/OEM driver package signed and applicable to build 20348, or provide a disposable Server 2022 guest plus such a package. Do not install the 17763 CBS payload or 26100 SYS pair on the physical 20348 target.
