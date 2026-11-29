@@ -43,3 +43,12 @@ Inf2Cat 10.0.28000.0 x86 ran for ServerFE_X64. Exit -2: signability failed with 
 Sanitized validation result, Inf2Cat log, manifest, and validate.ps1 were uploaded to the private Bluetooth Audio 2022 Drive root. Next concrete blocker: obtain Microsoft-approved redistributable source/mechanism for these original SYS; then get InfVerif via official WDK and rerun. Do not change source SYS or claim CAT trust from generation.
 
 TASK-007 remains active after this priority task; resume from the confirmed HFP PnP matching failure and unsigned staging-copy rejection, without repeating those tests.
+
+
+## TASK-007 alternative test — Windows 10 HFP AG donor (2026-11-29)
+
+Existing Win10 donor microsoft_bluetooth_hfp_ag.inf 10.0.19041.1 models remote HFP UUID 0x111E under undecorated NTamd64 and consumes Common_BthHfEnum_Install from microsoft_bluetooth_hfp.inf. The shared component registers BthHFEnum/BthHFAud and a KS capture interface. This is a plausible model-level alternative to the Server 2019 workstation-only INF, but the donor files are component-store payload, not a standalone signed OEM package.
+
+Original AG/HF/common INF and HFP SYS were copied to guest ProgramData staging only. Standard pnputil /add-driver for the donor AG INF was rejected with “third-party INF does not contain signature information”; packages added 0. No forced bind/catalog injection/security change. HFP node remains on generic signed bth.inf; no capture endpoint. This confirms that a model-compatible INF alone is insufficient: valid package-scoped catalog/signature is the next gate. Do not repeat loose-INF staging. Capture/SCO/duplex remain untested. Exact evidence saved in local HANDOFF.md.
+
+Next: pursue legitimate Microsoft package distribution/authorized signing for exact HFP components, or stop this path if no valid package/signature exists; do not copy/inject the Win10 servicing CAT as though it were an OEM catalog.
