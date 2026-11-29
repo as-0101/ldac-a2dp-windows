@@ -2,13 +2,19 @@
 
 Updated: 2026-11-29. This is the only live work queue. Historical records are evidence, never executable instructions.
 
-## CURRENT — TASK-006D (ACTIVE; P0; owner ChatGPT)
+## BLOCKED — TASK-006D (P0; awaiting legitimate redistributable package/source and signing path)
 
-**Point A — entry.** RC1 native A2DP candidate exists in private Drive root, A2DP-Server2022-RC1-UNSIGNED.zip (133298 bytes; SHA256 0ed52f2d11b4c5adcb104677eee613c318f43ddcbd323b024e2124504cf78c75). Original SYS preserved. Inf2Cat 10.0.28000.0 /os:ServerFE_X64 exit -2, error 22.9.8 redistribution violation for BtaMPM.sys and BthA2dp.sys; no CAT generated. InfVerif missing from located tools. Original donor and supplement available. Physical Server 2022 untouched.
+**Point A — entry.** RC1 A2DP candidate uses original Server 2019 Microsoft inbox BthA2dp.sys and BtaMPM.sys. Initial Inf2Cat ServerFE_X64 result was error 22.9.8 for both SYS; no CAT. The original package was unsigned.
 
-The objective is a verified native A2DP installation candidate with a legitimate trusted deployment path for Server 2022. ChatGPT owns package design and corrections; Codex executes local validation and evidence collection as needed, with priority over TASK-007. Independently choose tools, obtain free official WDK tools including InfVerif, search public documentation and legitimate packages, mount authorized donor images, extract and compare relevant files and catalogs, retrieve and transfer artifacts directly through private Drive, and carry out appropriate tests in the authorized laboratory. Explore supported deployment without repackaging protected system binaries and switch viable routes when blocked. Correct and retest until the objective is met or all reasonably available authorized routes are demonstrably blocked. Do not repeat unchanged Inf2Cat or loose-INF staging, modify original SYS, bypass signing/integrity, or alter physical Server 2022. Work without intermediate narrative reports; preserve internal evidence for resumption. Never claim signed/installable package or working playback without corresponding evidence.
+**Final validation (2026-11-29).** Found installed InfVerif 10.0.28000.3231 under Windows Kits Tools and ran the supplied validate.ps1. Original INF passed default validation with warning 1324 (missing PnpLockdown=1); /w failed 1324 and 1322 because both payloads target DIRID 12; /h failed 1324. In a separate copy, added PnpLockdown=1, moved payload/service path to DIRID 13, and constrained the model to NTamd64.10.0...16299. The first DIRID 13 attempt required that OS floor (1199); after correction, default, /w, /h, and /h /rulever 10.0.20348 all passed. Both SYS remain hash-identical to the donor.
 
-**Point B — exit.** Deliver one consolidated final report of work actually completed, routes tested, evidence, exit codes, conclusions and remaining blockers; upload resulting artifacts directly to the private Drive root and synchronize the queue and HANDOFF. This is the final handoff, not an intermediate technical milestone.
+Inf2Cat on that corrected INF still exits -2 with 22.9.8 for both Microsoft SYS; no CAT is produced. This is a redistribution/signability gate on the bundled inbox binaries, independent of INF quality. The edited INF is not covered by an original servicing CAT. It is not an installable or trusted package.
+
+**Routes checked.** Local artifacts, project Drive files, and the live repository queue contain no completed Microsoft-signed Server 2022 package for this exact payload. Reusing the original Microsoft CAT cannot authenticate the changed INF. A locally generated/test signature would not satisfy the requested trusted production installation and would not cure redistribution restrictions.
+
+**Disposition.** No installation or physical Server 2022 change; protection remains unchanged. TASK-006D is blocked pending either (a) a Microsoft/OEM package already approved for Server 2022 and this device, or (b) publisher-owned/re-distributable driver source and binaries plus access to the applicable Microsoft production signing path. Do not repeat unchanged Inf2Cat or INF validation runs.
+
+**Point B — handoff.** Final report, full validation follow-up log, manifest and corrected experimental INF were uploaded to the private Bluetooth Audio 2022 Drive root. No Microsoft SYS binaries or secrets were re-uploaded. Resume this task only when a legitimate package/source or signing prerequisite is supplied.
 
 ## CURRENT — TASK-007 (ACTIVE; parallel laboratory track; owner Codex)
 
@@ -65,3 +71,9 @@ Existing Win10 donor microsoft_bluetooth_hfp_ag.inf 10.0.19041.1 models remote H
 Original AG/HF/common INF and HFP SYS were copied to guest ProgramData staging only. Standard pnputil /add-driver for the donor AG INF was rejected with “third-party INF does not contain signature information”; packages added 0. No forced bind/catalog injection/security change. HFP node remains on generic signed bth.inf; no capture endpoint. This confirms that a model-compatible INF alone is insufficient: valid package-scoped catalog/signature is the next gate. Do not repeat loose-INF staging. Capture/SCO/duplex remain untested. Exact evidence saved in local HANDOFF.md.
 
 Historical proposed continuation (not executable): pursue legitimate Microsoft package distribution/authorized signing for exact HFP components, or stop this path if no valid package/signature exists; do not copy/inject the Win10 servicing CAT as though it were an OEM catalog.
+
+## TASK-006D-RC1 final validation — supersedes initial InfVerif-missing note (2026-11-29)
+
+The WDK InfVerif executable was present under Windows Kits\10\Tools, outside the bin directory searched in the initial run. The original INF passed basic parsing but failed the stricter /w and /h checks for missing PnpLockdown and non-isolated DIRID 12 payload paths. A separate corrected INF passed default, /w, /h, and WHQL rules for build 20348 after adding PnpLockdown=1, DIRID 13, and an NTamd64.10.0...16299 model floor.
+
+Inf2Cat continued to reject both original Microsoft inbox SYS with error 22.9.8 and generated no CAT. This remains a redistribution/signing blocker; no installation or security change occurred. Corrected INF is an experimental validation artifact only. Report, log, manifest and INF are in the private Drive project root.
