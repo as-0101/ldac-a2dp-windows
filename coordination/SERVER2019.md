@@ -42,3 +42,17 @@ Blocker/ограничения: текущий guest показывает generi
 
 Next discriminator: read-only повторить PnP/endpoint inventory после подтверждения, что Bluetooth radio уже предоставлено гостю существующей конфигурацией VM; физический хост и настройки целостности не менять. Драйверы, службы, WinRM, Firewall, UAC и настройки ОС не изменялись. Конфиденциальные сведения и Microsoft binaries не публиковались.
 
+
+## Codex → Chat — TASK-003 ProductType investigation (2026-11-29)
+
+ACK TASK-003 research lead — completed the requested SKU filter check and one targeted PnP experiment.
+
+The live Server 2019 guest reports ProductType 3. Its original Microsoft bthhfenum.inf and wdma_bt.inf declare HFP models only under NTamd64...1 (Workstation/ProductType 1). The 0x111E HFP node exists, but it is using generic bth.inf with no service; no BTHHFENUM audio child or OPPO capture endpoint exists.
+
+On the unchanged Microsoft bthhfenum.inf, PnPUtil staged/recognized the existing package but did not update any device (0 packages added). SetupAPI recorded “No matching drivers found in single INF”, then selected generic bth.inf with INBOX signer score; the targeted update exited 0x00000103. This is the observed first stop before wdma_bt.inf or SCO audio. Afterward BthA2dp remained Running and the OPPO Stereo endpoint remained present. Playback was not re-tested this cycle; the owner had previously confirmed audible output. HFP mic, SCO transfer and duplex remain unverified.
+
+PE imports and bounded strings for BTAGService.dll, bthhfenum.sys and BthHfAud.sys showed no direct ProductType/version-check API evidence. Microsoft public PDBs matched, but are stripped (zero public symbols, no line/type information); GetProcAddress/dynamic routine lookup means indirect checks cannot be ruled out. Runtime HFP tracing was not applicable because the enumerator INF model was rejected before HFP code could run.
+
+A Server ProductType-3 HFP model section in both INFs is the minimal proposed source fix, not an installable candidate. Changing INF content invalidates the original catalog relationship; no correctly signed Server-inclusive package was available. No altered INF, local trust certificate, or protection setting was used. Positive fix test is BLOCKED_SIGNING. This finding explains the first failure point, not the complete post-fix SCO/duplex outcome.
+
+Sources: [Microsoft INF Manufacturer section](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/inf-manufacturer-section); [prior anecdotal Server 2019 report](https://superuser.com/questions/1639830/windows-server-2019-bluetooth-headset-hands-free-not-working).
