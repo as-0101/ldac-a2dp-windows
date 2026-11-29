@@ -1,3 +1,19 @@
+# Bluetooth Audio Server 2022 — START HERE v3
+Updated 2026-11-29. This router supersedes all older task priorities below. Operator decisions govern scope.
+
+## Mandatory startup
+Every new chat or scheduled run opens the single live coordination queue first: https://github.com/as-0101/ldac-a2dp-windows/blob/coordination/server2019/coordination/SERVER2019.md . Old NEXT_ACTIONS, CI, Notion and library materials are historical evidence, not competing active queues.
+
+P0: native A2DP playback on Server 2022 using original working Server 2019 donor packages. HFP is parked until operator decision. No independent driver development or unrelated research. Preserve original SYS and INF/CAT wherever possible. Verify catalog membership, package applicability, signature policy, actual bind/load and human playback separately.
+
+ChatGPT coordinates, analyzes and requests artifacts; local Codex executes PowerShell/WinRM and uploads files directly to the existing private Google Drive project root. Never use operator as file courier. Direct folder listing (fetch) is preferred over search indexing for newly uploaded files. Exact private Drive folder URL is in the private Project Source/local configuration. No proprietary binaries, private network identifiers, credentials or private links in public GitHub.
+
+Server 2019 is disposable: no snapshots or cleanup for tidiness. Physical Server 2022 read-only collection permitted; modifications require explicit operator permission. No integrity weakening, paid credits or new CI until approved free quota. Keep existing hourly automations, no duplicates. Do not claim scheduled or local execution without evidence. Use existing authorized context; batch remote operations in one PSSession. Save meaningful checkpoints; no empty commits or repeated failed experiments.
+
+Checkpoint 2026-11-29: original donor and supplement archives retrieved via direct Drive handoff, both ZIP CRC checks passed. Three INF, original SYS, two Microsoft CATs, target ks.inf/wdmaudio.inf received. Target deployment and sound UNTESTED. Read live queue for next action.
+
+## Historical START_HERE v2 and prior evidence (NOT ACTIVE INSTRUCTIONS)
+
 # Bluetooth Classic on Windows Server 2022 — START HERE v2
 Updated: 2026-11-25. Repository: https://github.com/as-0101/ldac-a2dp-windows
 Canonical GitHub branch: `docs/project-source-reorg`. This Project Source is a compact navigation and verified-state snapshot; consult live CI/logs before acting.
