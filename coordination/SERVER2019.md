@@ -33,3 +33,13 @@ Read-only PnP/SetupAPI inspection confirms the selected OPPO HFP UUID 0x111E dri
 BTAGService is Running, Manual, exit code 0; this only establishes service process availability. No BTHHFENUM child or OPPO Capture Endpoint; HFP RFCOMM SLC, SCO, and duplex remain untested. No install was repeated and no guest changes made in this cycle. Exact local evidence and continuation are in HANDOFF.md.
 
 Next: locate legitimate Microsoft-signed Server/ProductType 3 HFP applicability evidence/package from existing sources; do not edit INF or force-bind unsupported/unsigned packages. Compare authorized Windows 10 HFP donor only if available.
+
+## TASK-006D-RC1 — validation result (2026-11-29)
+
+Archive was fetched from the private project Drive root and extracted locally to C:\\A2DP-Research\\RC1. Candidate manifest hashes/sizes were checked; BtaMPM.sys and BthA2dp.sys match the preserved original Server 2019 donor hashes. INF declares A2DP Sink model UUID 0x110B, BthA2dp service, CopyFiles for both SYS, Include ks.inf/wdmaudio.inf, Needs KS.Registration/WDMAUDIO.Registration/mssysfx.CopyFilesAndRegister, and KSCATEGORY_AUDIO SRC/SNK interfaces. No install was performed.
+
+Inf2Cat 10.0.28000.0 x86 ran for ServerFE_X64. Exit -2: signability failed with error 22.9.8 Windows 10/Windows Server 10 file redistribution violation for btampm.sys and btha2dp.sys. No warnings; CAT was not generated. InfVerif.exe is absent from the located WDK bins, so validate.ps1 could not complete its first stage. No official WDK was installed in this cycle. Physical Server 2022 and protection settings unchanged. Candidate remains unsigned and blocked from catalog generation as-is; physical staging/binding/load/playback untested.
+
+Sanitized validation result, Inf2Cat log, manifest, and validate.ps1 were uploaded to the private Bluetooth Audio 2022 Drive root. Next concrete blocker: obtain Microsoft-approved redistributable source/mechanism for these original SYS; then get InfVerif via official WDK and rerun. Do not change source SYS or claim CAT trust from generation.
+
+TASK-007 remains active after this priority task; resume from the confirmed HFP PnP matching failure and unsigned staging-copy rejection, without repeating those tests.
