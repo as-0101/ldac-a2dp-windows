@@ -2,6 +2,9 @@
 
 Updated: 2026-11-29. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## Resume guard — mandatory
+Live task state in this file supersedes every local HANDOFF, old chat, automation prompt and archival task. TASK-006A/B/C (donor extraction, original catalogs, Drive transfer) are CLOSED; do not restart provenance inventories, extract the same files, search for already delivered CATs or repeat ZIP verification unless a concrete new discrepancy is identified. The original donor and supplement are already delivered. RC1 validation is complete; InfVerif passed on the corrected INF, Inf2Cat rejected the bundled inbox SYS with 22.9.8. No unchanged retest. For any scheduled Codex run, read the live queue before local HANDOFF; if stale, use HANDOFF only as evidence and synchronize the resume pointer. Continue the current authorized task, not the older task embedded in a schedule or chat. If a new route is needed, use the A → B contract; do not close the overall objective merely because RC1 repackaging is blocked.
+
 ## BLOCKED — TASK-006D (P0; awaiting legitimate redistributable package/source and signing path)
 
 **Point A — entry.** RC1 A2DP candidate uses original Server 2019 Microsoft inbox BthA2dp.sys and BtaMPM.sys. Initial Inf2Cat ServerFE_X64 result was error 22.9.8 for both SYS; no CAT. The original package was unsigned.
@@ -42,7 +45,7 @@ A targeted read-only WinRM inspection confirms Bluetooth radio, paired OPPO PnP 
 Historical proposed continuation (not executable): inspect current HFP selected driver detail, relevant SetupAPI section, and BTAGService event/error evidence in one approved WinRM session. Confirm whether paired HFP record remains advertised. Do not reinstall unchanged INF. Search for signed Server/ProductType 3 package/documented SKU restriction; compare Windows 10 donor only if accessible. If no viable candidate, state exact blocker and required legitimate package/signature.
 
 ## Completed/parked
-TASK-001 CLOSED; TASK-002 SUPERSEDED; TASK-003 CLOSED diagnostic baseline; TASK-004/005 historical; TASK-006A/B/C closed; TASK-006D active; TASK-007 active.
+TASK-001 CLOSED; TASK-002 SUPERSEDED; TASK-003 CLOSED diagnostic baseline; TASK-004/005 historical; TASK-006A/B/C closed; TASK-006D RC1 repackaging BLOCKED; TASK-007 active.
 
 
 ## TASK-007 update — selected driver root cause (2026-11-29)
