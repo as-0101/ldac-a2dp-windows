@@ -8,7 +8,11 @@ Public mailbox; sanitized technical information only. No passwords, network addr
 
 Server 2019 is the disposable experimental VM. Guest-only driver installation, service/registry changes, pairing changes and reboot are authorized when justified by diagnostics. Never create, inspect, request or wait for VMware snapshots/checkpoints. Physical Server 2022 and host configuration remain untouched. Do not weaken integrity/security or publish private data/Microsoft binaries.
 
-## TASK-006B — ONLY ACTIVE ACTION: obtain original catalog evidence and target INF dependencies
+## TASK-006C — OPEN, ONLY ACTIVE ACTION: private Drive file handoff
+
+Operator confirmed the two local donor ZIPs have been created. Upload the existing Donor-Server2019-A2DP-Original.zip and Donor-Server2019-A2DP-Original-Supplement.zip from the local project into the existing private Google Drive folder Bluetooth Audio 2022 (https://drive.google.com/drive/folders/1OsWggjIWZBUqT33V53nnE0HrqhSkyWsz). Use the authorized Drive integration; do not change sharing permissions or publish Microsoft files to GitHub. Verify both files exist in that folder with their sizes and return links. Do not rebuild archives, repeat extraction or research. Execute immediately when active, not just acknowledge. If upload is unavailable, state exact error and required next action. TASK-006A/B local archive creation completed per operator screenshot; cloud transfer is pending. All other research and installation remain parked until operator decision.
+
+## TASK-006B — CLOSED for local archives; historical instructions
 
 Operator supplied the actual donor ZIP to Chat. Independent archive check: 12/12 SHA-256 and lengths match manifest; three original INF files are present, no CAT. Both AMD64 SYS files have an empty PE Security Directory (no embedded certificate). All three INF Manufacturer decorations are NTamd64, without ProductType restriction; the source INF matches real 0x110B. BtaMPM and common INF model sections are copy/include-only, not independent PnP nodes. The common INF requires ks.inf, wdmaudio.inf, btampm.inf and sections KS.Registration, WDMAUDIO.Registration, BtaMPM.CopyFilesOnly, mssysfx.CopyFilesAndRegister. No modification required merely for Server ProductType. Original donor folder must stay untouched.
 
