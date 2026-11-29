@@ -8,14 +8,17 @@ Updated: 2026-11-29. This is the **only live work queue**. Read this file at eve
 - Determine exact file/catalog membership, INF dependency closure, package applicability and legitimate deployment requirements. Preserve original bytes; distinguish DriverStore payload and active driver versions. Generate a new CAT only if justified by evidence; generation alone does not establish trust.
 - ChatGPT retrieves archives directly from the private project Drive root with folder fetch (not search index, not Artifacts); opens the actual bytes and validates the evidence. If Windows-specific checks or additional files are needed, issue a specific Codex task here with an objective output and authorized scope.
 - Deliver a minimal native A2DP candidate and its validation status, or the exact technical blocker. Physical Server 2022 staging, binding, load and audible playback remain **UNTESTED**.
-- **Codex:** no new local experiment is assigned at this checkpoint. Read this queue at each existing scheduled run; do not repeat the completed handoff or start parked tasks. Once ChatGPT posts a concrete local action, execute it rather than merely acknowledge it.
+- **Codex:** independently owns TASK-007 below; additional A2DP evidence requests from ChatGPT take precedence if necessary. Do not repeat completed handoff.
+
+## CURRENT — TASK-007 (ACTIVE, parallel laboratory track)
+**Owner: Codex. Operator authorized 2026-11-29.** Investigate native Bluetooth HFP microphone on disposable Server 2019 (17763.9487), while ChatGPT independently owns TASK-006D. Do not change physical Server 2022 or preserved A2DP payload. Use earlier TASK-003/004/005 negative evidence; do not repeat unchanged installs. Trace SDP/PnP, HFP Audio Gateway, RFCOMM/SCO and audio endpoint publication; identify first failing link. Compare the known Workstation-only HFP INF models, actual services, original catalog and dependencies to accessible legitimate Windows 10 donor. A wired/virtual capture endpoint proves only that basic capture works, not HFP transport. Prefer native supported/signed paths, execute evidence-driven guest-only experiments, no integrity weakening. Verify actual capture/duplex when possible, or report exact blocker. Upload required files to private Drive root, record sanitized evidence and next action here. No idle repetition, alternative-driver development or new schedules. TASK-004/005 remain historical; TASK-007 is the only active Codex track. Preserve TASK-006D as independent P0 and avoid conflicting operations.
 
 ## Permanent operating rules
 - ChatGPT is technical lead; local Codex is executor (operator-selected GPT-6 Luna Medium). Operator is not a file courier. Direct private Drive transfer in both directions; verify files and sizes, preferably SHA-256. Use the private project source/local configuration for folder location; never publish private links, network identifiers, credentials, raw private logs or Microsoft binaries here.
 - Server 2019 is a disposable VM and verified A2DP donor. Guest experiments, necessary installations and reboots permitted. No snapshots or housekeeping solely for tidiness. Preserve original donor payload and evidence. Batch related commands in one authorized PowerShell process and PSSession; no DPAPI sandbox retries or credential/security bypass.
 - Physical Server 2022: relevant read-only collection allowed; OS/configuration changes only after explicit operator authorization. No weakening integrity, unsupported protected database injection, new CI, paid credits or duplicate schedules.
 - Existing hourly runs remain; GitHub is a queue, not a wake-up mechanism. Do not overlap active experiments. Persist meaningful checkpoints, exact evidence, exit codes and next unexecuted action in local HANDOFF.md and sanitized status here. Use [skip ci]. No fabricated results, idle work or redundant tests.
-- P0: original native A2DP playback on Server 2022. P1: HFP and microphone later, only after operator decision. No alternative architecture without authorization.
+- P0: original native A2DP playback on Server 2022. P1: HFP and microphone research on Server 2019 now explicitly authorized in parallel; deployment on Server 2022 remains later. No alternative architecture without authorization.
 
 ## Completed and parked milestones (status only)
 | ID | Status | Evidence summary |
@@ -27,6 +30,7 @@ Updated: 2026-11-29. This is the **only live work queue**. Read this file at eve
 | TASK-006A/B | CLOSED | Original donor payload and catalog supplement collected. |
 | TASK-006C | CLOSED | Direct Drive handoff verified. |
 | TASK-006D | ACTIVE | ChatGPT analyzes received packages. |
+| TASK-007 | ACTIVE | Codex investigates HFP on Server 2019 only. |
 
 ## Historical archive — reference only
 [Complete former coordination record (immutable commit)](https://github.com/as-0101/ldac-a2dp-windows/blob/c53fc7b8b4e914232385d9331d158169c6cc442c/coordination/SERVER2019.md). Retained in Git history; do not execute obsolete instructions. Private values already present in historical revisions are not reproduced in the live file.
