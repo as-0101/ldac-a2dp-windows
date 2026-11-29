@@ -19,6 +19,14 @@ Inf2Cat on that corrected INF still exits -2 with 22.9.8 for both Microsoft SYS;
 
 **Point B — handoff.** Final report, full validation follow-up log, manifest and corrected experimental INF were uploaded to the private Bluetooth Audio 2022 Drive root. No Microsoft SYS binaries or secrets were re-uploaded. Resume this task only when a legitimate package/source or signing prerequisite is supplied.
 
+## CURRENT — TASK-008 (P0 native A2DP alternative; owner ChatGPT; independent of HFP)
+
+**Point A — entry.** RC1 repackaging is blocked, not the native A2DP objective. Existing donor and catalogs are preserved. Microsoft documents Bluetooth audio support in Server 2025 and a version-matched Server 2022 Languages and Optional Features ISO. These are distinct research routes, not verified installable candidates.
+
+Determine whether a genuine unchanged Microsoft package or supported servicing mechanism exists for build 20348. Compare package identities, version, SKU applicability, signatures and dependencies in legitimate 20348 media/optional features and, as comparative evidence only, Server 2025. Consult https://learn.microsoft.com/en-us/windows-server/get-started/whats-new-windows-server-2025 and https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-v2--capabilities and https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-operating-system-package-servicing-command-line-options . Public Intel downloads list Windows 10/11, not proven full Server 2022 audio profile support; a radio driver is not an A2DP stack. Search exact package identities or existing local inventory rather than assuming cross-version compatibility. No IgnoreCheck, unsupported CBS injection, protection changes or host installation. Use existing authorized images only; no paid resources. ChatGPT leads this research; Codex continues TASK-007, and only undertakes distinct local A2DP evidence collection if a concrete handoff is assigned. Do not re-run RC1 validation. Current evidence is documentation only, no package extracted or installed yet.
+
+**Point B — exit.** Record supported applicable package and evidence, or concrete reasons for rejecting each investigated path, and transfer any authorized artifacts. Physical playback remains UNTESTED.
+
 ## CURRENT — TASK-007 (ACTIVE; parallel laboratory track; owner Codex)
 
 **Point A — entry.** Disposable Server 2019 build 17763.9487, existing authorized WinRM. HFP UUID 0x111E discovered but bound to generic bth.inf; original HFP INF models restricted to workstation ProductType. BTAGService running; no HFP child or capture endpoint. Prior unchanged INF and Win10 loose-INF staging attempts rejected; do not repeat them. Preserve existing A2DP donor.
