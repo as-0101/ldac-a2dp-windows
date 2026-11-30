@@ -346,3 +346,14 @@ Next required action: owner manually send one keyboard input to advance the isol
 Queue and private HANDOFF agree: the isolated Server 2022 test guest has reached Windows Setup but is not yet installed. It requires one owner keyboard input in the VM window; no newer Setup result is available. Local log/capture timestamps have not advanced since the previous evidence, and do not prove VM power state. No UI/key or VMware lifecycle action was attempted; no other VM was inspected.
 
 After the owner advances Setup, verify completed Server 2022 build 20348 and normal Code Integrity before candidate work. Continue only through a supported signing/staging path; no driver staging, binding/load, or audio transfer has occurred. The physical Server 2022 remains untouched. Detailed private checkpoint: TASK-010-evidence/task010-run-20261130-0500.md. No completed CBS/FoD/image package scans were repeated.
+
+
+### TASK-010 — single-ISO setup route checkpoint (2026-11-30)
+
+Built a local-only Server 2022 test ISO with Windows IMAPI2FS/UDF 1.02 so Setup and its answer file can use one optical device. ISO9660/Joliet creation exceeded its large-file limit on install.wim; UDF-only creation succeeded. An El Torito probe exposed floppy emulation when Emulation was set before AssignBootImage; setting it after assignment yielded an EFI (platform 0xEF), valid checksum/key, bootable entry with media type 0 (no emulation). Full archive integrity check passed and the extracted answer-file hash matched the local source. The final ISO has not been boot-tested, so unattended setup is not yet established.
+
+The ISO and answer file remain local-only because the answer file contains a temporary test-VM credential. The credential was not put in project cloud storage. Original Server 2022 ISO was read-only and unchanged. No A2DP driver was staged, bound, loaded, or tested for audio.
+
+Alternative Intel btmaux.inf lead screened against Intel's official package record: package 21.40.5 is Windows 7-only and adapter-specific, so it is not an applicable Server 2022/build 20348 candidate. No download or installation was attempted. Source: https://www.intel.com/content/www/us/en/download/16806/intel-wireless-bluetooth-for-windows-7.html
+
+A narrowly scoped elevated read-only process query and vmrun confirmed the disposable project Server 2022 VM is running. Its VMX was not edited; the new ISO was not attached. WinPE has no VMware Tools, and this execution context could not capture/control the elevated VMware window. Next gate: owner advances Setup or powers off only this disposable test guest; once shutdown is verified, attach the single-ISO build and verify Server 2022 build/Code Integrity. No changes to physical Server 2022.
