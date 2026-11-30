@@ -357,3 +357,10 @@ The ISO and answer file remain local-only because the answer file contains a tem
 Alternative Intel btmaux.inf lead screened against Intel's official package record: package 21.40.5 is Windows 7-only and adapter-specific, so it is not an applicable Server 2022/build 20348 candidate. No download or installation was attempted. Source: https://www.intel.com/content/www/us/en/download/16806/intel-wireless-bluetooth-for-windows-7.html
 
 A narrowly scoped elevated read-only process query and vmrun confirmed the disposable project Server 2022 VM is running. Its VMX was not edited; the new ISO was not attached. WinPE has no VMware Tools, and this execution context could not capture/control the elevated VMware window. Next gate: owner advances Setup or powers off only this disposable test guest; once shutdown is verified, attach the single-ISO build and verify Server 2022 build/Code Integrity. No changes to physical Server 2022.
+
+
+### TASK-010 — boot attempt with single-ISO UDF test media (2026-11-30)
+
+The graceful stop of the exact disposable test VM did not complete without VMware Tools, so only that Server 2022 test VM was powered off via vmrun hard (authorized isolated guest experiment). vmrun then listed the target as stopped while the other three guests remained running. A local .pre-v3.bak was made; exactly one VMX setting (ide1:0.fileName) was changed to the locally integrity-checked UDF v3 ISO. UEFI, Secure Boot=TRUE, connected CD, floppy disabled and other settings were preserved. vmrun start ... nogui returned 0 and the exact VM path is running.
+
+Evidence limits: VMware startup and CD reads appear in the VM log, but no guest Windows Setup, unattended answer-file application, Server build, Code Integrity, driver staging, A2DP load, or audio was confirmed. Guest Tools heartbeat timed out, and no guest IP/status is available; disk timestamp did not establish setup progress. Physical Server 2022 was not changed. Next: obtain a visual/guest signal for this exact VM or verify setup completion by a supported guest channel, then check build/Secure Boot/CI before any A2DP candidate work. Do not touch the other guests.
