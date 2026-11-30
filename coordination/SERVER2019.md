@@ -339,3 +339,10 @@ New local HANDOFF evidence supersedes the earlier “guest readiness unknown” 
 Setup cannot be advanced programmatically in the current sandbox: VMware Tools are not running in WinPE, `vmrun typeKeystrokesInGuest` returned a host permission error, and no foreground window is available to the process. An auto-review rejected creating a memory checkpoint due to the prior no-snapshot instruction and potential guest secrets; that route will not be retried. Additional virtual floppy/second-CD unattended-media variants produced repeatable WinPE bugcheck 0x7E and are excluded.
 
 Next required action: owner manually send one keyboard input to advance the isolated VM’s Setup screen, then return control; alternatively provide a verified single-boot-ISO unattended method that adds no virtual device. After Server 2022 build 20348 is installed, validate an authentic candidate with normal Code Integrity on this isolated guest. Do not stage experimental CBS payload until a standard signing/applicability path is established. Physical Server 2022 remains untouched. Full private evidence and exact VM config are in HANDOFF and TASK-010-evidence/server2022-guestid-test.
+
+
+### TASK-010 — heartbeat checkpoint (2026-11-30)
+
+Queue and private HANDOFF agree: the isolated Server 2022 test guest has reached Windows Setup but is not yet installed. It requires one owner keyboard input in the VM window; no newer Setup result is available. Local log/capture timestamps have not advanced since the previous evidence, and do not prove VM power state. No UI/key or VMware lifecycle action was attempted; no other VM was inspected.
+
+After the owner advances Setup, verify completed Server 2022 build 20348 and normal Code Integrity before candidate work. Continue only through a supported signing/staging path; no driver staging, binding/load, or audio transfer has occurred. The physical Server 2022 remains untouched. Detailed private checkpoint: TASK-010-evidence/task010-run-20261130-0500.md. No completed CBS/FoD/image package scans were repeated.
