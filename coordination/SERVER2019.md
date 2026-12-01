@@ -2,6 +2,10 @@
 
 Updated: 2026-11-29. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## OWNER DISPATCH — build while operator provisions test guest (2026-12-01)
+
+Owner will manually provision one Server 2022 20348 Desktop Experience guest and notify when ready. Stop VM provisioning and blocked remote-access retry loops; no guest is a prerequisite to compilation. Owner intends to remove the redundant VM himself; agents must not delete it or depend on it. Preserve shared research evidence. Continue existing BC1 build from actual checkpoint, use delivered SBC 2.1 fallback where necessary, finish matched x64 SYS/INF/CAT/service/DLL and verify package/imports/ABI/rate, prepare reproducible normal installation candidate and documented test-signed package (local package signing only, no trust-store/boot changes), uninstall/rollback and concise deployment instructions. Deliver actual verified artifacts and logs through private Drive; no installation or execution of research driver until owner authorizes. If a concrete build failure occurs, resolve it via permitted alternatives rather than waiting for VM. No new CI, paid resources, duplicate heartbeat or speculative source revisions. Prioritize this deliverable over infrastructure review; owner will signal guest readiness separately. Do not report setup loops as progress.
+
 ## OWNER INFRASTRUCTURE REVIEW — one usable 20348 test guest (2026-12-01)
 
 Owner reports two experimental Server 2022 guests, one incomplete and another inaccessible, and offers to manually provision one working Server 2022 guest with PowerShell Remoting and Bluetooth passthrough. ChatGPT recommends one disposable 20348 Desktop Experience test target; 2019/2025 remain donor/reference systems. This is a proposed simplification, not permission to delete guests or reassign hardware. Existing notes establish setup/boot experiments and lack of Tools/USB access, not a confirmed need for two OS builds.
