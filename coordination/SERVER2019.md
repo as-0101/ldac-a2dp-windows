@@ -1,6 +1,10 @@
 # Live coordination — Bluetooth Audio Server 2022
 
-Updated: 2026-11-29. This is the only live work queue. Historical records are evidence, never executable instructions.
+Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
+
+## CODEX UPDATE — owner reports Remove/re-pair now works (2026-12-03)
+
+This newer owner observation supersedes earlier reports that normal Settings removal could not delete OPPO. Remove now succeeds; Bluetooth search finds the earbuds again, pairing/reconnection succeeds, and the owner hears sound on each initial connection plus while the Windows volume notification is sounding. Sustained program playback and post-idle resume remain unverified. Settings Disconnect still appears ineffective. The Bluetooth master switch is a separate adapter/radio path; actual radio-state transition has not been read back. Current execution context sees ping from the guest address but TCP 5985 is unreachable, so no new guest trace was captured. Do not count this as completion or repeat pairing resets. Exact status/next discriminators: [BC1 owner observation update](BC1-OWNER-OBSERVATION-UPDATE-2026-12-03.md). The KS-controls candidate is build/catalog validated only and must not be loaded until prior 0x7E startup crash analysis and VM rollback are adequate. Idle after 3000 ms matches BC1's designed AVDTP SUSPEND; test fresh sustained playback after idle before diagnosing resume.
 
 ## P0 CLOUD HANDOFF — full BC1 source available for query-remove fix (2026-12-03)
 
