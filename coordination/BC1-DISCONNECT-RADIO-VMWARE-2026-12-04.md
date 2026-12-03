@@ -23,3 +23,8 @@ Source: Broadcom VMware Knowledge Base, https://knowledge.broadcom.com/external/
 ## New owner state — both devices shown connected, no audio
 
 After OPPO was connected, the owner heard no sound in the headphones and reports that sound also stopped on Xiaomi Soundbar; both devices currently show Connected in the guest UI. This supersedes prior known-good Xiaomi playback as the present state, but does not invalidate that earlier owner-confirmed success. The UI does not prove live ACLs or A2DP sessions. Preserve state; do not delete/re-pair, reconnect, toggle Bluetooth, or restart/reinstall service/driver before read-only capture. WinRM TCP 5985 was unavailable; no guest telemetry was captured. Required reads: selected/default endpoint, per-device service session/worker status, native Bluetooth Connected state, PnP, AVDTP channel/state and PCM/media counters. No changes were made.
+
+
+## Owner screenshot — current Settings state
+
+Latest screenshot shows Bluetooth switch On, OPPO Enco Buds2 and Xiaomi Soundbar 2.0 both labelled Connected, and Intel(R) Wireless Bluetooth(R) labelled Driver unavailable. Owner reports no audio. This is UI-only evidence; it does not prove live ACL/A2DP sessions, PnP ProblemCode or actual radio state. Preserve current pairing/UI state. Identify the actual guest PnP instance, Hardware IDs and parent bus before attributing the ineffective radio switch to VMware.
