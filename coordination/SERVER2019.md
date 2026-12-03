@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER CONFIRMATION — Remove works on both devices (2026-12-04)
+
+Owner explicitly confirms that Settings Remove device began working today for both OPPO Enco Buds2 and Xiaomi Soundbar. Player closure may be necessary when the audio path has been used; do not mark unconditional removal with active audio clients as passing. Preserve this regression-sensitive improvement and the confirmed audible playback baseline. Outstanding primary system-control issues remain Bluetooth master ON/OFF and ordinary Disconnect completion; OPPO Stop-associated loss and HFP duplex still require separate testing. Compare successful removal against failed disconnect, without sacrificing working removal behavior. Existing authorized VM scope only.
+
 ## P0 OWNER SUMMARY — system Bluetooth toggle and Disconnect remain defective (2026-12-04)
 
 Owner identifies the two remaining common system-control failures in current testing: Bluetooth master ON/OFF switch and Settings Disconnect. Xiaomi audible playback, Stop/Play, player closure plus approximately one minute idle resume, removal and re-pair are confirmed. OPPO Stop-associated audio loss remains a separate unresolved observation; HFP duplex remains pending. Prioritize two independent diagnostic paths: (1) radio state transition and readback, distinguish actual radio power state from UI state, compare native radio control behavior and outstanding sessions/handles; (2) per-device Disconnect, correlate native connection state, profile/BRB completion, endpoint/container notifications and pending resource lifetime with failed UI operation and successful Remove transition. Do not assume a shared root cause. Preserve working audio baseline and rollback; no codec/PCM changes without evidence. Existing authorized test VM only; physical host/security unchanged, no paid resources or duplicate automation.
