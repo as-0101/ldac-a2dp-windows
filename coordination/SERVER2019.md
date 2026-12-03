@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER DISCRIMINATOR — Remove triggers transient Connect button (2026-12-04)
+
+After Xiaomi Settings Disconnect failed to update the UI, owner clicked Remove device; for approximately one second the adjacent stuck Disconnect button changed to Connect, then device removal succeeded. This is owner-observed UI transition evidence, not a proven internal notification or handle-release mechanism. Compare the ordinary Disconnect path with the successful Remove path: correlate native Bluetooth connection status, container/property notifications, MMDevice endpoint state, PnP query-remove and service/BRB completion timestamps. Determine which transition first differs, especially whether removal causes delayed state publication or resource release missing from Disconnect. Preserve the working audio path (Xiaomi Stop/Play confirmed) and signed baseline; do not use unpairing as a permanent workaround. Existing authorized test VM scope only. No physical host or security changes.
+
 ## P0 OWNER CLARIFICATION — Xiaomi Disconnect button remains disabled (2026-12-04)
 
 Owner confirms Xiaomi disconnect occurs device-side, but Settings Disconnect button becomes greyed out and does not change to Connect. Distinguish pending/disabled UI operation from a failed radio disconnect. Correlate actual ACL Connected state, profile close completion, pending IOCTL/BRB retirement, endpoint state notifications and Windows operation completion. Do not assume which layer is responsible. Xiaomi Stop/Play works and audible playback is confirmed. Preserve working baseline; prioritize controlled disconnect lifecycle diagnosis over audio-path changes. Existing VM authorization only.
