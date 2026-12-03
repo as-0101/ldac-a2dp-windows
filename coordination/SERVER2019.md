@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER ACCEPTANCE — Xiaomi re-pair and idle resume pass (2026-12-04)
+
+Owner confirms Xiaomi Soundbar 2.0 was discovered again after successful removal, connected, and played music. Owner then closed the player, waited approximately one minute, reopened playback and confirmed audible music without reporting another pairing/reset. Combined with successful Stop/Play, this establishes observed Xiaomi playback recovery after player closure and approximately one minute idle; it does not establish actual AVDTP SUSPEND/START transitions without logs, longer idle reliability, or ordinary Disconnect/Connect success. Preserve this known-good baseline and use Xiaomi as comparative control against OPPO's earlier Stop-associated audio loss. Prioritize Disconnect completion/state publication and exact session/handle lifecycle evidence; avoid unnecessary changes to working PCM/codec path. HFP duplex remains untested. Existing authorized test VM only, no physical host/security changes or paid resources.
+
 ## P0 OWNER DISCRIMINATOR — Remove triggers transient Connect button (2026-12-04)
 
 After Xiaomi Settings Disconnect failed to update the UI, owner clicked Remove device; for approximately one second the adjacent stuck Disconnect button changed to Connect, then device removal succeeded. This is owner-observed UI transition evidence, not a proven internal notification or handle-release mechanism. Compare the ordinary Disconnect path with the successful Remove path: correlate native Bluetooth connection status, container/property notifications, MMDevice endpoint state, PnP query-remove and service/BRB completion timestamps. Determine which transition first differs, especially whether removal causes delayed state publication or resource release missing from Disconnect. Preserve the working audio path (Xiaomi Stop/Play confirmed) and signed baseline; do not use unpairing as a permanent workaround. Existing authorized test VM scope only. No physical host or security changes.
