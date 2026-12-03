@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER COMPARATIVE TEST — Xiaomi Stop/Play succeeds (2026-12-04)
+
+Owner confirms that pressing Stop in the player with Xiaomi Soundbar 2.0 does not lose the audio path; restarting the song from the beginning produces normal audible playback. This supersedes any generalized Stop/Play failure hypothesis based on the earlier OPPO observation. A2DP playback on both devices is owner-confirmed; Xiaomi Stop/Play passes in the observed test, OPPO previously lost sound on Stop. Repeatability, long-idle SUSPEND/resume, normal Windows Settings Disconnect and endpoint cleanup remain open. Compare exact per-device AVDTP/PCM/endpoint transitions under equivalent conditions before modifying the working audio path. Do not treat different test conditions as proof of a device-specific root cause. Preserve working baseline and rollback; prioritize disconnect/session lifecycle defect independently. Existing authorized VM scope only, no physical host or security changes.
+
 ## P0 OWNER CORRECTION — Xiaomi audible playback confirmed (2026-12-04)
 
 Owner explicitly confirms Xiaomi Soundbar 2.0 plays audio; the earlier silence was due to volume being off. This supersedes earlier inference of a shared audio-loss defect based on Xiaomi silence. Actual audible A2DP playback is now owner-confirmed on both OPPO Enco Buds2 and Xiaomi Soundbar 2.0. Duration, repeatability, stop/resume and normal reconnect remain to be verified. Windows Settings Disconnect still reports failure despite the soundbar announcing pairing mode; removal succeeds after player closure, and discovery/re-pair works. Prioritize connection-state consistency and audio-client/session lifetime; do not diagnose Xiaomi's muted playback as a transport failure. Preserve known working baseline, existing rollback and crash-analysis gate. No physical host or security changes.
