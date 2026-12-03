@@ -2,6 +2,10 @@
 
 Updated: 2026-12-04. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER OBSERVATION — Xiaomi Standby leaves both devices Connected in Settings (2026-12-04)
+
+After the two-device silent state, Xiaomi announced Standby. Follow-up screenshot shows OPPO Enco Buds2 and Xiaomi Soundbar 2.0 both Connected, master Bluetooth switch On, and Intel Wireless Bluetooth labeled Driver unavailable in Settings. Standby alone does not prove ACL disconnection; the Intel Settings label alone does not prove a PnP driver failure. Capture actual per-device native connection state, radio state, adapter PnP problem code and transport/endpoint/session state; distinguish cached UI status, idle power behavior and real transport loss. Preserve this two-device state for diagnosis where possible, without resetting. Existing VM scope only.
+
 ## P0 OWNER DISCRIMINATOR — manual output selection does not restore Xiaomi (2026-12-04)
 
 After the second headset connected and both devices became silent, owner tried manually selecting Xiaomi as audio output; Xiaomi did not resume audible playback. Simple default-output selection is insufficient to recover this state. Do not conclude both transports are dead without explicit stream/endpoint measurements. Capture both connected devices in this state before any reset, correlate each Bluetooth address, transport instance, render PDO/MMDevice ID, audio stream activation and per-session AVDTP/PCM counters. Check whether endpoint selection binds to the correct audio PDO, whether existing player retains an old endpoint, and whether arrival of second device closes/stalls first session or shared radio resources. Add two-device regression tests with independent fresh explicitly routed streams and disconnect of either device while preserving the other. No simultaneous dual playback requirement. Preserve known audible baseline, existing crash/rollback gate, authorized VM only. No physical host changes.
