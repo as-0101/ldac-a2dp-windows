@@ -1,25 +1,35 @@
-# BC1 PnP lifecycle checkpoint — 2026-12-03
+# TASK011 BC1 lifecycle checkpoint — 2026-12-03
 
-## Source change
+## Source and build
 
-A separate BC1 candidate adds per-handle Configuration Manager notifications for the transport and audio-endpoint handles. On `DEVICEQUERYREMOVE`, the service signals session shutdown, cancels pending IOCTLs, drains worker threads, closes handles, then returns success. `DEVICEQUERYREMOVEFAILED` restarts the session. Removal-pending/complete stop the session, and a repeated interface arrival can restart an exited session. Notification unregistration is performed outside the notification callback.
+The exact project archive `TASK011-Windows-source-BC1.zip` was verified (SHA-256 `EBA01614AF3FF36C775A72076AC9E88D77973D5D899D1107C536865F061DB586`). The candidate preserves the original extraction; all 77 source-manifest entries match.
 
-The archive and original extraction were preserved. The candidate’s 77 manifest entries verify with zero mismatches. The source patch SHA-256 is `60b5716397114bb0f44a09dd13681e33c70a21770ac3cb7b2e2c1dba129e4b81`. Patch, delta manifest, and compiler log are in the authorized project Drive under:
-- `TASK011-BC1-PNP-LIFECYCLE.patch`
-- `TASK011-BC1-PNP-LIFECYCLE-MANIFEST.json`
-- `TASK011-BC1-service-syntax-check.log`
+The service now registers Configuration Manager notifications for each transport/audio handle. On `DEVICEQUERYREMOVE`, it stops new session work, cancels pending I/O, drains workers and closes handles before returning success. `DEVICEQUERYREMOVEFAILED` restarts the session; removal actions drain it and interface re-arrival can start a new session. Source patch SHA-256: `93508CD45DDC36C7AEC770C7AF56B5363847E39B6ECABF348681D31551D0D4DF`.
 
-## Validation and blocker
+Full x64 RelWithDebInfo build succeeded using MSVC 19.44 and SDK/WDK 10.0.26100 targeting Windows 10.0.20348. The package contains the two SYS drivers, service, SBC DLL, tools, INF files and PDBs. CTest passed 4/4 (core, lifecycle, reconnect, encoders). Outputs are unsigned; no CAT was generated. The MSVC SBC compatibility change is limited to project CMake configuration; upstream SBC source is unchanged.
 
-Authenticated administrative access to the isolated Windows Server 2022 build 20348 guest was confirmed. Read-only PnP inspection found the BC1 service/drivers and Bluetooth/audio nodes present. No guest configuration, pairing, driver, or security state was changed.
+## Controlled VM result
 
-The candidate has not compiled. The available host has LLVM clang-cl but lacks CMake, MSVC build tools, the C++ standard headers and runtime; syntax-only compilation stops at missing `excpt.h`. The guest also lacks a compiler. No patched EXE/SYS/CAT/PDB was produced or installed, and no Windows Settings lifecycle or audible playback test was run. Point B is not reached.
+Only the new `oa2dpsvc.exe` and `sbc.dll` were installed in the isolated test VM, after preserving and verifying rollback copies. Kernel drivers, pairing, TESTSIGNING and other security settings were not changed.
 
-## Next gate
+One controlled Configuration Manager API eject returned `CR_SUCCESS`; service logs show query-remove session drain, closure, and interface removal. This exercises the PnP callback path. The non-removable transport then reported Code 47 (prepared for eject). Re-enumeration did not clear it; one reboot of the test VM restored the transport (ProblemCode 0), OPPO/audio PnP nodes and running service. Microsoft describes Code 47 as a device prepared for removal but not yet physically removed.
 
-Make a supported x64 MSVC Build Tools/EWDK environment available within the project authorization. Then build and review the candidate, and run one controlled Settings disconnect/remove/reconnect cycle followed by owner-confirmed PC-originated playback. Do not claim functional compatibility until those tests pass.
+## Acceptance still open
 
-Microsoft references:
-- https://learn.microsoft.com/en-us/windows-hardware/drivers/install/best-practices-win32services-interacting-with-devices
-- https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/ne-cfgmgr32-cm_notify_action
-- https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_unregister_notification
+No Windows Settings Disconnect/Connect/Remove/re-pair cycle has yet been completed with the updated service, and the owner has not confirmed audible playback after this update. The API eject is not proof that the Settings controls work. Point B is therefore **not reached**.
+
+## Artifacts
+
+Drive project folder:
+- Evidence archive: [TASK011-BC1-EVIDENCE-20261203.zip](https://drive.google.com/file/d/1qaEoWhf8rgqwRqxpsCnC1kqpUzUHoqpN/view)
+- Runtime report: [TASK011-BC1-PNP-RUNTIME-RESULTS.md](https://docs.google.com/document/d/1_Hc-upAXhQ1Tkxtz3f15CjVhCsA0C8Vb/edit)
+- Built source patch: [TASK011-BC1-PNP-LIFECYCLE-BUILT.patch](https://drive.google.com/file/d/1RZTYPNAYl8svZvwW_2Yj6k1gsqMdfq62/view)
+- Patch manifest: [TASK011-BC1-PNP-LIFECYCLE-BUILT-MANIFEST.json](https://drive.google.com/file/d/1nWeYhO3aFV5BfRbcESwjqHjo8t1Sz3QS/view)
+
+Evidence archive SHA-256: `1B195EC4B6CF306C73A2555F6357CD3C4C34F5CD53942359A352833E74B772A9`; all 22 entries in its internal hash list verify. Local result: `C:\\A2DP-Research\\TASK011-BC1-PNP-RUNTIME-RESULTS.md`.
+
+## References
+
+- Microsoft [CM_PROB_HELD_FOR_EJECT](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/cm-prob-held-for-eject)
+- Microsoft [CM notification actions](https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/ne-cfgmgr32-cm_notify_action)
+- Microsoft [services interacting with devices](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/best-practices-win32services-interacting-with-devices)
