@@ -18,3 +18,8 @@ Do not attribute the ineffective master switch to VMware yet. Read the adapter H
 Read-only WinRM probe in this execution context found TCP 5985 unavailable. No guest command ran; no VM, pairing, audio, radio, driver or security state was changed. Continue with the existing authorized Server 2022 guest only. Preserve the known working soundbar playback baseline and do not re-pair merely to investigate the stuck display.
 
 Source: Broadcom VMware Knowledge Base, https://knowledge.broadcom.com/external/article?legacyId=2005315.
+
+
+## New owner state — both devices shown connected, no audio
+
+After OPPO was connected, the owner heard no sound in the headphones and reports that sound also stopped on Xiaomi Soundbar; both devices currently show Connected in the guest UI. This supersedes prior known-good Xiaomi playback as the present state, but does not invalidate that earlier owner-confirmed success. The UI does not prove live ACLs or A2DP sessions. Preserve state; do not delete/re-pair, reconnect, toggle Bluetooth, or restart/reinstall service/driver before read-only capture. WinRM TCP 5985 was unavailable; no guest telemetry was captured. Required reads: selected/default endpoint, per-device service session/worker status, native Bluetooth Connected state, PnP, AVDTP channel/state and PCM/media counters. No changes were made.
