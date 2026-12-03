@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER CLARIFICATION — Xiaomi Disconnect button remains disabled (2026-12-04)
+
+Owner confirms Xiaomi disconnect occurs device-side, but Settings Disconnect button becomes greyed out and does not change to Connect. Distinguish pending/disabled UI operation from a failed radio disconnect. Correlate actual ACL Connected state, profile close completion, pending IOCTL/BRB retirement, endpoint state notifications and Windows operation completion. Do not assume which layer is responsible. Xiaomi Stop/Play works and audible playback is confirmed. Preserve working baseline; prioritize controlled disconnect lifecycle diagnosis over audio-path changes. Existing VM authorization only.
+
 ## P0 OWNER COMPARATIVE TEST — Xiaomi Stop/Play succeeds (2026-12-04)
 
 Owner confirms that pressing Stop in the player with Xiaomi Soundbar 2.0 does not lose the audio path; restarting the song from the beginning produces normal audible playback. This supersedes any generalized Stop/Play failure hypothesis based on the earlier OPPO observation. A2DP playback on both devices is owner-confirmed; Xiaomi Stop/Play passes in the observed test, OPPO previously lost sound on Stop. Repeatability, long-idle SUSPEND/resume, normal Windows Settings Disconnect and endpoint cleanup remain open. Compare exact per-device AVDTP/PCM/endpoint transitions under equivalent conditions before modifying the working audio path. Do not treat different test conditions as proof of a device-specific root cause. Preserve working baseline and rollback; prioritize disconnect/session lifecycle defect independently. Existing authorized VM scope only, no physical host or security changes.
