@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER REPRO — Xiaomi removal depends on player closure (2026-12-04)
+
+Owner reports Xiaomi Soundbar can be removed in Settings only after closing the media player; adding again discovers it and the soundbar announces "Connected". Disconnect remains unsuccessful in Windows UI. This strengthens the open audio-client/stream lifetime hypothesis but does not identify the exact handle owner or establish successful playback after pairing. Compare player Stop versus process exit: WASAPI/KS pin and file-object lifetime, PortCls/WaveRT stream state, MMDevice state, service handle rundown, query-remove notifications and exact PnP veto owner/type. Capture one controlled contrast with player open/stopped versus closed, then re-add only if needed. Distinguish expected open-client removal constraints from a driver failure to release resources on ordinary disconnect. Preserve audible baseline and rollback; avoid repeated unpair loops, unreviewed KS candidate and physical host changes. No new automation or paid resources.
+
 ## P0 OWNER CORRECTION — Xiaomi disconnect incomplete in Windows (2026-12-04)
 
 Follow-up screenshot supersedes earlier claim of successful Xiaomi Settings Disconnect: although the soundbar announced "Bluetooth Pairing", Windows Settings reports "Не удалось отключиться" (could not disconnect) and still offers Disconnect, not Connect. Device-side transition occurred, but end-to-end disconnect did not complete as far as Windows UI is concerned. Actual ACL state and root cause remain unverified. Compare native Bluetooth Connected state, endpoint/PnP state, per-device session and channel-close completion against UI state, capture logs before resetting. Both OPPO and Xiaomi now exhibit Windows disconnect/state consistency issues. Do not count the earlier soundbar announcement as successful acceptance or ask owner to click unavailable Connect. Preserve audible baseline and current evidence; existing VM scope only.
