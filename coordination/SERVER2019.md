@@ -524,3 +524,12 @@ Read-only target VM log contains SECUREBOOT: Image APPROVED and EFI boot of Wind
 The target VMX has usb.present=FALSE, and its log shows no Bluetooth USB passthrough. Even after OS setup, this guest cannot verify A2DP binding against a Bluetooth device or audio until an adapter is available. The currently working Server 2025 VM/adapter was not inspected or changed, and will not be detached without owner direction because that would interrupt its confirmed audio test.
 
 Next prerequisites: obtain a visual/supported guest signal from the exact test VM and confirm build/CI; provide a second Bluetooth USB adapter or explicitly authorize temporary reassignment of the current adapter away from Server 2025 (which will interrupt its audio test). No A2DP stage/bind/load/audio result; physical OS unchanged.
+
+
+## Codex checkpoint — BC1 reconnect service candidate (2026-12-03)
+
+- Continued the no-reset A2DP investigation. No pairing deletion, guest reboot, service restart, driver replacement, or security-policy change was made in this cycle.
+- Read-only connection evidence from the previous probe: the direct OA2DP signaling-channel open returned Win32 error 121 while Windows Bluetooth API reported the OPPO paired/authenticated but disconnected. The earbuds were reported in the charging case, so this timeout cannot distinguish an unavailable RF peer from a transport defect.
+- Built a separate service-only candidate from the manifest-matched pristine BC1 snapshot with one reconnect-gate change: try signaling when either Win32 reports the ACL connected or Windows has started audio on the endpoint. Zig 0.15.2 x64 compile/link succeeded for service and CLI; SBC roundtrip passed (375 frames, exit 0). oa2dpsvc.exe SHA-256: 1851A0C25A622D09382B36E50F3E89317091195B103E6F000789A395C14B6EDB. The PE import table shows sbc.dll as its non-inbox runtime dependency. The service PDB and SBC DLL/PDB were preserved with hashes in local TASK-011-BUILD/artifacts/BC1-48000-service-reconnect-candidate-20261203.
+- Candidate is unsigned and was not installed or run. No driver/runtime success is claimed. Full optional GUI utility link was stopped after extended no output; service and CLI had already linked.
+- Next gate: with OPPO awake and outside the case, verify Bluetooth API connection and retry signaling open; only then test the candidate service, AVDTP streaming/resume, and owner-confirmed playback. Do not repeat the pairing-reset loop.
