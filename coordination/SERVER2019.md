@@ -546,3 +546,8 @@ Next prerequisites: obtain a visual/supported guest signal from the exact test V
 
 - Static PE validation of the preserved service candidate is complete: oa2dpsvc.exe and paired sbc.dll are both x86-64, and all six SBC functions imported by the service resolve to exports in this DLL. SBC roundtrip already passed.
 - This is build/import validation only. Neither candidate file has been run or installed in WIN2022-CODEX; the live headset is still not connected according to the native Bluetooth API, so no reconnect or audio result is claimed.
+
+## Codex checkpoint — candidate SBC DLL loaded on Server 2022 (2026-12-03)
+
+- The paired reconnect candidate sbc.dll was staged under a unique Windows Temp filename in WIN2022-CODEX, its SHA-256 matched the preserved artifact, and LoadLibraryW succeeded (Win32 error 0). It was FreeLibrary'd and the staged file was removed.
+- The guest resolves the candidate's required CRT API-set names to its System32 ucrtbase.dll. This is a target-OS dependency smoke test only; oa2dpsvc.exe was not run or installed, and no Bluetooth/device state was changed.
