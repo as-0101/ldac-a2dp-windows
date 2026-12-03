@@ -583,3 +583,10 @@ Next prerequisites: obtain a visual/supported guest signal from the exact test V
 ## Codex checkpoint — post-unpair device and service state (2026-12-03)
 
 After the successful exact-device BluetoothRemoveDevice call, the Intel Bluetooth PnP node remains OK and core bthserv/Audiosrv/AudioEndpointBuilder remain Running. All OPPO BTHENUM, OA2DP Render and Windows AudioEndpoint nodes are absent. oa2dp/oa2dpaudio are now Stopped with their device nodes gone; oa2dpsvc remains intentionally stopped for the lifecycle experiment. No package, startup-type, registry, signature-policy or unrelated-device change was made. A non-target Realtek endpoint reports Unknown and was left untouched. Recheck OA2DP service/driver enumeration when OPPO is re-paired. Owner input is still needed to add the earbuds again in Settings; no audio test until Windows state is stable.
+
+## Codex checkpoint — power-loss recovery (2026-12-03)
+
+- Re-read canonical START_HERE v3 and the live coordination queue. NEXT_ACTIONS is retired; the active P0 remains Windows device lifecycle (stale OPPO endpoint, failed disconnect/removal), not headphone playback yet.
+- After power recovery, authenticated WinRM reached the authorized Server 2022 test guest, build 20348. Intel Bluetooth PnP is OK; bthserv, Audiosrv and AudioEndpointBuilder are Running. The prior exact-device unpair persisted across the outage: OPPO BTHENUM/HFP/A2DP, OA2DP Render and Windows AudioEndpoint nodes remain absent.
+- oa2dpsvc had auto-started after boot despite the earlier test stop; it is now stopped again intentionally before re-pair. oa2dp/oa2dpaudio remain stopped with no corresponding device nodes. No driver/package/security change or audio test occurred.
+- Next gate: owner re-adds OPPO in Settings; then inspect the new PnP graph, container flags and service state before any connect/disconnect or audio acceptance test. Current executor cannot see the authorized C:\\A2DP-Research local path, so this checkpoint is recorded here; mirror it to local HANDOFF when that project root is available.
