@@ -33,3 +33,10 @@ Evidence archive SHA-256: `1B195EC4B6CF306C73A2555F6357CD3C4C34F5CD53942359A3528
 - Microsoft [CM_PROB_HELD_FOR_EJECT](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/cm-prob-held-for-eject)
 - Microsoft [CM notification actions](https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/ne-cfgmgr32-cm_notify_action)
 - Microsoft [services interacting with devices](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/best-practices-win32services-interacting-with-devices)
+
+
+## Owner-reported UI results and next diagnostic
+
+The owner reports that Windows Settings now removes the paired OPPO entry successfully; it can be rediscovered/re-paired, and audio is audible when it initially connects. After volume notification sounds stop, output goes silent in about 2–3 seconds and did not return in the reported attempt. Settings Disconnect leaves the item displayed as connected; Bluetooth on/off toggling appears not to interrupt Bluetooth operation. These are owner observations, not independently captured guest telemetry.
+
+Source correlation: BC1 `session.cpp` deliberately sends AVDTP SUSPEND after 3000 ms when the audio endpoint reports not RUNNING. A subsequent RUNNING event should trigger AVDTP START when the service is not streaming. Thus the observed delay matches intended idle suspension; resume failure remains unproven until the guest log captures a fresh RUNNING event, START accept/reject and media packets. The BC1 source does not implement Bluetooth radio toggling; the Settings radio switch is an adapter/radio-management path, separate from this A2DP service. Disconnect and radio behavior need guest state/log evidence. No new pairing reset was performed.
