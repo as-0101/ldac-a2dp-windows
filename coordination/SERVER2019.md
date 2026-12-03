@@ -541,3 +541,8 @@ Next prerequisites: obtain a visual/supported guest signal from the exact test V
 - The service log preserves a previous signaling/AVDTP setup: SBC 48 kHz stereo negotiated, media channel opened, and streaming started; signaling later closed. This matches the owner's one-time audible playback report. It does not prove sustained playback or reconnect. No new live link now.
 - The built reconnect service candidate remains unsigned and uninstalled. Its EXE imports its paired sbc.dll, both are distinct from currently installed files, and must be tested together with reversible backups. No pairing reset, service/driver change, guest reboot, or security change was performed.
 - Next runtime gate: OPPO earbuds awake/out of case, then direct connected-state and signaling check before any candidate replacement. Local evidence and candidate hashes are in the authorized project HANDOFF.md and TASK-011-BUILD/RESULT.md.
+
+## Codex checkpoint — reconnect candidate ABI check (2026-12-03)
+
+- Static PE validation of the preserved service candidate is complete: oa2dpsvc.exe and paired sbc.dll are both x86-64, and all six SBC functions imported by the service resolve to exports in this DLL. SBC roundtrip already passed.
+- This is build/import validation only. Neither candidate file has been run or installed in WIN2022-CODEX; the live headset is still not connected according to the native Bluetooth API, so no reconnect or audio result is claimed.
