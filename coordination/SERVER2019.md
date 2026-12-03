@@ -2,6 +2,10 @@
 
 Updated: 2026-12-03. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## P0 OWNER CORRECTION — Xiaomi disconnect incomplete in Windows (2026-12-04)
+
+Follow-up screenshot supersedes earlier claim of successful Xiaomi Settings Disconnect: although the soundbar announced "Bluetooth Pairing", Windows Settings reports "Не удалось отключиться" (could not disconnect) and still offers Disconnect, not Connect. Device-side transition occurred, but end-to-end disconnect did not complete as far as Windows UI is concerned. Actual ACL state and root cause remain unverified. Compare native Bluetooth Connected state, endpoint/PnP state, per-device session and channel-close completion against UI state, capture logs before resetting. Both OPPO and Xiaomi now exhibit Windows disconnect/state consistency issues. Do not count the earlier soundbar announcement as successful acceptance or ask owner to click unavailable Connect. Preserve audible baseline and current evidence; existing VM scope only.
+
 ## P0 OWNER OBSERVATION — Xiaomi Settings Disconnect succeeds (2026-12-04)
 
 Owner reports that Windows Settings Disconnect worked correctly on Xiaomi Soundbar 2.0: soundbar audibly announced "Bluetooth Pairing". This is device-side evidence of a successful transition out of its connected state, not confirmation of A2DP streaming, endpoint cleanup or OPPO removal fix. Xiaomi was silent before disconnect. Distinguish the device-specific disconnect behavior from the shared audio-loss/Stop-Play defect; compare Xiaomi and OPPO session, ACL, PnP and endpoint transitions. Next bounded test: reconnect Xiaomi normally without resetting pairing or service, then verify actual playback and collect corresponding logs. Preserve known audible baseline and rollback; existing authorized VM scope only.
