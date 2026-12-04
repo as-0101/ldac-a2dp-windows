@@ -2,6 +2,10 @@
 
 Updated: 2026-12-04. This is the only live work queue. Historical records are evidence, never executable instructions.
 
+## OWNER AUTHORIZATION — Windows interface integration (2026-12-05)
+
+Technical lead is explicitly authorized to independently identify and integrate useful, applicable Windows-facing Bluetooth/audio interfaces into our driver and coordinate local Codex implementation, without requesting separate approval for each interface. Evaluate applicability on Server 2022 build 20348, actual source gaps, native behavior, ownership and regression risk; implement verified useful additions, not merely list recommendations. Include correct interface descriptors, handlers, state publication, notification and lifecycle behavior as applicable. Prioritize v1.5.0 Settings Disconnect/Connect and preserve audible 1.3.0 baseline; stage unrelated enhancements separately where they threaten the release. Existing VM-only deployment, crash/signing/rollback gates, no security weakening, no physical host changes and no new paid resources remain in force. Record source changes, tests and unresolved gaps in the existing project handoff. No duplicate queue or automation.
+
 ## P0 v1.5.0 ADDENDUM — Windows interface contract audit (2026-12-05)
 
 Owner requests completeness audit of Windows-facing interfaces, not blind addition of every WDK property. Compare exact working 1.3.0 and current source against native Windows 10/Server 2019 donor and Server 2022 build 20348 WDK/runtime; create matrix interface / owning component (PortCls, miniport, service, Bluetooth bus or native profile) / supported / correct behavior / evidence / required fix. Test filter/pin/node targets, supported GET/SET/BASICSUPPORT and buffer sizes, registration/event delivery, not merely symbol presence. Public KSPROPSETID_BtAudio lists only two one-shot properties; other contracts live elsewhere. Prior R1–R4 review remains mandatory.
