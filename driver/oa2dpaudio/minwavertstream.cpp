@@ -716,78 +716,55 @@ CMiniportWaveRTStream::SetState
 {
     KIRQL oldIrql;
     LARGE_INTEGER qpc;
-    BOOLEAN wasRunning = (m_KsState == KSSTATE_RUN);
+    BOOLEAN wasRunning;
 
-    switch (State_)
+    // PortCls calls SetState at PASSIVE_LEVEL. Publish state and position
+    // together under the same lock used by the notification timer.
+    if (State_ != KSSTATE_STOP && State_ != KSSTATE_ACQUIRE &&
+        State_ != KSSTATE_PAUSE && State_ != KSSTATE_RUN)
+        return STATUS_INVALID_PARAMETER;
+
+    KeAcquireSpinLock(&m_PositionSpinLock, &oldIrql);
+    wasRunning = (m_KsState == KSSTATE_RUN);
+    if (State_ == KSSTATE_STOP)
     {
-        case KSSTATE_STOP:
-            KeAcquireSpinLock(&m_PositionSpinLock, &oldIrql);
-            // Reset DMA
-            m_llPacketCounter = 0;
-            m_ullLinearFrames = 0;
-            m_ullPumpedFrames = 0;
-            m_hnsRunBase = 0;
-            // Reset OS write positions
-            m_ulLastOsWritePacket = ULONG_MAX;
-            m_bEoSReceived = FALSE;
-            m_ullEosFrame = 0;
-            m_KsState = KSSTATE_STOP;
-            KeReleaseSpinLock(&m_PositionSpinLock, oldIrql);
-            if (wasRunning) {
-                ExCancelTimer(m_pNotificationTimer, NULL);
-                Oa2dpRingSetRunning(&m_Device->Ring, FALSE);
-                Oa2dpReportStream(m_Device, &m_Format, FALSE);
-            }
-            break;
-
-        case KSSTATE_ACQUIRE:
-            break;
-
-        case KSSTATE_PAUSE:
-            if (wasRunning)
-            {
-                // Run -> Pause: account the frames played so far, then stop
-                // the timer (its callback sees the new state and returns).
-                KeAcquireSpinLock(&m_PositionSpinLock, &oldIrql);
-                qpc = KeQueryPerformanceCounter(NULL);
-                UpdatePosition(qpc);
-                m_hnsRunBase = RunningHns(qpc);
-                m_KsState = KSSTATE_PAUSE;
-                KeReleaseSpinLock(&m_PositionSpinLock, oldIrql);
-
-                ExCancelTimer(m_pNotificationTimer, NULL);
-
-                Oa2dpRingSetRunning(&m_Device->Ring, FALSE);
-                Oa2dpReportStream(m_Device, &m_Format, FALSE);
-            }
-            break;
-
-        case KSSTATE_RUN:
-            if (!wasRunning)
-            {
-                // Start DMA
-                KeAcquireSpinLock(&m_PositionSpinLock, &oldIrql);
-                m_RunStartQpc = KeQueryPerformanceCounter(&m_PerfFrequency);
-                m_KsState = KSSTATE_RUN;
-                KeReleaseSpinLock(&m_PositionSpinLock, oldIrql);
-
-                // 1 ms timer, like SYSVAD's hardware emulation: it pumps the
-                // ring and sends the buffer-completion events.
-                ExSetTimer
-                (
-                    m_pNotificationTimer,
-                    (-1) * OA2DP_HNS_PER_MS,
-                    OA2DP_HNS_PER_MS,
-                    NULL
-                );
-
-                Oa2dpRingSetRunning(&m_Device->Ring, TRUE);
-                Oa2dpReportStream(m_Device, &m_Format, TRUE);
-            }
-            break;
+        m_llPacketCounter = 0;
+        m_ullLinearFrames = 0;
+        m_ullPumpedFrames = 0;
+        m_hnsRunBase = 0;
+        m_ulLastOsWritePacket = ULONG_MAX;
+        m_bEoSReceived = FALSE;
+        m_ullEosFrame = 0;
     }
-
+    else if (wasRunning && State_ != KSSTATE_RUN)
+    {
+        qpc = KeQueryPerformanceCounter(NULL);
+        UpdatePosition(qpc);
+        m_hnsRunBase = RunningHns(qpc);
+    }
+    else if (!wasRunning && State_ == KSSTATE_RUN)
+    {
+        m_RunStartQpc = KeQueryPerformanceCounter(&m_PerfFrequency);
+    }
     m_KsState = State_;
+    KeReleaseSpinLock(&m_PositionSpinLock, oldIrql);
+
+    // No external calls while the position spin lock is held.
+    // Like the original implementation, this relies on serialized SetState
+    // requests for a single stream; it does not solve concurrent PnP rundown.
+    if (wasRunning && State_ != KSSTATE_RUN)
+    {
+        ExCancelTimer(m_pNotificationTimer, NULL);
+        Oa2dpRingSetRunning(&m_Device->Ring, FALSE);
+        Oa2dpReportStream(m_Device, &m_Format, FALSE);
+    }
+    else if (!wasRunning && State_ == KSSTATE_RUN)
+    {
+        ExSetTimer(m_pNotificationTimer, -OA2DP_HNS_PER_MS,
+                   OA2DP_HNS_PER_MS, NULL);
+        Oa2dpRingSetRunning(&m_Device->Ring, TRUE);
+        Oa2dpReportStream(m_Device, &m_Format, TRUE);
+    }
     return STATUS_SUCCESS;
 }
 
