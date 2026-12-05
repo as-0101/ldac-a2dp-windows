@@ -777,3 +777,12 @@ Full diff audit found the isolated 167ebc0e candidate removes `Oa2dpAudioProfile
 ## Minimal idle-resume patch isolated — 2026-12-06
 
 Separated the SUSPEND-reject/timeout resume logic into `TASK011-AUDIO-IDLE-MINIMAL-20261206.patch` (SHA-256 `894E0CA2A00D99E832F1F05857855216C7C844B80F5F12F3BA5823C53B96EA42`). `git apply --check --whitespace=error` passes against inspected v1.5 service source. Applied to a scratch copy only for review; existing AudioProfileAction dispatch and Windows Disconnect/Connect handlers remain present. This patch is not compiled or runtime-tested, and its source lineage is not confirmed as exact audible 0.1.3.0. Do not install/promote on patch applicability alone. Local report and HANDOFF updated; no source package or VM changed.
+
+
+## CODEX CHECKPOINT — removal timeout and 1.3 source gate (2026-12-06)
+
+Read-only WIN2022-CODEX query: Server 2022 build 20348; BC1 service and both kernel drivers are running; active PnP bindings remain transport oem23 1.5.0.0 and audio oem25 1.5.0.2. No VM mutation was issued by Codex during the owner’s Driver Store Explorer operation.
+
+Source review in the preserved 1.5 tree confirms one Session retains handles to both transport and audio interfaces. Per-handle CM QUERYREMOVE calls Session::stop synchronously; stop cancels I/O and joins the main worker, which closes handles only after its streaming/helper threads exit. Windows documents that open device handles prevent query-remove until closed. This is a plausible teardown-delay path, not yet proven as the specific Explorer/Device Manager timeout. Do not edit registry or force-delete packages.
+
+P0 route is aligned: 1.5 is rejected; use exact audible 1.3 source, compare deltas, and make minimal fixes. Local BC1 source/archive INFs declare 0.1.0.0, not 0.1.3.0; preserved 0.1.3 binaries exist but matching source/PDB provenance is not established. No 1.3 source artifact was found in the project Drive root search. Therefore no 1.5 candidate is promoted or installed as a 1.3 fix. Exact 1.3 source recovery and controlled VM rollback remain open.
