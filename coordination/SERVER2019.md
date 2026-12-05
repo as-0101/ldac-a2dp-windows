@@ -772,3 +772,8 @@ In inspected BC1 v1.5 source, the audio miniport reports RUN/leave-RUN; the serv
 ## Candidate gate correction — preserve Windows Connect/Disconnect
 
 Full diff audit found the isolated 167ebc0e candidate removes `Oa2dpAudioProfileAction` from service dispatch/handling and changes endpoint/connect policy. Although its SUSPEND-reject/timeout idle recovery is relevant, the complete candidate conflicts with required Windows Settings Connect/Disconnect behavior. Do not install/promote it wholesale. Extract only the minimal RUN→idle-SUSPEND→RUN recovery delta while retaining profile-action processing; base release work on authenticated audible 0.1.3.0 source when available. The source archive/lineage remains unverified, and the 0.1.3.0 rollback binary alone is not source proof. Local HANDOFF and AUDIO-DRIVER-ARCHITECTURE-REVIEW-20261205.md updated. No source or VM change.
+
+
+## Minimal idle-resume patch isolated — 2026-12-06
+
+Separated the SUSPEND-reject/timeout resume logic into `TASK011-AUDIO-IDLE-MINIMAL-20261206.patch` (SHA-256 `894E0CA2A00D99E832F1F05857855216C7C844B80F5F12F3BA5823C53B96EA42`). `git apply --check --whitespace=error` passes against inspected v1.5 service source. Applied to a scratch copy only for review; existing AudioProfileAction dispatch and Windows Disconnect/Connect handlers remain present. This patch is not compiled or runtime-tested, and its source lineage is not confirmed as exact audible 0.1.3.0. Do not install/promote on patch applicability alone. Local report and HANDOFF updated; no source package or VM changed.
