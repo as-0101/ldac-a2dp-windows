@@ -44,6 +44,7 @@ public:
     bool open(const std::wstring &path);
     void close();
     void cancel_all() { dev_.cancel_all(); }
+    HANDLE get() const { return dev_.get(); }
 
     bool get_info(OA2DP_DEVICE_INFO &out);
     bool open_channel(OA2DP_CHANNEL_KIND kind, OA2DP_CHANNEL_INFO &out);
@@ -79,6 +80,7 @@ public:
     ~AudioEndpoint() { close(); }
     bool open(uint64_t bt_addr);
     void close();
+    HANDLE get() const { return dev_.get(); }
     bool set_formats(const OA2DP_FORMAT_LIST &list);
     bool set_latency(uint32_t transport_us, uint32_t device_us);
     bool set_name(const std::wstring &name);

@@ -60,9 +60,14 @@ endif()
 
 # SBC + FastStream: libsbc (LGPL-2.1+), built as a DLL to keep it replaceable.
 if(EXISTS ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc.c)
-    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/sbc-config/config.h "#include <stdint.h>\n")
+    # Upstream SBC expects Autotools to generate and include config.h. Supply
+    # the Windows build's minimal config and map the GCC-only attributes that
+    # SBC uses for packed byte-only A2DP structures and visibility/inline hints.
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/sbc-config/config.h
+        "#include <stdint.h>\n#if defined(_MSC_VER)\n#define __attribute__(x)\n#endif\n")
     add_library(sbc SHARED ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc.c
         ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc_primitives.c)
+    target_compile_definitions(sbc PRIVATE HAVE_CONFIG_H)
     target_include_directories(sbc PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/sbc-config
         PUBLIC ${OA2DP_THIRD_PARTY}/sbc)
     set_target_properties(sbc PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)

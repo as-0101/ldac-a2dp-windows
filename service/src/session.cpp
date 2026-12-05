@@ -2,6 +2,7 @@
 #include "session.h"
 
 #include <bluetoothapis.h>
+#include <cfgmgr32.h>
 
 #include <algorithm>
 #include <cstring>
@@ -64,24 +65,123 @@ Session::Session(std::wstring transport_path) : path_(std::move(transport_path))
 Session::~Session()
 {
     stop();
+    if (audio_notify_) {
+        CM_Unregister_Notification(audio_notify_);
+        audio_notify_ = nullptr;
+    }
+    if (transport_notify_) {
+        CM_Unregister_Notification(transport_notify_);
+        transport_notify_ = nullptr;
+    }
     if (stop_event_)
         CloseHandle(stop_event_);
 }
 
+bool Session::register_device_notification(HANDLE target, HCMNOTIFICATION &notification)
+{
+    if (notification)
+        return true;
+    CM_NOTIFY_FILTER filter{};
+    filter.cbSize = sizeof(filter);
+    filter.FilterType = CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE;
+    filter.u.DeviceHandle.hTarget = target;
+    CONFIGRET cr = CM_Register_Notification(&filter, this, &Session::device_notify,
+                                            &notification);
+    if (cr != CR_SUCCESS)
+        LOGE("device-handle notification registration failed: 0x%lX", cr);
+    return cr == CR_SUCCESS;
+}
+
 void Session::start()
 {
-    main_ = std::thread([this] { main_loop(); });
+    std::lock_guard<std::mutex> lock(lifecycle_mu_);
+    if (worker_active_ && !stopping_)
+        return;
+    if (main_.joinable())
+        main_.join();
+    reset_runtime_state();
+    worker_active_ = true;
+    main_ = std::thread([this] {
+        main_loop();
+        worker_active_ = false;
+    });
 }
 
 void Session::stop()
 {
-    // DeviceGone can set stopping_ before the owner calls stop().
-    // Only main_loop owns handle cancellation/close; the owner always joins.
+    std::lock_guard<std::mutex> lock(lifecycle_mu_);
     stopping_ = true;
     SetEvent(stop_event_);
     cv_.notify_all();
+    // Cancel outstanding synchronous-with-timeout IOCTLs from the callback
+    // thread. The session owner still performs every handle close after it
+    // has joined the I/O workers.
+    tr_.cancel_all();
+    audio_.cancel_all();
     if (main_.joinable())
         main_.join();
+    worker_active_ = false;
+}
+
+void Session::reset_runtime_state()
+{
+    ResetEvent(stop_event_);
+    stopping_ = false;
+    pnp_quiescing_ = false;
+    streaming_ = false;
+    rx_active_ = false;
+    audio_ready_ = false;
+    info_ = {};
+    settings_ = {};
+    name_.clear();
+    av_ = {};
+    sep_codec_.clear();
+    responses_.clear();
+    sig_mtu_ = media_mtu_ = 0;
+    sig_open_ = media_open_ = false;
+    local_seid_ = 0;
+    config_ = {};
+    remote_caps_ = {};
+    have_remote_caps_ = false;
+    audio_running_ = false;
+    idle_since_ = init_deadline_ = next_reconnect_ = 0;
+    need_remote_caps_ = false;
+    delay_report_us_ = 0;
+    {
+        std::lock_guard<std::mutex> lock(mu_);
+        rx_q_.clear();
+        cmd_q_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(status_mu_);
+        status_ = {};
+    }
+}
+
+DWORD CALLBACK Session::device_notify(HCMNOTIFICATION, PVOID context,
+                                      CM_NOTIFY_ACTION action,
+                                      PCM_NOTIFY_EVENT_DATA, DWORD)
+{
+    auto *self = static_cast<Session *>(context);
+    switch (action) {
+    case CM_NOTIFY_ACTION_DEVICEQUERYREMOVE:
+        LOGI("PnP query-remove: draining session %ls", self->path_.c_str());
+        self->pnp_quiescing_ = true;
+        self->stop();  // joins the owner thread after all device handles are closed
+        return ERROR_SUCCESS;
+    case CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED:
+        LOGI("PnP query-remove cancelled: reopening session %ls", self->path_.c_str());
+        self->start();
+        return ERROR_SUCCESS;
+    case CM_NOTIFY_ACTION_DEVICEREMOVEPENDING:
+    case CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE:
+        LOGI("PnP device removal: stopping session %ls", self->path_.c_str());
+        self->pnp_quiescing_ = true;
+        self->stop();
+        return ERROR_SUCCESS;
+    default:
+        return ERROR_SUCCESS;
+    }
 }
 
 void Session::post(const Command &c)
@@ -392,6 +492,10 @@ bool Session::setup_audio_endpoint()
             LOGE("audio endpoint for this headset not found (is oa2dpaudio.sys installed?)");
             return false;
         }
+        if (!register_device_notification(audio_.get(), audio_notify_)) {
+            audio_.close();
+            return false;
+        }
         if (!name_.empty())
             audio_.set_name(name_);
         OA2DP_FORMAT_LIST list{};
@@ -568,6 +672,10 @@ void Session::main_loop()
         LOGE("cannot open %ls (%lu)", path_.c_str(), GetLastError());
         return;
     }
+    if (!register_device_notification(tr_.get(), transport_notify_)) {
+        tr_.close();
+        return;
+    }
     if (!tr_.get_info(info_) || info_.Version != OA2DP_IOCTL_VERSION) {
         LOGE("driver version mismatch or GET_INFO failed");
         tr_.close();
@@ -658,12 +766,12 @@ void Session::main_loop()
         oa2dp_avdtp_check_timeouts(&av_);
     }
 
-    if (sig_open_)
-        teardown("session stopping");
-    end_streaming();
     SetEvent(stop_event_);
     tr_.cancel_all();
     audio_.cancel_all();
+    end_streaming();
+    if (sig_open_ && !pnp_quiescing_)
+        teardown("session stopping");
     for (std::thread *t : {&rx_, &ev_, &audio_thr_})
         if (t->joinable())
             t->join();

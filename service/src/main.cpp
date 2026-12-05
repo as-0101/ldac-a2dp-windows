@@ -79,8 +79,14 @@ private:
     {
         std::lock_guard<std::mutex> lock(mu_);
         for (const auto &s : sessions_)
-            if (lower(s->path()) == lower(path))
+            if (lower(s->path()) == lower(path)) {
+                // An interface can arrive again after a handle-level removal
+                // without first producing an interface-removal callback.
+                // start() is a no-op for a live session and joins/reopens an
+                // exited one, so duplicate enumeration remains harmless.
+                s->start();
                 return;
+            }
         LOGI("headset interface arrived: %ls", path.c_str());
         sessions_.push_back(std::make_unique<Session>(path));
         sessions_.back()->start();
