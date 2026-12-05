@@ -1,103 +1,133 @@
-cmake_minimum_required(VERSION 3.20)
-project(ldac_a2dp C CXX)
+cmake_minimum_required(VERSION 3.21)
+project(OpenA2DP VERSION 0.1.0 LANGUAGES C CXX)
 
-set(CMAKE_C_STANDARD 11)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-# Static CRT: tools and the service run on test machines without the VC++ redistributable.
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
-if(MSVC)
-    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(OA2DP_MVP_RATE 48000 CACHE STRING "Fixed prototype sample rate (48000 or 44100)")
+if(NOT OA2DP_MVP_RATE STREQUAL "48000" AND NOT OA2DP_MVP_RATE STREQUAL "44100")
+    message(FATAL_ERROR "Unsupported OA2DP_MVP_RATE")
 endif()
+add_compile_definitions(OA2DP_MVP_RATE=${OA2DP_MVP_RATE})
 
-# --- libldac (AOSP external/libldac, Apache-2.0) ---------------------------
-# ldaclib.c / ldacBT.c are "unity" files that #include the rest of src/.
-set(LDAC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/libldac)
+option(OA2DP_BUILD_TESTS "Build unit tests" ON)
+option(OA2DP_BUILD_DRIVERS "Build kernel drivers (needs the WDK and FindWDK)" OFF)
+option(OA2DP_BUILD_USERMODE "Build service, codec adapters and management tools" ON)
 
-add_library(ldacBT_enc STATIC
-    ${LDAC_DIR}/src/ldaclib.c
-    ${LDAC_DIR}/src/ldacBT.c)
-target_include_directories(ldacBT_enc PUBLIC ${LDAC_DIR}/inc PRIVATE ${LDAC_DIR}/src)
+set(OA2DP_THIRD_PARTY ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+
+# --- portable protocol core ------------------------------------------------
+add_library(oa2dp_core STATIC
+    core/src/a2dp_codecs.c
+    core/src/avdtp.c
+    core/src/media.c
+    core/src/pcm_ring.c
+    core/src/settings.c)
+target_include_directories(oa2dp_core PUBLIC core/include)
 if(MSVC)
-    # libldac is written for GCC/Clang: shim <unistd.h> and __attribute__((unused)).
-    target_include_directories(ldacBT_enc PRIVATE third_party/compat)
-    target_compile_options(ldacBT_enc PRIVATE /FI${CMAKE_CURRENT_SOURCE_DIR}/third_party/compat/msvc_compat.h)
-    # Vendor code: silence warnings we are not going to fix upstream.
-    target_compile_options(ldacBT_enc PRIVATE /W1 /wd4244 /wd4267)
-endif()
-
-add_library(ldacBT_abr STATIC ${LDAC_DIR}/abr/src/ldacBT_abr.c)
-target_include_directories(ldacBT_abr PUBLIC ${LDAC_DIR}/abr/inc)
-target_link_libraries(ldacBT_abr PUBLIC ldacBT_enc)
-if(MSVC)
-    target_compile_options(ldacBT_abr PRIVATE /W1)
-endif()
-
-# --- SBC encoder (AOSP system/embdrv/sbc/encoder, Apache-2.0) ---------------
-set(SBC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/sbc_encoder)
-add_library(sbc_enc STATIC
-    ${SBC_DIR}/srce/sbc_analysis.c
-    ${SBC_DIR}/srce/sbc_dct.c
-    ${SBC_DIR}/srce/sbc_dct_coeffs.c
-    ${SBC_DIR}/srce/sbc_enc_bit_alloc_mono.c
-    ${SBC_DIR}/srce/sbc_enc_bit_alloc_ste.c
-    ${SBC_DIR}/srce/sbc_enc_coeffs.c
-    ${SBC_DIR}/srce/sbc_encoder.c
-    ${SBC_DIR}/srce/sbc_packing.c)
-target_include_directories(sbc_enc PUBLIC ${SBC_DIR}/include)
-if(MSVC)
-    target_compile_options(sbc_enc PRIVATE /W1
-        /FI${CMAKE_CURRENT_SOURCE_DIR}/third_party/compat/sbc_msvc_compat.h)
-endif()
-
-# --- AVDTP / A2DP protocol core --------------------------------------------
-# Plain C, no heap, no CRT beyond memcpy/memset: the same sources are meant
-# to be compiled into the KMDF driver later (stage 4).
-add_library(avdtp STATIC
-    avdtp/src/avdtp_msg.c
-    avdtp/src/a2dp_codec.c
-    avdtp/src/avdtp_source.c
-    avdtp/src/avdtp_media.c
-    avdtp/src/avrcp.c)
-target_include_directories(avdtp PUBLIC avdtp/include)
-if(MSVC)
-    target_compile_options(avdtp PRIVATE /W4 /WX)
+    target_compile_options(oa2dp_core PRIVATE /W4)
 else()
-    target_compile_options(avdtp PRIVATE -Wall -Wextra -Werror)
+    target_compile_options(oa2dp_core PRIVATE -Wall -Wextra -Wpedantic -Wshadow)
 endif()
 
-# --- tools ------------------------------------------------------------------
-add_executable(ldacenc tools/ldacenc/ldacenc.c tools/ldacenc/wav.c)
-target_link_libraries(ldacenc PRIVATE ldacBT_abr ldacBT_enc avdtp)
+if(OA2DP_BUILD_TESTS)
+    enable_testing()
+    add_executable(oa2dp_tests
+        core/tests/test_main.c core/tests/test_avdtp.c core/tests/test_codecs.c
+        core/tests/test_media.c core/tests/test_ring.c core/tests/test_settings.c)
+    target_link_libraries(oa2dp_tests PRIVATE oa2dp_core)
+    add_test(NAME core COMMAND oa2dp_tests)
+    add_executable(oa2dp_lifecycle_tests tests/build-candidate/lifecycle.c)
+    target_include_directories(oa2dp_lifecycle_tests PRIVATE driver/oa2dp)
+    add_test(NAME lifecycle COMMAND oa2dp_lifecycle_tests)
+    add_executable(oa2dp_reconnect_tests tests/build-candidate/reconnect_probe.c)
+    target_link_libraries(oa2dp_reconnect_tests PRIVATE oa2dp_core)
+    add_test(NAME reconnect COMMAND oa2dp_reconnect_tests)
+endif()
 
-# --- encoder service (user mode) --------------------------------------------
-add_library(ldacsvc_core STATIC
-    service/settings.cpp service/capture.cpp service/resampler.cpp
-    service/encoder.cpp service/sbc.cpp service/sinks.cpp service/session.cpp
-    service/winsvc.cpp tools/ldacenc/wav.c)
-target_compile_features(ldacsvc_core PUBLIC cxx_std_17)
-target_compile_definitions(ldacsvc_core PUBLIC UNICODE _UNICODE NOMINMAX)
-target_link_libraries(ldacsvc_core PUBLIC ldacBT_abr ldacBT_enc sbc_enc avdtp ole32 cfgmgr32 advapi32 bthprops avrt)
+if(NOT WIN32)
+    return()  # everything below is Windows-only
+endif()
+
+if(OA2DP_BUILD_USERMODE)
+# --- codec adapters ---------------------------------------------------------
+add_library(oa2dp_codecs STATIC codecs/src/encoder.c codecs/src/enc_sbc.c)
+target_include_directories(oa2dp_codecs PUBLIC codecs/include)
+target_link_libraries(oa2dp_codecs PUBLIC oa2dp_core)
+if(NOT EXISTS ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc.c)
+    message(FATAL_ERROR "Fixed SBC MVP requires an independently pinned, LGPL-compatible libsbc source tree")
+endif()
+
+# SBC + FastStream: libsbc (LGPL-2.1+), built as a DLL to keep it replaceable.
+if(EXISTS ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc.c)
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/sbc-config/config.h "#include <stdint.h>\n")
+    add_library(sbc SHARED ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc.c
+        ${OA2DP_THIRD_PARTY}/sbc/sbc/sbc_primitives.c)
+    target_include_directories(sbc PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/sbc-config
+        PUBLIC ${OA2DP_THIRD_PARTY}/sbc)
+    set_target_properties(sbc PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    if(MSVC)  # libsbc's public header uses POSIX ssize_t
+        target_compile_definitions(sbc PUBLIC ssize_t=intptr_t)
+    endif()
+    target_compile_definitions(oa2dp_codecs PUBLIC OA2DP_WITH_LIBSBC)
+    target_link_libraries(oa2dp_codecs PUBLIC sbc)
+endif()
+
+if(OA2DP_BUILD_TESTS)
+    add_executable(test_encoders codecs/tests/test_encoders.c)
+    target_link_libraries(test_encoders PRIVATE oa2dp_codecs)
+    add_test(NAME encoders COMMAND test_encoders)
+endif()
+
+# --- service ----------------------------------------------------------------
+add_executable(oa2dpsvc
+    service/src/main.cpp service/src/session.cpp service/src/driver_io.cpp
+    service/src/settings_store.cpp service/src/log.cpp)
+target_include_directories(oa2dpsvc PRIVATE driver/common)
+target_compile_definitions(oa2dpsvc PRIVATE UNICODE _UNICODE)
+target_link_libraries(oa2dpsvc PRIVATE oa2dp_codecs cfgmgr32 bthprops shell32 advapi32)
+
+# --- tools: shared device/settings logic, command line, graphical manager ------
+add_library(oa2dp_manage STATIC tools/common/manage.cpp)
+target_include_directories(oa2dp_manage PUBLIC tools/common)
+target_compile_definitions(oa2dp_manage PUBLIC UNICODE _UNICODE)
+target_link_libraries(oa2dp_manage PUBLIC oa2dp_core setupapi bthprops advapi32)
+
+add_executable(oa2dpctl tools/oa2dpctl/oa2dpctl.cpp)
+target_link_libraries(oa2dpctl PRIVATE oa2dp_manage)
+
+add_executable(oa2dpgui WIN32 tools/oa2dpgui/oa2dpgui.cpp tools/oa2dpgui/oa2dpgui.rc)
+target_link_libraries(oa2dpgui PRIVATE oa2dp_manage comctl32 shell32 user32 gdi32)
 if(MSVC)
-    target_compile_options(ldacsvc_core PUBLIC /W4 /utf-8)
+    # The .rc already embeds tools/oa2dpgui/oa2dpgui.manifest.
+    target_link_options(oa2dpgui PRIVATE /MANIFEST:NO)
+elseif(MINGW)
+    target_link_options(oa2dpgui PRIVATE -municode)
 endif()
 
-add_executable(ldacsvc service/main.cpp)
-target_link_libraries(ldacsvc PRIVATE ldacsvc_core)
+endif() # OA2DP_BUILD_USERMODE
 
-# --- tests ------------------------------------------------------------------
-enable_testing()
-add_executable(avdtp_tests
-    avdtp/tests/test_main.c
-    avdtp/tests/test_msg.c
-    avdtp/tests/test_codec.c
-    avdtp/tests/test_loopback.c
-    avdtp/tests/test_replay.c
-    avdtp/tests/test_avrcp.c
-    avdtp/tests/sim_sink.c)
-target_link_libraries(avdtp_tests PRIVATE avdtp)
-add_test(NAME avdtp_tests COMMAND avdtp_tests)
+# --- drivers ------------------------------------------------------------------
+if(OA2DP_BUILD_DRIVERS)
+    list(APPEND CMAKE_MODULE_PATH ${OA2DP_THIRD_PARTY}/FindWDK/cmake)
+    find_package(WDK REQUIRED)
+    wdk_add_driver(oa2dp KMDF 1.15 WINVER 0x0A00 driver/oa2dp/driver.c driver/oa2dp/l2cap.c)
 
-add_executable(service_tests service/tests/service_tests.cpp)
-target_link_libraries(service_tests PRIVATE ldacsvc_core)
-add_test(NAME service_tests COMMAND service_tests)
+    # Virtual render endpoint: PortCls/WaveRT, derived from SYSVAD (MS-PL).
+    # NTDDI 10.0.19041 for ExAllocatePool2; matches the INF decoration.
+    wdk_add_driver(oa2dpaudio WINVER 0x0A00 NTDDI_VERSION 0x0A000008
+        driver/oa2dpaudio/adapter.cpp
+        driver/oa2dpaudio/control.cpp
+        driver/oa2dpaudio/minwavert.cpp
+        driver/oa2dpaudio/minwavertstream.cpp
+        driver/oa2dpaudio/mintopo.cpp
+        driver/oa2dpaudio/newdelete.cpp
+        driver/oa2dpaudio/ring.c
+        core/src/pcm_ring.c)
+    target_include_directories(oa2dpaudio PRIVATE core/include driver/common)
+    # _NEW_DELETE_OPERATORS_: we supply new/delete (newdelete.cpp), so the
+    # WDK's stdunk.h must not define its own (as in SYSVAD).
+    target_compile_definitions(oa2dpaudio PRIVATE PC_IMPLEMENTATION UNICODE _UNICODE
+        _NEW_DELETE_OPERATORS_)
+    target_link_libraries(oa2dpaudio WDK::PORTCLS WDK::STDUNK WDK::LIBCNTPR)
+endif()

@@ -1,9 +1,0 @@
-build/
-ui/**/bin/
-ui/**/obj/
-*.user
-.vs/
-captures/
-btp/
-__pycache__/
-driver/packages/

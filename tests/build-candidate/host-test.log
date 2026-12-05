@@ -1,0 +1,73 @@
+actual integrated lifecycle header: 24248 state-changing transitions PASS
+398 checks, 0 failures
+398 checks, 0 failures
+Internal ctest changing into directory: /tmp/oa2dp-bc1-host-48000
+Test project /tmp/oa2dp-bc1-host-48000
+    Start 1: core
+1/3 Test #1: core .............................   Passed    0.01 sec
+    Start 2: lifecycle
+2/3 Test #2: lifecycle ........................   Passed    0.01 sec
+    Start 3: reconnect
+3/3 Test #3: reconnect ........................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.04 sec
+398 checks, 0 failures
+actual integrated lifecycle header: 24248 state-changing transitions PASS
+SET_CONFIGURATION: late response rc=-3 state=IDLE canceled=1 PASS
+OPEN: late response rc=-3 state=IDLE canceled=1 PASS
+START: late response rc=-3 state=IDLE canceled=1 PASS
+SUSPEND: late response rc=-3 state=IDLE canceled=1 PASS
+RECONFIGURE: late response rc=-3 state=IDLE canceled=1 PASS
+CLOSE: late response rc=-3 state=IDLE canceled=1 PASS
+ABORT: late response rc=-3 state=IDLE canceled=1 PASS
+DELAYREPORT: late response rc=-3 state=IDLE canceled=1 PASS
+8 cases, 0 failures
+Internal ctest changing into directory: /tmp/oa2dp-bc1-host-44100
+Test project /tmp/oa2dp-bc1-host-44100
+    Start 1: core
+1/3 Test #1: core .............................   Passed    0.01 sec
+    Start 2: lifecycle
+2/3 Test #2: lifecycle ........................   Passed    0.01 sec
+    Start 3: reconnect
+3/3 Test #3: reconnect ........................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.02 sec
+398 checks, 0 failures
+actual integrated lifecycle header: 24248 state-changing transitions PASS
+SET_CONFIGURATION: late response rc=-3 state=IDLE canceled=1 PASS
+OPEN: late response rc=-3 state=IDLE canceled=1 PASS
+START: late response rc=-3 state=IDLE canceled=1 PASS
+SUSPEND: late response rc=-3 state=IDLE canceled=1 PASS
+RECONFIGURE: late response rc=-3 state=IDLE canceled=1 PASS
+CLOSE: late response rc=-3 state=IDLE canceled=1 PASS
+ABORT: late response rc=-3 state=IDLE canceled=1 PASS
+DELAYREPORT: late response rc=-3 state=IDLE canceled=1 PASS
+8 cases, 0 failures
+Internal ctest changing into directory: /tmp/oa2dp-bc1-host-48000
+Test project /tmp/oa2dp-bc1-host-48000
+    Start 1: core
+1/3 Test #1: core .............................   Passed    0.01 sec
+    Start 2: lifecycle
+2/3 Test #2: lifecycle ........................   Passed    0.01 sec
+    Start 3: reconnect
+3/3 Test #3: reconnect ........................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.03 sec
+Internal ctest changing into directory: /tmp/oa2dp-bc1-host-44100
+Test project /tmp/oa2dp-bc1-host-44100
+    Start 1: core
+1/3 Test #1: core .............................   Passed    0.01 sec
+    Start 2: lifecycle
+2/3 Test #2: lifecycle ........................   Passed    0.01 sec
+    Start 3: reconnect
+3/3 Test #3: reconnect ........................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.03 sec

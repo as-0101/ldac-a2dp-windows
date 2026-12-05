@@ -1,0 +1,430 @@
+{
+  "candidate": "TASK011-BC1",
+  "base": "167ebc0e2c89fec570eec535fefdade72bd9e416",
+  "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
+  "abi": 2,
+  "default_rate": 48000,
+  "status": "compile-only; Windows build and signing unverified",
+  "files": [
+    {
+      "path": "BUILD-WINDOWS.ps1",
+      "sha256": "faf97811ce55740c5d69295724a10340c1c9c20f47be56f068ca9a70578f5f9a",
+      "bytes": 3047
+    },
+    {
+      "path": "BUILDING.md",
+      "sha256": "6e205e9e3ddb8af9df97b9aa6d20040d77e3340f3f4883dc6be845fb44d42ae2",
+      "bytes": 4077
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "24937a28995e41d6e222cad9f0d43c9f8309cf7cff2f373dc2fbc5a4228b2fa5",
+      "bytes": 6019
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0cad719831767aa1d72d2af5ba649f7271351bc23d255356fe80bae3bdb587c4",
+      "bytes": 1078
+    },
+    {
+      "path": "README.md",
+      "sha256": "0af75ba77da88d3b84c34312d703f383cf4b4a8ef5eba0c6eed07a33afe4676c",
+      "bytes": 4137
+    },
+    {
+      "path": "THIRD_PARTY.md",
+      "sha256": "749e4f81ab4b2471ccf3524d785d15ece21bbf560fe97de3a4a2c1eaa53675bb",
+      "bytes": 1834
+    },
+    {
+      "path": "codecs/include/oa2dp/encoder.h",
+      "sha256": "0f8c63aac7509d04b97d62e3db609f3e09106c4198d766ff31ee0c0272373c1d",
+      "bytes": 3423
+    },
+    {
+      "path": "codecs/src/enc_sbc.c",
+      "sha256": "b764a5f39069712e37ef9c27686cf6b72215862030ec517d3ec9186fab5d0085",
+      "bytes": 4327
+    },
+    {
+      "path": "codecs/src/encoder.c",
+      "sha256": "8cc0a911e4314143e21be969268904658b356531846f3a45f2afca42517e3538",
+      "bytes": 2430
+    },
+    {
+      "path": "codecs/tests/test_encoders.c",
+      "sha256": "0ed98a58cd0537fcb60a8836cbaec98796db994d1bc77d54f873ddc5250dbd4f",
+      "bytes": 3885
+    },
+    {
+      "path": "core/include/oa2dp/a2dp_codecs.h",
+      "sha256": "6e9648130cdb0c0241381724bd716df1fd72a2a692f9be5d5e9b8afeb762a0c1",
+      "bytes": 8831
+    },
+    {
+      "path": "core/include/oa2dp/avdtp.h",
+      "sha256": "6dcd825c5cee1cc4761493379169ced8eb704c9227a27650f1982067cce71cc5",
+      "bytes": 9505
+    },
+    {
+      "path": "core/include/oa2dp/common.h",
+      "sha256": "6906675c58803d549b7c89871f43a1dad4f57024d7cec0b3a3ec754f3dbdecaf",
+      "bytes": 880
+    },
+    {
+      "path": "core/include/oa2dp/media.h",
+      "sha256": "5f1dda6810afc1c33ac6f6c680b760b072f2fffc0325a8cccec7ebaac4ba40c0",
+      "bytes": 4560
+    },
+    {
+      "path": "core/include/oa2dp/pcm_ring.h",
+      "sha256": "0b1935e92faab4fa2872451dd7693cdc91d1483abc45f8213d8b1f87d66f7369",
+      "bytes": 3874
+    },
+    {
+      "path": "core/include/oa2dp/settings.h",
+      "sha256": "54bb80785ca6ed0defdde3752412995be5f46712d0da9470a882edf1a20cde6b",
+      "bytes": 2643
+    },
+    {
+      "path": "core/src/a2dp_codecs.c",
+      "sha256": "2827b61fad1c0a8877e80af6f6d4921860dc0722e2de6d4276f69f2ee55b6dbd",
+      "bytes": 33095
+    },
+    {
+      "path": "core/src/avdtp.c",
+      "sha256": "6cb8b7c82f62315b979c5e58113a513b320a1445a475b0c1f526658c9c2d6c3d",
+      "bytes": 36203
+    },
+    {
+      "path": "core/src/media.c",
+      "sha256": "d38c34b99a69b632c247cc47e9bc30a7109421d192c7d190adb3b07523e425f4",
+      "bytes": 10554
+    },
+    {
+      "path": "core/src/pcm_ring.c",
+      "sha256": "2e81a86856cd922103436d44d9c72d1af95b1bd52baf7b38e852b70efa80b7b3",
+      "bytes": 7343
+    },
+    {
+      "path": "core/src/settings.c",
+      "sha256": "c4d296db81b404852f43992cb43ccd5deb873b86bd5dafd371cdd92bf0f68779",
+      "bytes": 9628
+    },
+    {
+      "path": "core/tests/test.h",
+      "sha256": "ace0ad6d9333653572e5fa759a6fbac853a1d2301b93aa80ecf31432030589d5",
+      "bytes": 1764
+    },
+    {
+      "path": "core/tests/test_avdtp.c",
+      "sha256": "2c9e8720acc58a3e86e0724102a611b213b4ee613e4bf8dbcdded7a17e4f88b7",
+      "bytes": 15653
+    },
+    {
+      "path": "core/tests/test_codecs.c",
+      "sha256": "ab906b958be4e3d06fd7923bd1500e4283abb50723dd20e4408f8f8aa644b3ea",
+      "bytes": 10013
+    },
+    {
+      "path": "core/tests/test_main.c",
+      "sha256": "e2077f5da7e025f3171abe7becc87c5e44b2230094a98d96b9673dc5eaa3cb20",
+      "bytes": 290
+    },
+    {
+      "path": "core/tests/test_media.c",
+      "sha256": "26345aa0a1e50181652475f23554a724e2bb87b644adfeb278efaeba669c0451",
+      "bytes": 7448
+    },
+    {
+      "path": "core/tests/test_ring.c",
+      "sha256": "2a060f10a6dd5bebedcffed706d973ffbe964ee723dfc69286a17171a95dabcd",
+      "bytes": 3569
+    },
+    {
+      "path": "core/tests/test_settings.c",
+      "sha256": "005a31d09b02d16b926fb26081a42d5d6c17067ac7d3ce8967b4e57f8ffdd314",
+      "bytes": 2462
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "sha256": "d7dc6dc15b6a78ff04d7f1235544deee420c68c551fbb57bd4b3f8497e5fe8b1",
+      "bytes": 6376
+    },
+    {
+      "path": "docs/CLEAN_ROOM.md",
+      "sha256": "05604bc1f32e73e71ff453d9c3542b0573fb73a0079ff4c427e4aafb42442696",
+      "bytes": 2170
+    },
+    {
+      "path": "driver/common/oa2dp_ioctl.h",
+      "sha256": "96b6f07dc4c7b39faf08b6710feda11150a7396fff7547ade31296a1621f8376",
+      "bytes": 5425
+    },
+    {
+      "path": "driver/oa2dp/channel_lifecycle.h",
+      "sha256": "0ef290b4da73e1eaa4ba872a9643bf61d4d5ad88c65e4c53143e2b45dac1e9e1",
+      "bytes": 2430
+    },
+    {
+      "path": "driver/oa2dp/driver.c",
+      "sha256": "a25f5b3b2681939bb2995b63b541c03141dbc9b70a7ba2e4ebc401cad3090557",
+      "bytes": 11102
+    },
+    {
+      "path": "driver/oa2dp/l2cap.c",
+      "sha256": "2ecbe059e5ae8ac1bacbf4a8a18cc5485dbec8edf69f716eaff82131794b1ba4",
+      "bytes": 23452
+    },
+    {
+      "path": "driver/oa2dp/oa2dp.h",
+      "sha256": "2bf93f24366b36c8ed58239f4e0a659fc35552c0288d8ad7a4807fa98b51aabb",
+      "bytes": 3718
+    },
+    {
+      "path": "driver/oa2dp/oa2dp.inf",
+      "sha256": "021cf8b255028985c15576bb57a2973dfd2f7f687d5eb2f7b6165552b4a4ee77",
+      "bytes": 1866
+    },
+    {
+      "path": "driver/oa2dpaudio/LICENSE.MS-PL",
+      "sha256": "07639618c7b94ab9953cc61715f6325877e1854dca611ed9b1bd54497cf5e93a",
+      "bytes": 2665
+    },
+    {
+      "path": "driver/oa2dpaudio/README.md",
+      "sha256": "074516cf6b8a0dc2e609dfb3e806962521dd2c634acd1859cc39394375b5f830",
+      "bytes": 7088
+    },
+    {
+      "path": "driver/oa2dpaudio/adapter.cpp",
+      "sha256": "b73e7a1a74df8b0ad0c1f170e65524bff1b4724c8d2a5978254aa91ebd4e4984",
+      "bytes": 17836
+    },
+    {
+      "path": "driver/oa2dpaudio/control.cpp",
+      "sha256": "3e8f88c0397b947bc62cf3cacde08e8bd23c6ec2d4e196dffbf92b564f2ce602",
+      "bytes": 22501
+    },
+    {
+      "path": "driver/oa2dpaudio/driver.h",
+      "sha256": "c41e83a7cce102a2ae6e56068da03c1652407e27538300fe4b9582ed018ee4b6",
+      "bytes": 961
+    },
+    {
+      "path": "driver/oa2dpaudio/mintopo.cpp",
+      "sha256": "4a008bc1d5b5ff619029c38105ea26d431d00df5f03e98d73d29a27b92e49d26",
+      "bytes": 3388
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavert.cpp",
+      "sha256": "70bd8ad9b9ee9680c17c769ea1831b22b7b70a81576420c9ce99421533509667",
+      "bytes": 24054
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavert.h",
+      "sha256": "3ab01af46db82d1e5a7a1bdfd2fda4460afa3175e849d8dd6138db94d917f17f",
+      "bytes": 1710
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavertstream.cpp",
+      "sha256": "b3c8ef3d8ef0c6ebe042d7136e5fba40b2256b5de2177ae0053bf25ed4944f78",
+      "bytes": 24761
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavertstream.h",
+      "sha256": "3247e0e51f8a5bf0a9ed8162291687abc5d3a9b9c4b977ff943fb7f66f2293ea",
+      "bytes": 2871
+    },
+    {
+      "path": "driver/oa2dpaudio/newdelete.cpp",
+      "sha256": "6c6116d470746e012a6a0777b36d2ff458479bfc26e818846702f146bb981139",
+      "bytes": 1782
+    },
+    {
+      "path": "driver/oa2dpaudio/newdelete.h",
+      "sha256": "9395f20b3e7b2d5cc854ddfe310bd231c3123c24922bb200afb8a293680abffb",
+      "bytes": 979
+    },
+    {
+      "path": "driver/oa2dpaudio/oa2dpaudio.h",
+      "sha256": "3f2c776c879eeaebc8b8133c4a478dd60278bc1197dacdb5f5f9606dd688246d",
+      "bytes": 6246
+    },
+    {
+      "path": "driver/oa2dpaudio/oa2dpaudio.inf",
+      "sha256": "2b08ac544e9bec2e55b18f83f1534d0327e451bcaec7ddda80e0a5f21b814c87",
+      "bytes": 4143
+    },
+    {
+      "path": "driver/oa2dpaudio/ring.c",
+      "sha256": "6c31583aeca55f01d94783a250fa42f7953cd023c840e8a1a2d6fb6c74ee1d58",
+      "bytes": 5517
+    },
+    {
+      "path": "driver/oa2dpaudio/toptable.h",
+      "sha256": "ed34486f9143557032d20aee892f7c7c73732f17a0738ff3fa7c76cdfffdff2f",
+      "bytes": 4161
+    },
+    {
+      "path": "driver/oa2dpaudio/wavtable.h",
+      "sha256": "e6577868a705e8d4a12c67675c6820cb5f816acb9479c398f5ad4e096cf5dc18",
+      "bytes": 5631
+    },
+    {
+      "path": "service/src/driver_io.cpp",
+      "sha256": "ab01d1b8891f0569af987b708ca23636f92e18de71a4843f6918a49e3efc8baf",
+      "bytes": 9897
+    },
+    {
+      "path": "service/src/driver_io.h",
+      "sha256": "3e9182d6f55a3dc8bb7b55098551359e646fc18aa77e847259bd714ce472528f",
+      "bytes": 2894
+    },
+    {
+      "path": "service/src/log.cpp",
+      "sha256": "29f56d08b648371d0b59278ce993bb2564a97dd9d4f1b1251c67debccf297ee0",
+      "bytes": 2097
+    },
+    {
+      "path": "service/src/log.h",
+      "sha256": "9b683c1d513eb339e6113e86f528449ad224850a829780352206829f843d1d7a",
+      "bytes": 621
+    },
+    {
+      "path": "service/src/main.cpp",
+      "sha256": "0f006ab2ec0117158628ca8f77592b4542916d51fde979afc65f1acff142bcdf",
+      "bytes": 5536
+    },
+    {
+      "path": "service/src/session.cpp",
+      "sha256": "178b762edcd13e9ac379e47479ac7551ebceeff082e1ed2dc71c66d6fadf1953",
+      "bytes": 27821
+    },
+    {
+      "path": "service/src/session.h",
+      "sha256": "e254429688476b6e2d0dee492317e36d004c88582d1af61de69d25c72445d7fa",
+      "bytes": 3586
+    },
+    {
+      "path": "service/src/settings_store.cpp",
+      "sha256": "8dc0461dac844d73f82c2ccf18ab1c5966497730b08ebd40bf25c24fd8ecfa8e",
+      "bytes": 3368
+    },
+    {
+      "path": "service/src/settings_store.h",
+      "sha256": "b545c1b0fd405a729311d189751246d759d3f36744a060044319e090c5499ffc",
+      "bytes": 1036
+    },
+    {
+      "path": "tests/build-candidate/avdtp_robustness.c",
+      "sha256": "5353bee1d40e69ce2e454c61abf34d08681f20b944c629ea2d279cdecb0d050d",
+      "bytes": 3200
+    },
+    {
+      "path": "tests/build-candidate/fixed_writer_stress.c",
+      "sha256": "11fcefa4cb1919c0ec1e9724303bbcaccdb347ca5585c56fb36203edf1d4fa67",
+      "bytes": 1941
+    },
+    {
+      "path": "tests/build-candidate/host-test.log",
+      "sha256": "9324d93eca30a8b4c405988743b9b045d4284794965c5341f5595d037da32199",
+      "bytes": 3096
+    },
+    {
+      "path": "tests/build-candidate/lifecycle.c",
+      "sha256": "9d252711597e0ae6e978faddfa2cc1b2b2d366fa283c9a983add8c4f0b9cdee5",
+      "bytes": 2468
+    },
+    {
+      "path": "tests/build-candidate/pcm_bridge_probe.c",
+      "sha256": "f6ffb9e407e29a9a620152785d3185e4a1a1d3cc90aee20d528b8bf518416030",
+      "bytes": 4998
+    },
+    {
+      "path": "tests/build-candidate/reconnect_probe.c",
+      "sha256": "5b617655eae7be021399a35f9a04630fc60544fa78e8e896471ef82d68f40d4e",
+      "bytes": 2863
+    },
+    {
+      "path": "third_party/FindWDK/LICENSE",
+      "sha256": "f10494149aec4f5222d696ae3325ea2aa582349bd6573203a8e5cfba48eefb9c",
+      "bytes": 1519
+    },
+    {
+      "path": "third_party/FindWDK/SOURCE.txt",
+      "sha256": "de34bf033e93ca223396b908a39a6353005b57fb8fe619e7321cc5ace59d7152",
+      "bytes": 147
+    },
+    {
+      "path": "third_party/FindWDK/cmake/FindWdk.cmake",
+      "sha256": "2db7d6bd123d809f8a9b9f0c639e5df62f418209fd49696dfc3f0fe95af60965",
+      "bytes": 8583
+    },
+    {
+      "path": "tools/common/manage.cpp",
+      "sha256": "7b52a99d8f1c5df55de600615bb29a5dce4e508c744bede32ce3c86222d86a39",
+      "bytes": 10955
+    },
+    {
+      "path": "tools/common/manage.h",
+      "sha256": "7949db478c874943c869886550e1c8c5cb97183699f3cecff59924a08a427922",
+      "bytes": 3081
+    },
+    {
+      "path": "tools/oa2dpctl/oa2dpctl.cpp",
+      "sha256": "044074b3a879d093a07c435a624faa9a50599504296dc41e3bcbfee65db92ae8",
+      "bytes": 6373
+    },
+    {
+      "path": "tools/oa2dpgui/oa2dpgui.cpp",
+      "sha256": "cd3b9cc9cd86288d422526b47cf4e3c2c988f849b7d32d458125c9f813a44e52",
+      "bytes": 31362
+    },
+    {
+      "path": "tools/oa2dpgui/oa2dpgui.manifest",
+      "sha256": "2e0fcd71a5e167b6d8c61cfdc8b18718f02e556d93352bd7f885f78cd27882a5",
+      "bytes": 1332
+    },
+    {
+      "path": "tools/oa2dpgui/oa2dpgui.rc",
+      "sha256": "9004444a2835fc88ea96f540c92eb99278b5fe7b319ae51cce8eea42024a0327",
+      "bytes": 117
+    }
+  ],
+  "changed_from_upstream": [
+    "BUILDING.md",
+    "CMakeLists.txt",
+    "core/include/oa2dp/avdtp.h",
+    "core/include/oa2dp/pcm_ring.h",
+    "core/src/avdtp.c",
+    "core/src/pcm_ring.c",
+    "core/tests/test_ring.c",
+    "driver/common/oa2dp_ioctl.h",
+    "driver/oa2dp/driver.c",
+    "driver/oa2dp/l2cap.c",
+    "driver/oa2dp/oa2dp.h",
+    "driver/oa2dpaudio/adapter.cpp",
+    "driver/oa2dpaudio/control.cpp",
+    "driver/oa2dpaudio/minwavertstream.cpp",
+    "driver/oa2dpaudio/oa2dpaudio.h",
+    "driver/oa2dpaudio/ring.c",
+    "service/src/driver_io.cpp",
+    "service/src/driver_io.h",
+    "service/src/session.cpp"
+  ],
+  "new_files": [
+    "BUILD-WINDOWS.ps1",
+    "driver/oa2dp/channel_lifecycle.h",
+    "tests/build-candidate/avdtp_robustness.c",
+    "tests/build-candidate/fixed_writer_stress.c",
+    "tests/build-candidate/host-test.log",
+    "tests/build-candidate/lifecycle.c",
+    "tests/build-candidate/pcm_bridge_probe.c",
+    "tests/build-candidate/reconnect_probe.c",
+    "third_party/FindWDK/LICENSE",
+    "third_party/FindWDK/SOURCE.txt",
+    "third_party/FindWDK/cmake/FindWdk.cmake"
+  ],
+  "omitted": "Unused alternative codecs, upstream CI/install scripts and unrelated docs excluded. Pinned SBC archive is external for optional user-mode build."
+}

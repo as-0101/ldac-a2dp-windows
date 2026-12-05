@@ -1,0 +1,1 @@
+FindWDK: https://github.com/SergiusTheBest/FindWDK commit 068618358d27e9e7ea528cdca3091d7c180be6e9. Original FindWdk.cmake and LICENSE, unchanged.
