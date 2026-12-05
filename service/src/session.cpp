@@ -516,16 +516,37 @@ bool Session::setup_audio_endpoint()
 
 bool Session::start_stream()
 {
-    oa2dp_avdtp_sep *sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
-    if (!sep || sep->state != OA2DP_SEP_OPEN || !media_open_)
+    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
         return false;
+    oa2dp_avdtp_sep *sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
+    if (!sep)
+        return false;
+    // The idle path stops the encoder before SUSPEND completes. If the
+    // peer rejects SUSPEND (or its reply is lost), the local SEP can still
+    // be STREAMING even though no encoder is running. Do not fabricate an
+    // OPEN state or send START in STREAMING. On fresh playback demand, try
+    // one bounded SUSPEND transaction, then START only after confirmed OPEN.
     oa2dp_avdtp_event r{};
+    if (sep->state == OA2DP_SEP_STREAMING) {
+        if (streaming_)
+            return true;
+        if (!request(oa2dp_avdtp_suspend(&av_, local_seid_), r)) {
+            LOGW("SUSPEND recovery failed (0x%02X)", r.error_code);
+            return false;
+        }
+        sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
+    }
+    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_ ||
+        !sep || sep->state != OA2DP_SEP_OPEN)
+        return false;
     if (!request(oa2dp_avdtp_start(&av_, local_seid_), r)) {
         LOGW("START rejected (0x%02X)", r.error_code);
         return false;
     }
+    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
+        return false;
     begin_streaming();
-    return true;
+    return streaming_;
 }
 
 void Session::suspend_stream()
