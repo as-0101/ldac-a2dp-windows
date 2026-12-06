@@ -1025,4 +1025,3 @@ void Session::stream_loop()
 }
 
 }  // namespace oa2dp
-
