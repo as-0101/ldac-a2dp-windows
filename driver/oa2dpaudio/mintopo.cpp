@@ -23,6 +23,43 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request);
 static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request);
 #include "toptable.h"
 
+/* Report the same BASIC_SUPPORT contract used by the WaveRT handlers:
+ * callers with a full description buffer receive KSPROPERTY_DESCRIPTION;
+ * callers with only an ULONG buffer receive the access flags. */
+static NTSTATUS TopologyBasicSupport(_Inout_ PPCPROPERTY_REQUEST Request)
+{
+    PAGED_CODE();
+    const ULONG flags = Request->PropertyItem->Flags;
+
+    if (Request->ValueSize >= sizeof(KSPROPERTY_DESCRIPTION)) {
+        if (!Request->Value)
+            return STATUS_INVALID_PARAMETER;
+        PKSPROPERTY_DESCRIPTION desc = (PKSPROPERTY_DESCRIPTION)Request->Value;
+        RtlZeroMemory(desc, sizeof(*desc));
+        desc->AccessFlags = flags;
+        desc->DescriptionSize = sizeof(KSPROPERTY_DESCRIPTION);
+        desc->PropTypeSet.Set = KSPROPTYPESETID_General;
+        desc->PropTypeSet.Id = VT_ILLEGAL;
+        desc->PropTypeSet.Flags = 0;
+        desc->MembersListCount = 0;
+        desc->Reserved = 0;
+        Request->ValueSize = sizeof(KSPROPERTY_DESCRIPTION);
+        return STATUS_SUCCESS;
+    }
+
+    if (Request->ValueSize >= sizeof(ULONG)) {
+        if (!Request->Value)
+            return STATUS_INVALID_PARAMETER;
+        *(PULONG)Request->Value = flags;
+        Request->ValueSize = sizeof(ULONG);
+        return STATUS_SUCCESS;
+    }
+
+    const ULONG supplied = Request->ValueSize;
+    Request->ValueSize = sizeof(ULONG);
+    return supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
+}
+
 class CMiniportTopology : public IMiniportTopology, public CUnknown
 {
 public:
@@ -166,16 +203,8 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
             Oa2dpBtActionDisconnect : Oa2dpBtActionNone;
         if (action == Oa2dpBtActionNone)
             return STATUS_INVALID_DEVICE_REQUEST;
-        if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT) {
-            if (!Request->Value || Request->ValueSize < sizeof(ULONG)) {
-                ULONG supplied = Request->ValueSize;
-                Request->ValueSize = sizeof(ULONG);
-                return supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
-            }
-            *(PULONG)Request->Value = KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT;
-            Request->ValueSize = sizeof(ULONG);
-            return STATUS_SUCCESS;
-        }
+        if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT)
+            return TopologyBasicSupport(Request);
         if (!(Request->Verb & KSPROPERTY_TYPE_GET) || Request->ValueSize != 0)
             return STATUS_INVALID_DEVICE_REQUEST;
         Request->ValueSize = 0;
@@ -190,14 +219,7 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
         return STATUS_INVALID_PARAMETER;
 
     if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT) {
-        if (!Request->Value || Request->ValueSize < sizeof(ULONG)) {
-            ULONG supplied = Request->ValueSize;
-            Request->ValueSize = sizeof(ULONG);
-            return supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
-        }
-        *(PULONG)Request->Value = KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT;
-        Request->ValueSize = sizeof(ULONG);
-        return STATUS_SUCCESS;
+        return TopologyBasicSupport(Request);
     }
     if (!(Request->Verb & KSPROPERTY_TYPE_GET))
         return STATUS_INVALID_DEVICE_REQUEST;
@@ -248,6 +270,19 @@ extern "C" VOID Oa2dpTopoSetConnected(_In_opt_ PVOID Miniport, _In_ BOOLEAN Conn
 {
     if (Miniport)
         ((CMiniportTopology *)Miniport)->SetConnected(Connected);
+}
+
+extern "C" PVOID Oa2dpTopoReference(_In_opt_ PVOID Miniport)
+{
+    if (Miniport)
+        static_cast<PUNKNOWN>(Miniport)->AddRef();
+    return Miniport;
+}
+
+extern "C" VOID Oa2dpTopoRelease(_In_opt_ PVOID Miniport)
+{
+    if (Miniport)
+        static_cast<PUNKNOWN>(Miniport)->Release();
 }
 
 extern "C" NTSTATUS Oa2dpTopoRequestBtAction(_In_opt_ PVOID Miniport, _In_ ULONG Action)
