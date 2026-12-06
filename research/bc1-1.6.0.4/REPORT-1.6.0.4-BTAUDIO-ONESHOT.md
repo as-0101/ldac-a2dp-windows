@@ -33,6 +33,19 @@ The isolated source tree is based on the 1.6.0.3 source snapshot. The change:
 - `Inf2Cat` targeting `ServerFE_X64` generated both catalogs with zero errors and zero warnings.
 - Artifacts, object/PDB output, and logs are under `build-manual-wdk` and `package-1.6.0.4-unsigned`.
 
+### Artifact identity (SHA-256)
+
+| Artifact | SHA-256 |
+|---|---|
+| `oa2dp.sys` | `6F76F8459A236B4277B5CC7786638FAC2C525B1F761F1CE49DD383D1DE18BC37` |
+| `oa2dp.pdb` | `873A08CD514821206FEF8C7C3BCC7F8702E11EEC878799DB7FD31D225A77D442` |
+| `oa2dp.cat` | `71A5AEDCD5EBDCD6EB692AC080A15772DF1F477DDB9FD1C5E7B53DED61DFE717` |
+| `oa2dpaudio.sys` | `04A8B80CC21468596EE864EE2AF47D9485422E0AB2F0AFCCD5C6A54DAECBFAF4` |
+| `oa2dpaudio.pdb` | `1E94E8F61B42C6BD82F9E009C1D5C26C8807A4C158EC48E69E1D78C8AF152C11` |
+| `oa2dpaudio.cat` | `F243DCCF6CC17B607D45E135B433AC8D97BC430A9D0863749CF2819DFC79DFBD` |
+
+The CATs are generated package catalogs but are not signed. A successful Inf2Cat run does not make either package installable under normal signature enforcement.
+
 ## Not yet verified / blockers
 
 - The matching updated `oa2dpsvc.exe` has not been compiled. This executor has no CMake/MSBuild/MSVC C++ runtime; a direct `clang-cl` syntax attempt stopped at missing `excpt.h`. Existing 1.6.0.3 service binaries cannot consume the new action IOCTL and must not be paired with this driver candidate for functional testing.
