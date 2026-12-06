@@ -92,24 +92,9 @@ public:
 
     NTSTATUS RequestBtAction(_In_ ULONG action)
     {
-        if (action != Oa2dpBtActionReconnect && action != Oa2dpBtActionDisconnect)
-            return STATUS_INVALID_PARAMETER;
-        if (!device_)
-            return STATUS_DEVICE_NOT_READY;
-
-        /* Do not call the service or perform Bluetooth I/O in the KS callback.
-         * One pending action is enough for the service session bound to this
-         * endpoint; reject conflicting commands rather than reorder them. */
-        Oa2dpLock(&device_->ControlLock);
-        if (!device_->ControlOnline || device_->Removed) {
-            Oa2dpUnlock(&device_->ControlLock);
-            return STATUS_DEVICE_NOT_READY;
-        }
-        LONG old = InterlockedCompareExchange(&device_->PendingBtAction, (LONG)action,
-                                               Oa2dpBtActionNone);
-        Oa2dpUnlock(&device_->ControlLock);
-        return (old == Oa2dpBtActionNone || old == (LONG)action)
-            ? STATUS_SUCCESS : STATUS_DEVICE_BUSY;
+        /* Keep the KS callback nonblocking and share the same one-shot slot
+         * with WaveRT so Settings' direct and topology routes are equivalent. */
+        return Oa2dpQueueBtAction(device_, action);
     }
 
 private:
@@ -328,3 +313,4 @@ CMiniportTopology::DataRangeIntersection
     return STATUS_NOT_IMPLEMENTED;
 }
 #pragma code_seg()
+
