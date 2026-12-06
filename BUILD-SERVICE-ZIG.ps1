@@ -49,4 +49,3 @@ $linkArgs = @('c++','-target','x86_64-windows-gnu','-O2','-g','-municode',
 if ($LASTEXITCODE -ne 0) { Get-Content -LiteralPath $linkLog -Tail 80; throw "Service link failed ($LASTEXITCODE)" }
 Copy-Item -LiteralPath (Join-Path $sbcLink 'sbc.dll') -Destination (Join-Path $out 'sbc.dll') -Force
 Get-FileHash $exe,(Join-Path $out 'sbc.dll') -Algorithm SHA256 | Format-Table -AutoSize
-
