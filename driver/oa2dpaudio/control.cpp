@@ -316,6 +316,25 @@ extern "C" NTSTATUS Oa2dpControlStart(_Inout_ OA2DP_AUDIO_DEVICE *dev)
     return status;
 }
 
+/* KS property handlers only enqueue an intent. The service owns transport
+ * operations and drains this slot from its device control handle. */
+extern "C" NTSTATUS Oa2dpQueueBtAction(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG action)
+{
+    if (!dev || (action != Oa2dpBtActionReconnect && action != Oa2dpBtActionDisconnect))
+        return STATUS_INVALID_PARAMETER;
+
+    Oa2dpLock(&dev->ControlLock);
+    if (!dev->ControlOnline || dev->Removed) {
+        Oa2dpUnlock(&dev->ControlLock);
+        return STATUS_DEVICE_NOT_READY;
+    }
+    LONG old = InterlockedCompareExchange(&dev->PendingBtAction, (LONG)action,
+                                           Oa2dpBtActionNone);
+    Oa2dpUnlock(&dev->ControlLock);
+    return old == Oa2dpBtActionNone || old == (LONG)action
+        ? STATUS_SUCCESS : STATUS_DEVICE_BUSY;
+}
+
 /* Stop / surprise removal: no new opens; pending waits fail so the service's
  * audio thread notices. */
 extern "C" VOID Oa2dpControlStop(_Inout_ OA2DP_AUDIO_DEVICE *dev)
@@ -698,3 +717,4 @@ extern "C" NTSTATUS Oa2dpControlDispatch(_Inout_ OA2DP_AUDIO_DEVICE *dev, _Inout
     IoCompleteRequest(irp, IO_NO_INCREMENT);
     return status;
 }
+
