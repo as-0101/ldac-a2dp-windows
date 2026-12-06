@@ -39,7 +39,7 @@ The service source is unchanged from the 1.6.0.4 candidate. Its alternate Zig GN
 
 ## Runtime gate / current environment
 
-The build executor found a vmware-vmx.exe process, but vmrun list returned zero running VMs and no VMware/guest window was exposed in the active UI session. Its process image path was inaccessible. No guest command ran and no VM, host, certificate store or security setting was changed. Therefore Settings Jack Description GET/BASIC_SUPPORT, JackInfoChange notifications, Settings Disconnect→Connect, paired-device removal/re-add, audio playback and >3 s idle/resume remain untested for 1.6.0.5.
+The owner shared a screenshot of the guest desktop while temporarily opening the VMware console, then clarified that the console was closed immediately after capture. In the executor's separate host observation, vmrun list returned zero and no VMware window remained exposed; the vmware-vmx process metadata did not identify its guest. Thus the screenshot confirms that Windows Server had booted at capture time, but no guest command ran during this build cycle and no VM, host, certificate store or security setting was changed. Therefore Settings Jack Description GET/BASIC_SUPPORT, JackInfoChange notifications, Settings Disconnect→Connect, paired-device removal/re-add, audio playback and >3 s idle/resume remain untested for 1.6.0.5.
 
 ## Acceptance sequence
 
