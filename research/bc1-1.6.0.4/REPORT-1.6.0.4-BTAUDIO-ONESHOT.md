@@ -77,4 +77,4 @@ The GNU-target SBC build required a generated local dispatcher copy in `build-zi
 
 Do not replace files in the signed driver package with these outputs: the SYS images/catalogs were built separately, the catalogs do not sign updated user-mode files, and this GNU-target build has not been staged, signature-checked, executed on the VM, or exercised through Windows Settings/audio. No claim is made that 1.6.0.4 fixes Bluetooth disconnect/reconnect, device removal, or >3 s idle audio. Next gate remains release-compatible packaging plus verified guest execution, followed by one Settings Disconnect→Connect cycle with state/event/log readback.
 
-Build output SHA-256: `oa2dpsvc.exe` = `2712F60F38FC2929F55A3BE9A058F9DEE480A5D4A35BEA4DFF1B60CE72FD05EA`; `sbc.dll` = `49EF9208988FC72E5A8CB29C8A63FA10B281D089D338A9A7496878F77001FA21`.
+Build output SHA-256: `oa2dpsvc.exe` = `749E8EF5C5EB0A544149B653F1A14A650A64AD9269DC85AD2180AA6BC8C6FB46 (re-linked after explicitly defining `OA2DP_MVP_RATE=48000` for core/codecs)`; `sbc.dll` = `49EF9208988FC72E5A8CB29C8A63FA10B281D089D338A9A7496878F77001FA21`.
