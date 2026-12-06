@@ -15,7 +15,7 @@ This candidate is an independently edited copy of the recovered BC1 archive at b
 
 ## Build and checks
 
-- WDK 10.0.28000 / LLVM Clang x64 manual kernel compile and link: `oa2dp.sys` and `oa2dpaudio.sys` succeeded; matching PDBs were emitted.
+- WDK 10.0.28000 / LLVM Clang x64 manual kernel compile and link succeeded. First test-VM activation failed with `STATUS_CONFLICTING_ADDRESSES` (SetupAPI 0xC0000018; `sc start` Win32 487). The generated PE had the default x64 executable ImageBase 0x140000000; the corrected build now assigns explicit per-driver preferred bases 0x1C1000000 and 0x1C2000000 and retains relocation tables. Runtime re-test is pending.
 - Zig 0.15.2 user-mode build: service, CLI, GUI and SBC library succeeded; SBC round-trip passed.
 - Candidate `Session::start_stream()` harness using Zig C/C++ compiler: SUSPEND timeout/reject recovery paths and guarded cases passed. This is a bounded source-level simulation, not Windows kernel/service execution.
 - Inf2Cat `ServerFE_X64`: both packages completed with no errors or warnings.
@@ -27,4 +27,4 @@ Only an isolated-VM test-signed package is in scope. Its test signing certificat
 
 ## Outstanding acceptance
 
-Prove driver load and PnP bindings in Server 2022 build 20348; verify endpoint presence/state notifications; run explicit Settings Connect/Disconnect, Remove/re-pair, play-idle-play, and orderly adapter disconnect/reconnect; then test OPPO Enco Buds2 and Xiaomi Soundbar independently and in sequence. Capture actual return codes, endpoint/driver versions, audio stream state and owner-confirmed sound. Until these pass, 1.6.0 is not a working release.
+Re-test corrected driver image bases; prove driver load and PnP bindings in Server 2022 build 20348; verify endpoint presence/state notifications; run explicit Settings Connect/Disconnect, Remove/re-pair, play-idle-play, and orderly adapter disconnect/reconnect; then test OPPO Enco Buds2 and Xiaomi Soundbar independently and in sequence. Capture actual return codes, endpoint/driver versions, audio stream state and owner-confirmed sound. Until these pass, 1.6.0 is not a working release.
