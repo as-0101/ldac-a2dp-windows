@@ -183,10 +183,10 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
     }
 
     if (!IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_Jack) ||
-        Request->InstanceSize < sizeof(KSP_PIN) || !Request->Instance)
+        Request->InstanceSize < sizeof(ULONG) || !Request->Instance)
         return STATUS_INVALID_PARAMETER;
-    const KSP_PIN *pin = (const KSP_PIN *)Request->Instance;
-    if (pin->PinId != OA2DP_TOPO_PIN_OUT)
+    const ULONG pinId = *(const ULONG *)Request->Instance;
+    if (pinId != OA2DP_TOPO_PIN_OUT)
         return STATUS_INVALID_PARAMETER;
 
     if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT) {
