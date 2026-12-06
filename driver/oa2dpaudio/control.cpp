@@ -285,6 +285,7 @@ extern "C" VOID Oa2dpReportStream(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ const OA
 
 extern "C" VOID Oa2dpControlInit(_Inout_ OA2DP_AUDIO_DEVICE *dev)
 {
+    dev->PendingBtAction = Oa2dpBtActionNone;
     KeInitializeSpinLock(&dev->Lock);
     KeInitializeEvent(&dev->ControlLock, SynchronizationEvent, TRUE);
     KeInitializeSpinLock(&dev->WaitLock);
@@ -324,6 +325,7 @@ extern "C" VOID Oa2dpControlStop(_Inout_ OA2DP_AUDIO_DEVICE *dev)
         (void)IoSetDeviceInterfaceState(&dev->ControlLink, FALSE);
     Oa2dpLock(&dev->ControlLock);
     dev->ControlOnline = FALSE;
+    (void)InterlockedExchange(&dev->PendingBtAction, Oa2dpBtActionNone);
     Oa2dpRingStop(&dev->Ring);
     FailWaits(dev, NULL, STATUS_DELETE_PENDING);
     Oa2dpUnlock(&dev->ControlLock);
@@ -627,6 +629,25 @@ static NTSTATUS ControlIoctl(_Inout_ OA2DP_AUDIO_DEVICE *dev, _Inout_ PIRP irp, 
             status = STATUS_DEVICE_NOT_READY;
         else {
             Oa2dpTopoSetConnected(dev->TopoMiniport, connection->Connected != 0);
+            status = STATUS_SUCCESS;
+        }
+        Oa2dpUnlock(&dev->ControlLock);
+        break;
+    }
+    case IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION: {
+        if (inLen != 0 || outLen != sizeof(OA2DP_BT_AUDIO_ACTION) || !buf) {
+            status = STATUS_INVALID_BUFFER_SIZE;
+            break;
+        }
+        Oa2dpLock(&dev->ControlLock);
+        if (!dev->ControlOnline || dev->Removed || dev->ControlFile != sp->FileObject)
+            status = STATUS_DEVICE_NOT_READY;
+        else {
+            OA2DP_BT_AUDIO_ACTION action{};
+            action.Type = (ULONG)InterlockedExchange(&dev->PendingBtAction,
+                                                     Oa2dpBtActionNone);
+            RtlCopyMemory(buf, &action, sizeof(action));
+            info = sizeof(action);
             status = STATUS_SUCCESS;
         }
         Oa2dpUnlock(&dev->ControlLock);
