@@ -4,7 +4,7 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "1.6.0.3 test candidate: PnP device-add fix; WDK object compile + MSVC link and Inf2Cat pass; installed in WIN2022-CODEX build 20348; both drivers and endpoint enumerate; audio/lifecycle acceptance pending",
+  "status": "1.6.0.4 source candidate: Bluetooth KS one-shot control bridge; all kernel translation units compiled, SYS linked, ServerFE_X64 catalogs generated; matching service build and VM runtime test pending; do not install",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
