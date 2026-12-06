@@ -612,6 +612,26 @@ static NTSTATUS ControlIoctl(_Inout_ OA2DP_AUDIO_DEVICE *dev, _Inout_ PIRP irp, 
         }
         status = SetName(dev, (const OA2DP_ENDPOINT_NAME *)buf);
         break;
+    case IOCTL_OA2DP_AUDIO_SET_CONNECTION: {
+        if (inLen != sizeof(OA2DP_AUDIO_CONNECTION) || !buf || outLen != 0) {
+            status = STATUS_INVALID_BUFFER_SIZE;
+            break;
+        }
+        const OA2DP_AUDIO_CONNECTION *connection = (const OA2DP_AUDIO_CONNECTION *)buf;
+        if (connection->Connected > 1) {
+            status = STATUS_INVALID_PARAMETER;
+            break;
+        }
+        Oa2dpLock(&dev->ControlLock);
+        if (!dev->ControlOnline || dev->Removed || dev->ControlFile != sp->FileObject)
+            status = STATUS_DEVICE_NOT_READY;
+        else {
+            Oa2dpTopoSetConnected(dev->TopoMiniport, connection->Connected != 0);
+            status = STATUS_SUCCESS;
+        }
+        Oa2dpUnlock(&dev->ControlLock);
+        break;
+    }
     default:
         status = STATUS_INVALID_DEVICE_REQUEST;
         break;

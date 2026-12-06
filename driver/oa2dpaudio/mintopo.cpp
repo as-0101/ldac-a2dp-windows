@@ -19,24 +19,52 @@ Abstract:
  * to the audio engine's software endpoint volume.
  */
 #include "driver.h"
+static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request);
+static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request);
 #include "toptable.h"
 
 class CMiniportTopology : public IMiniportTopology, public CUnknown
 {
 public:
     DECLARE_STD_UNKNOWN();
-    DEFINE_STD_CONSTRUCTOR(CMiniportTopology);
-    ~CMiniportTopology() {}
+    CMiniportTopology(_In_opt_ PUNKNOWN Outer, _In_ OA2DP_AUDIO_DEVICE *Device)
+        : CUnknown(Outer), device_(Device), connected_(InterlockedCompareExchange(&Device->ProfileConnected, 0, 0)), portEvents_(NULL) {}
+    ~CMiniportTopology() { SAFE_RELEASE(portEvents_); }
 
     IMP_IMiniportTopology;
+
+    VOID SetConnected(_In_ BOOLEAN Connected)
+    {
+        LONG value = Connected ? 1 : 0;
+        InterlockedExchange(&device_->ProfileConnected, value);
+        if (InterlockedExchange(&connected_, value) != value && portEvents_)
+            portEvents_->GenerateEventList((GUID *)&KSEVENTSETID_PinCapsChange,
+                KSEVENT_PINCAPS_JACKINFOCHANGE, TRUE, OA2DP_TOPO_PIN_OUT, FALSE, MAXULONG);
+    }
+
+    VOID AddEvent(_In_ PKSEVENT_ENTRY Entry)
+    {
+        if (portEvents_)
+            portEvents_->AddEventToEventList(Entry);
+    }
+
+    BOOLEAN IsConnected()
+    {
+        return InterlockedCompareExchange(&connected_, 0, 0) != 0;
+    }
+
+private:
+    OA2DP_AUDIO_DEVICE *device_;
+    volatile LONG connected_;
+    PPORTEVENTS portEvents_;
 };
 
 #pragma code_seg("PAGE")
-NTSTATUS CreateMiniportTopology(_Out_ PUNKNOWN *Out)
+NTSTATUS CreateMiniportTopology(_Out_ PUNKNOWN *Out, _In_ OA2DP_AUDIO_DEVICE *Device)
 {
     PAGED_CODE();
 
-    CMiniportTopology *obj = new (POOL_FLAG_NON_PAGED, OA2DP_AUDIO_TAG) CMiniportTopology(NULL);
+    CMiniportTopology *obj = new (POOL_FLAG_NON_PAGED, OA2DP_AUDIO_TAG) CMiniportTopology(NULL, Device);
     if (obj == NULL)
     {
         *Out = NULL;
@@ -94,9 +122,84 @@ CMiniportTopology::Init
 {
     UNREFERENCED_PARAMETER(UnknownAdapter);
     UNREFERENCED_PARAMETER(ResourceList);
-    UNREFERENCED_PARAMETER(Port);
     PAGED_CODE();
+    if (Port && NT_SUCCESS(Port->QueryInterface(IID_IPortEvents, (PVOID *)&portEvents_)))
+        return STATUS_SUCCESS;
+    portEvents_ = NULL;
     return STATUS_SUCCESS;
+}
+
+static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
+{
+    PAGED_CODE();
+    if (!Request || !Request->PropertyItem ||
+        !IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_Jack) ||
+        Request->InstanceSize < sizeof(KSP_PIN) || !Request->Instance)
+        return STATUS_INVALID_PARAMETER;
+    const KSP_PIN *pin = (const KSP_PIN *)Request->Instance;
+    CMiniportTopology *mini = (CMiniportTopology *)Request->MajorTarget;
+    if (pin->PinId != OA2DP_TOPO_PIN_OUT || !mini)
+        return STATUS_INVALID_PARAMETER;
+
+    if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT) {
+        if (!Request->Value || Request->ValueSize < sizeof(ULONG)) {
+            ULONG supplied = Request->ValueSize;
+            Request->ValueSize = sizeof(ULONG);
+            return supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
+        }
+        *(PULONG)Request->Value = KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT;
+        Request->ValueSize = sizeof(ULONG);
+        return STATUS_SUCCESS;
+    }
+    if (!(Request->Verb & KSPROPERTY_TYPE_GET))
+        return STATUS_INVALID_DEVICE_REQUEST;
+
+    ULONG payload = Request->PropertyItem->Id == KSPROPERTY_JACK_DESCRIPTION ?
+        sizeof(KSJACK_DESCRIPTION) : Request->PropertyItem->Id == KSPROPERTY_JACK_DESCRIPTION2 ?
+        sizeof(KSJACK_DESCRIPTION2) : 0;
+    if (!payload)
+        return STATUS_INVALID_DEVICE_REQUEST;
+    ULONG required = sizeof(KSMULTIPLE_ITEM) + payload;
+    if (!Request->Value || Request->ValueSize < required) {
+        ULONG supplied = Request->ValueSize;
+        Request->ValueSize = required;
+        return supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
+    }
+
+    KSMULTIPLE_ITEM *multiple = (KSMULTIPLE_ITEM *)Request->Value;
+    multiple->Size = required;
+    multiple->Count = 1;
+    if (Request->PropertyItem->Id == KSPROPERTY_JACK_DESCRIPTION) {
+        KSJACK_DESCRIPTION *jack = (KSJACK_DESCRIPTION *)(multiple + 1);
+        RtlZeroMemory(jack, sizeof(*jack));
+        jack->ChannelMapping = KSAUDIO_SPEAKER_STEREO;
+        jack->ConnectionType = eConnTypeOtherDigital;
+        jack->GeoLocation = eGeoLocNotApplicable;
+        jack->GenLocation = eGenLocOther;
+        jack->PortConnection = ePortConnUnknown;
+        jack->IsConnected = mini->IsConnected();
+    } else {
+        KSJACK_DESCRIPTION2 *jack = (KSJACK_DESCRIPTION2 *)(multiple + 1);
+        RtlZeroMemory(jack, sizeof(*jack));
+        jack->JackCapabilities = JACKDESC2_PRESENCE_DETECT_CAPABILITY;
+    }
+    Request->ValueSize = required;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request)
+{
+    if (!Request || !Request->MajorTarget || !Request->EventEntry)
+        return STATUS_INVALID_PARAMETER;
+    if (Request->Verb == PCEVENT_VERB_ADD)
+        ((CMiniportTopology *)Request->MajorTarget)->AddEvent(Request->EventEntry);
+    return STATUS_SUCCESS;
+}
+
+extern "C" VOID Oa2dpTopoSetConnected(_In_opt_ PVOID Miniport, _In_ BOOLEAN Connected)
+{
+    if (Miniport)
+        ((CMiniportTopology *)Miniport)->SetConnected(Connected);
 }
 
 #pragma code_seg("PAGE")

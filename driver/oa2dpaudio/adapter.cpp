@@ -321,6 +321,11 @@ RemoveFilters
         static_cast<CMiniportWaveRT *>(dev->WaveMiniport)->Release();
         dev->WaveMiniport = NULL;
     }
+    if (dev->TopoMiniport)
+    {
+        static_cast<PUNKNOWN>(dev->TopoMiniport)->Release();
+        dev->TopoMiniport = NULL;
+    }
 }
 
 //=============================================================================
@@ -346,7 +351,7 @@ InstallFilters
     }
 
     // Topology first (the wave filter's bridge pin connects to it).
-    ntStatus = CreateMiniportTopology(&miniTopo);
+    ntStatus = CreateMiniportTopology(&miniTopo, dev);
     if (NT_SUCCESS(ntStatus))
     {
         ntStatus = InstallSubdevice(dev, OA2DP_TOPO_NAME, CLSID_PortTopology, miniTopo, &topoPort);
@@ -374,8 +379,10 @@ InstallFilters
         dev->TopoPort = topoPort;
         dev->WavePort = wavePort;
         dev->WaveMiniport = miniWave;   // keeps our reference
+        dev->TopoMiniport = miniTopo;   // keeps per-device jack state alive
         topoPort = NULL;
         wavePort = NULL;
+        miniTopo = NULL;
         miniWave = NULL;
     }
     else
@@ -471,6 +478,7 @@ InitDevice
     const OA2DP_FORMAT *f;
 
     dev->Fdo = DeviceObject;
+    dev->ProfileConnected = 0;
     ntStatus = PcGetPhysicalDeviceObject(DeviceObject, &dev->Pdo);
     if (!NT_SUCCESS(ntStatus))
     {

@@ -2,6 +2,7 @@
 #include "session.h"
 
 #include <bluetoothapis.h>
+#include <cfgmgr32.h>
 
 #include <algorithm>
 #include <cstring>
@@ -17,6 +18,8 @@ namespace {
 constexpr DWORD kPeerConfigGraceMs = 1500;  // let the headset configure us first
 constexpr DWORD kIdleSuspendMs = 3000;      // SUSPEND after this much silence
 constexpr DWORD kReconnectPollMs = 5000;
+constexpr DWORD kAclStatePollMs = 1000;
+constexpr unsigned kAclDisconnectedConfirmSamples = 3;
 constexpr uint32_t kAbrHighWater = 6;       // queued media packets
 constexpr uint32_t kAbrLowWater = 2;
 constexpr uint32_t kAbrDownHoldMs = 300;
@@ -64,24 +67,124 @@ Session::Session(std::wstring transport_path) : path_(std::move(transport_path))
 Session::~Session()
 {
     stop();
+    if (audio_notify_) {
+        CM_Unregister_Notification(audio_notify_);
+        audio_notify_ = nullptr;
+    }
+    if (transport_notify_) {
+        CM_Unregister_Notification(transport_notify_);
+        transport_notify_ = nullptr;
+    }
     if (stop_event_)
         CloseHandle(stop_event_);
 }
 
+bool Session::register_device_notification(HANDLE target, HCMNOTIFICATION &notification)
+{
+    if (notification)
+        return true;
+    CM_NOTIFY_FILTER filter{};
+    filter.cbSize = sizeof(filter);
+    filter.FilterType = CM_NOTIFY_FILTER_TYPE_DEVICEHANDLE;
+    filter.u.DeviceHandle.hTarget = target;
+    CONFIGRET cr = CM_Register_Notification(&filter, this, &Session::device_notify,
+                                            &notification);
+    if (cr != CR_SUCCESS)
+        LOGE("device-handle notification registration failed: 0x%lX", cr);
+    return cr == CR_SUCCESS;
+}
+
 void Session::start()
 {
-    main_ = std::thread([this] { main_loop(); });
+    std::lock_guard<std::mutex> lock(lifecycle_mu_);
+    if (worker_active_ && !stopping_)
+        return;
+    if (main_.joinable())
+        main_.join();
+    reset_runtime_state();
+    worker_active_ = true;
+    main_ = std::thread([this] {
+        main_loop();
+        worker_active_ = false;
+    });
 }
 
 void Session::stop()
 {
-    // DeviceGone can set stopping_ before the owner calls stop().
-    // Only main_loop owns handle cancellation/close; the owner always joins.
+    std::lock_guard<std::mutex> lock(lifecycle_mu_);
     stopping_ = true;
     SetEvent(stop_event_);
     cv_.notify_all();
+    // Cancel outstanding synchronous-with-timeout IOCTLs from the callback
+    // thread. The session owner still performs every handle close after it
+    // has joined the I/O workers.
+    tr_.cancel_all();
+    audio_.cancel_all();
     if (main_.joinable())
         main_.join();
+    worker_active_ = false;
+}
+
+void Session::reset_runtime_state()
+{
+    ResetEvent(stop_event_);
+    stopping_ = false;
+    pnp_quiescing_ = false;
+    streaming_ = false;
+    rx_active_ = false;
+    audio_ready_ = false;
+    info_ = {};
+    settings_ = {};
+    name_.clear();
+    av_ = {};
+    sep_codec_.clear();
+    responses_.clear();
+    sig_mtu_ = media_mtu_ = 0;
+    sig_open_ = media_open_ = false;
+    local_seid_ = 0;
+    config_ = {};
+    remote_caps_ = {};
+    have_remote_caps_ = false;
+    audio_running_ = false;
+    idle_since_ = init_deadline_ = next_reconnect_ = next_acl_check_ = 0;
+    acl_disconnected_samples_ = 0;
+    need_remote_caps_ = false;
+    delay_report_us_ = 0;
+    {
+        std::lock_guard<std::mutex> lock(mu_);
+        rx_q_.clear();
+        cmd_q_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lock(status_mu_);
+        status_ = {};
+    }
+}
+
+DWORD CALLBACK Session::device_notify(HCMNOTIFICATION, PVOID context,
+                                      CM_NOTIFY_ACTION action,
+                                      PCM_NOTIFY_EVENT_DATA, DWORD)
+{
+    auto *self = static_cast<Session *>(context);
+    switch (action) {
+    case CM_NOTIFY_ACTION_DEVICEQUERYREMOVE:
+        LOGI("PnP query-remove: draining session %ls", self->path_.c_str());
+        self->pnp_quiescing_ = true;
+        self->stop();  // joins the owner thread after all device handles are closed
+        return ERROR_SUCCESS;
+    case CM_NOTIFY_ACTION_DEVICEQUERYREMOVEFAILED:
+        LOGI("PnP query-remove cancelled: reopening session %ls", self->path_.c_str());
+        self->start();
+        return ERROR_SUCCESS;
+    case CM_NOTIFY_ACTION_DEVICEREMOVEPENDING:
+    case CM_NOTIFY_ACTION_DEVICEREMOVECOMPLETE:
+        LOGI("PnP device removal: stopping session %ls", self->path_.c_str());
+        self->pnp_quiescing_ = true;
+        self->stop();
+        return ERROR_SUCCESS;
+    default:
+        return ERROR_SUCCESS;
+    }
 }
 
 void Session::post(const Command &c)
@@ -288,6 +391,8 @@ bool Session::connect_signaling()
     sig_open_ = true;
     rx_active_ = true;
     LOGI("signalling channel open (MTU %u)", sig_mtu_);
+    if (audio_ready_ && !audio_.set_connected(true))
+        LOGW("could not publish connected jack state");
     return true;
 }
 
@@ -392,6 +497,10 @@ bool Session::setup_audio_endpoint()
             LOGE("audio endpoint for this headset not found (is oa2dpaudio.sys installed?)");
             return false;
         }
+        if (!register_device_notification(audio_.get(), audio_notify_)) {
+            audio_.close();
+            return false;
+        }
         if (!name_.empty())
             audio_.set_name(name_);
         OA2DP_FORMAT_LIST list{};
@@ -407,21 +516,43 @@ bool Session::setup_audio_endpoint()
     }
 
     audio_.set_latency(0, delay_report_us_);
+    if (!audio_.set_connected(sig_open_))
+        LOGW("could not publish current jack connection state");
     return true;
 }
 
 bool Session::start_stream()
 {
-    oa2dp_avdtp_sep *sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
-    if (!sep || sep->state != OA2DP_SEP_OPEN || !media_open_)
+    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
         return false;
+    oa2dp_avdtp_sep *sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
+    if (!sep)
+        return false;
+    // A failed or lost idle SUSPEND acknowledgement can leave the protocol
+    // SEP STREAMING after the encoder has stopped. One bounded SUSPEND retry
+    // is allowed on fresh playback demand; never synthesize OPEN or issue
+    // START until the peer's accepted reply has moved the SEP to OPEN.
     oa2dp_avdtp_event r{};
+    if (sep->state == OA2DP_SEP_STREAMING) {
+        if (streaming_)
+            return true;
+        if (!request(oa2dp_avdtp_suspend(&av_, local_seid_), r)) {
+            LOGW("SUSPEND recovery failed (0x%02X)", r.error_code);
+            return false;
+        }
+        sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
+    }
+    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_ ||
+        !sep || sep->state != OA2DP_SEP_OPEN)
+        return false;
     if (!request(oa2dp_avdtp_start(&av_, local_seid_), r)) {
         LOGW("START rejected (0x%02X)", r.error_code);
         return false;
     }
+    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
+        return false;
     begin_streaming();
-    return true;
+    return streaming_;
 }
 
 void Session::suspend_stream()
@@ -481,6 +612,8 @@ void Session::teardown(const char *why)
     if (sig_open_)
         tr_.close_channel(Oa2dpChannelSignaling);
     sig_open_ = false;
+    if (audio_ready_ && !audio_.set_connected(false))
+        LOGW("could not publish disconnected jack state");
     oa2dp_avdtp_reset(&av_);
     responses_.clear();
     local_seid_ = 0;
@@ -503,6 +636,8 @@ void Session::handle(const Command &c)
         av_.out_mtu = sig_mtu_ < 48 ? 48 : sig_mtu_;
         sig_open_ = true;
         rx_active_ = true;
+        if (audio_ready_ && !audio_.set_connected(true))
+            LOGW("could not publish connected jack state");
         cv_.notify_all();
         init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
         LOGI("headset opened signalling");
@@ -568,6 +703,10 @@ void Session::main_loop()
         LOGE("cannot open %ls (%lu)", path_.c_str(), GetLastError());
         return;
     }
+    if (!register_device_notification(tr_.get(), transport_notify_)) {
+        tr_.close();
+        return;
+    }
     if (!tr_.get_info(info_) || info_.Version != OA2DP_IOCTL_VERSION) {
         LOGE("driver version mismatch or GET_INFO failed");
         tr_.close();
@@ -610,8 +749,24 @@ void Session::main_loop()
     audio_thr_ = std::thread([this] { audio_loop(); });
     publish("connecting");
     next_reconnect_ = GetTickCount();
+    next_acl_check_ = GetTickCount();
 
     while (!stopping_) {
+        DWORD now = GetTickCount();
+        if (sig_open_ && is_after(now, next_acl_check_)) {
+            next_acl_check_ = now + kAclStatePollMs;
+            BLUETOOTH_DEVICE_INFO d{};
+            d.dwSize = sizeof(d);
+            d.Address.ullLong = info_.RemoteAddress;
+            bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
+            if (connected) {
+                acl_disconnected_samples_ = 0;
+            } else if (++acl_disconnected_samples_ >= kAclDisconnectedConfirmSamples) {
+                acl_disconnected_samples_ = 0;
+                teardown("Windows reports Bluetooth device disconnected");
+                continue;
+            }
+        }
         // Connect when the headset's ACL link is up (it was switched on) or
         // when Windows starts playing to our endpoint.
         if (!sig_open_ && is_after(GetTickCount(), next_reconnect_)) {
@@ -658,12 +813,12 @@ void Session::main_loop()
         oa2dp_avdtp_check_timeouts(&av_);
     }
 
-    if (sig_open_)
-        teardown("session stopping");
-    end_streaming();
     SetEvent(stop_event_);
     tr_.cancel_all();
     audio_.cancel_all();
+    end_streaming();
+    if (sig_open_ && !pnp_quiescing_)
+        teardown("session stopping");
     for (std::thread *t : {&rx_, &ev_, &audio_thr_})
         if (t->joinable())
             t->join();

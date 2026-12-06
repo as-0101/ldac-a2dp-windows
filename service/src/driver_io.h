@@ -44,6 +44,7 @@ public:
     bool open(const std::wstring &path);
     void close();
     void cancel_all() { dev_.cancel_all(); }
+    HANDLE get() const { return dev_.get(); }
 
     bool get_info(OA2DP_DEVICE_INFO &out);
     bool open_channel(OA2DP_CHANNEL_KIND kind, OA2DP_CHANNEL_INFO &out);
@@ -79,9 +80,11 @@ public:
     ~AudioEndpoint() { close(); }
     bool open(uint64_t bt_addr);
     void close();
+    HANDLE get() const { return dev_.get(); }
     bool set_formats(const OA2DP_FORMAT_LIST &list);
     bool set_latency(uint32_t transport_us, uint32_t device_us);
     bool set_name(const std::wstring &name);
+    bool set_connected(bool connected);
     bool start_pcm();
     // >0 exact frame count, 0 insufficient PCM, -1 error.
     int read_pcm(float *out, uint32_t frames, HANDLE cancel);

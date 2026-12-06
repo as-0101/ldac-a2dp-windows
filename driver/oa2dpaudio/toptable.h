@@ -86,10 +86,26 @@ static PCCONNECTION_DESCRIPTOR Oa2dpTopoMiniportConnections[] =
     { PCFILTER_NODE, OA2DP_TOPO_PIN_IN, PCFILTER_NODE, OA2DP_TOPO_PIN_OUT }
 };
 
+static PCPROPERTY_ITEM Oa2dpTopoProperties[] =
+{
+    { &KSPROPSETID_Jack, KSPROPERTY_JACK_DESCRIPTION,
+      KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT, PropertyHandler_Topology },
+    { &KSPROPSETID_Jack, KSPROPERTY_JACK_DESCRIPTION2,
+      KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT, PropertyHandler_Topology }
+};
+
+static PCEVENT_ITEM Oa2dpTopoEvents[] =
+{
+    { &KSEVENTSETID_PinCapsChange, KSEVENT_PINCAPS_JACKINFOCHANGE,
+      KSEVENT_TYPE_ENABLE | KSEVENT_TYPE_BASICSUPPORT, EventHandler_Topology }
+};
+
+DEFINE_PCAUTOMATION_TABLE_PROP_EVENT(Oa2dpTopoAutomation, Oa2dpTopoProperties, Oa2dpTopoEvents);
+
 static PCFILTER_DESCRIPTOR Oa2dpTopoMiniportFilterDescriptor =
 {
     0,                                              // Version
-    NULL,                                           // AutomationTable
+    &Oa2dpTopoAutomation,                           // AutomationTable
     sizeof(PCPIN_DESCRIPTOR),                       // PinSize
     RTL_NUMBER_OF(Oa2dpTopoMiniportPins),           // PinCount
     Oa2dpTopoMiniportPins,                          // Pins

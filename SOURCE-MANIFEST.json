@@ -4,7 +4,7 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "compile-only; Windows build and signing unverified",
+  "status": "kernel/user-mode compile and Inf2Cat verified; VM runtime pending",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
@@ -13,28 +13,13 @@
     },
     {
       "path": "BUILDING.md",
-      "sha256": "6e205e9e3ddb8af9df97b9aa6d20040d77e3340f3f4883dc6be845fb44d42ae2",
-      "bytes": 4077
+      "sha256": "b3f3db8201c2f0103c699fbfae179141f2a04b765f1827d8a9d0c69f17d52889",
+      "bytes": 4851
     },
     {
       "path": "CMakeLists.txt",
-      "sha256": "24937a28995e41d6e222cad9f0d43c9f8309cf7cff2f373dc2fbc5a4228b2fa5",
-      "bytes": 6019
-    },
-    {
-      "path": "LICENSE",
-      "sha256": "0cad719831767aa1d72d2af5ba649f7271351bc23d255356fe80bae3bdb587c4",
-      "bytes": 1078
-    },
-    {
-      "path": "README.md",
-      "sha256": "0af75ba77da88d3b84c34312d703f383cf4b4a8ef5eba0c6eed07a33afe4676c",
-      "bytes": 4137
-    },
-    {
-      "path": "THIRD_PARTY.md",
-      "sha256": "749e4f81ab4b2471ccf3524d785d15ece21bbf560fe97de3a4a2c1eaa53675bb",
-      "bytes": 1834
+      "sha256": "3a919ffde4f7403fba3f59a8c5f038abcf268dbfde95d7d668f689fd21d691a9",
+      "bytes": 6379
     },
     {
       "path": "codecs/include/oa2dp/encoder.h",
@@ -112,11 +97,6 @@
       "bytes": 9628
     },
     {
-      "path": "core/tests/test.h",
-      "sha256": "ace0ad6d9333653572e5fa759a6fbac853a1d2301b93aa80ecf31432030589d5",
-      "bytes": 1764
-    },
-    {
       "path": "core/tests/test_avdtp.c",
       "sha256": "2c9e8720acc58a3e86e0724102a611b213b4ee613e4bf8dbcdded7a17e4f88b7",
       "bytes": 15653
@@ -147,6 +127,11 @@
       "bytes": 2462
     },
     {
+      "path": "core/tests/test.h",
+      "sha256": "ace0ad6d9333653572e5fa759a6fbac853a1d2301b93aa80ecf31432030589d5",
+      "bytes": 1764
+    },
+    {
       "path": "docs/ARCHITECTURE.md",
       "sha256": "d7dc6dc15b6a78ff04d7f1235544deee420c68c551fbb57bd4b3f8497e5fe8b1",
       "bytes": 6376
@@ -158,8 +143,8 @@
     },
     {
       "path": "driver/common/oa2dp_ioctl.h",
-      "sha256": "96b6f07dc4c7b39faf08b6710feda11150a7396fff7547ade31296a1621f8376",
-      "bytes": 5425
+      "sha256": "27887e1cffca4c6c7d3bb463ad4e863099ab596586549ad5578c2b226fbe6290",
+      "bytes": 5781
     },
     {
       "path": "driver/oa2dp/channel_lifecycle.h",
@@ -183,8 +168,23 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "021cf8b255028985c15576bb57a2973dfd2f7f687d5eb2f7b6165552b4a4ee77",
+      "sha256": "364009b48afca82c10518a0d467080b4d05e948c499e24c44ec1b6e3ecd22c37",
       "bytes": 1866
+    },
+    {
+      "path": "driver/oa2dpaudio/adapter.cpp",
+      "sha256": "13ec85466cb97b54f49f963ac6b3f871d6a0e3e6e275b235c63b84be98c9cbc6",
+      "bytes": 18108
+    },
+    {
+      "path": "driver/oa2dpaudio/control.cpp",
+      "sha256": "0245470fdffa79978f22f2c060066da895e9a55dddb65bbfd7dfdb882adf151c",
+      "bytes": 23283
+    },
+    {
+      "path": "driver/oa2dpaudio/driver.h",
+      "sha256": "cbacc5d2b5ceb8a238872c28cffb51cc85e49ac5a7aa7c2bc7f66fb3cdcf3fc5",
+      "bytes": 994
     },
     {
       "path": "driver/oa2dpaudio/LICENSE.MS-PL",
@@ -192,29 +192,9 @@
       "bytes": 2665
     },
     {
-      "path": "driver/oa2dpaudio/README.md",
-      "sha256": "074516cf6b8a0dc2e609dfb3e806962521dd2c634acd1859cc39394375b5f830",
-      "bytes": 7088
-    },
-    {
-      "path": "driver/oa2dpaudio/adapter.cpp",
-      "sha256": "b73e7a1a74df8b0ad0c1f170e65524bff1b4724c8d2a5978254aa91ebd4e4984",
-      "bytes": 17836
-    },
-    {
-      "path": "driver/oa2dpaudio/control.cpp",
-      "sha256": "3e8f88c0397b947bc62cf3cacde08e8bd23c6ec2d4e196dffbf92b564f2ce602",
-      "bytes": 22501
-    },
-    {
-      "path": "driver/oa2dpaudio/driver.h",
-      "sha256": "c41e83a7cce102a2ae6e56068da03c1652407e27538300fe4b9582ed018ee4b6",
-      "bytes": 961
-    },
-    {
       "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "4a008bc1d5b5ff619029c38105ea26d431d00df5f03e98d73d29a27b92e49d26",
-      "bytes": 3388
+      "sha256": "01b405c5e0235e0736f110a19ae83da804711683caa9baa50b9b862fbfda3343",
+      "bytes": 7730
     },
     {
       "path": "driver/oa2dpaudio/minwavert.cpp",
@@ -228,8 +208,8 @@
     },
     {
       "path": "driver/oa2dpaudio/minwavertstream.cpp",
-      "sha256": "b3c8ef3d8ef0c6ebe042d7136e5fba40b2256b5de2177ae0053bf25ed4944f78",
-      "bytes": 24761
+      "sha256": "be5d84e438963c165302c7c680282da1ffd60c6362dbddd247ab3b3fc9163e89",
+      "bytes": 24025
     },
     {
       "path": "driver/oa2dpaudio/minwavertstream.h",
@@ -248,13 +228,18 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.h",
-      "sha256": "3f2c776c879eeaebc8b8133c4a478dd60278bc1197dacdb5f5f9606dd688246d",
-      "bytes": 6246
+      "sha256": "fc64d9ea4e8f2db6825072c828d6b90427eeba0b1b5588cd6afb0411e78741ee",
+      "bytes": 6463
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "2b08ac544e9bec2e55b18f83f1534d0327e451bcaec7ddda80e0a5f21b814c87",
+      "sha256": "eaa1b056cfe332a184c6335fc5025ef3ad19ad6e67cb7598025a4f9077081ef5",
       "bytes": 4143
+    },
+    {
+      "path": "driver/oa2dpaudio/README.md",
+      "sha256": "074516cf6b8a0dc2e609dfb3e806962521dd2c634acd1859cc39394375b5f830",
+      "bytes": 7088
     },
     {
       "path": "driver/oa2dpaudio/ring.c",
@@ -263,8 +248,8 @@
     },
     {
       "path": "driver/oa2dpaudio/toptable.h",
-      "sha256": "ed34486f9143557032d20aee892f7c7c73732f17a0738ff3fa7c76cdfffdff2f",
-      "bytes": 4161
+      "sha256": "e61df0740717af9381ea5d7e043c69edd994dfa7fa45dcdb62ffad7931d6f487",
+      "bytes": 4784
     },
     {
       "path": "driver/oa2dpaudio/wavtable.h",
@@ -272,14 +257,44 @@
       "bytes": 5631
     },
     {
+      "path": "LICENSE",
+      "sha256": "0cad719831767aa1d72d2af5ba649f7271351bc23d255356fe80bae3bdb587c4",
+      "bytes": 1078
+    },
+    {
+      "path": "package/Install-TestVM.ps1",
+      "sha256": "af138e88204583de8d9f8d4bf928d0f7ca62ce38fc555f4346b54810b963bc59",
+      "bytes": 4025
+    },
+    {
+      "path": "package/Rollback-TestVM.ps1",
+      "sha256": "05f3b34bbceeef59b8cc2b27bacd87a2273279b2fd3511c336a440d7a5c424c1",
+      "bytes": 1567
+    },
+    {
+      "path": "README.md",
+      "sha256": "0af75ba77da88d3b84c34312d703f383cf4b4a8ef5eba0c6eed07a33afe4676c",
+      "bytes": 4137
+    },
+    {
+      "path": "RELEASE-1.6.0.md",
+      "sha256": "5630a4b31b562e37fada9fef42f13ee973efa77158b52577030132ee0924ac84",
+      "bytes": 2969
+    },
+    {
+      "path": "service/PNP-LIFECYCLE-TEST.md",
+      "sha256": "11bd2a05765d1b11a32eb97c72e90b788e8d91cde5305faaacdb27cb4c64ac2a",
+      "bytes": 1749
+    },
+    {
       "path": "service/src/driver_io.cpp",
-      "sha256": "ab01d1b8891f0569af987b708ca23636f92e18de71a4843f6918a49e3efc8baf",
-      "bytes": 9897
+      "sha256": "562fd85187f7f09dc5961e975e5e7d355f0380bae385e01c76d6c154dbf32828",
+      "bytes": 10149
     },
     {
       "path": "service/src/driver_io.h",
-      "sha256": "3e9182d6f55a3dc8bb7b55098551359e646fc18aa77e847259bd714ce472528f",
-      "bytes": 2894
+      "sha256": "1ca1e1d7b6159ac5083dbab3313d63a38d56e6dd864b330a9d9c818432763f37",
+      "bytes": 3026
     },
     {
       "path": "service/src/log.cpp",
@@ -293,18 +308,18 @@
     },
     {
       "path": "service/src/main.cpp",
-      "sha256": "0f006ab2ec0117158628ca8f77592b4542916d51fde979afc65f1acff142bcdf",
-      "bytes": 5536
+      "sha256": "2331fda3226a20a0f4cb7d35f93071c9598b9bbeeaf6b72c3c63c6b455200e84",
+      "bytes": 5884
     },
     {
       "path": "service/src/session.cpp",
-      "sha256": "178b762edcd13e9ac379e47479ac7551ebceeff082e1ed2dc71c66d6fadf1953",
-      "bytes": 27821
+      "sha256": "5168f5430f8752e4958d6c2b98f4c4a24d4d2ebb41f189409618d6a25f15d0a9",
+      "bytes": 33462
     },
     {
       "path": "service/src/session.h",
-      "sha256": "e254429688476b6e2d0dee492317e36d004c88582d1af61de69d25c72445d7fa",
-      "bytes": 3586
+      "sha256": "5187234d6b4321d54a518f0f05b73c8bb572391e64621c0f2936d4b1810984e3",
+      "bytes": 4265
     },
     {
       "path": "service/src/settings_store.cpp",
@@ -347,6 +362,16 @@
       "bytes": 2863
     },
     {
+      "path": "THIRD_PARTY.md",
+      "sha256": "749e4f81ab4b2471ccf3524d785d15ece21bbf560fe97de3a4a2c1eaa53675bb",
+      "bytes": 1834
+    },
+    {
+      "path": "third_party/FindWDK/cmake/FindWdk.cmake",
+      "sha256": "2db7d6bd123d809f8a9b9f0c639e5df62f418209fd49696dfc3f0fe95af60965",
+      "bytes": 8583
+    },
+    {
       "path": "third_party/FindWDK/LICENSE",
       "sha256": "f10494149aec4f5222d696ae3325ea2aa582349bd6573203a8e5cfba48eefb9c",
       "bytes": 1519
@@ -355,11 +380,6 @@
       "path": "third_party/FindWDK/SOURCE.txt",
       "sha256": "de34bf033e93ca223396b908a39a6353005b57fb8fe619e7321cc5ace59d7152",
       "bytes": 147
-    },
-    {
-      "path": "third_party/FindWDK/cmake/FindWdk.cmake",
-      "sha256": "2db7d6bd123d809f8a9b9f0c639e5df62f418209fd49696dfc3f0fe95af60965",
-      "bytes": 8583
     },
     {
       "path": "tools/common/manage.cpp",

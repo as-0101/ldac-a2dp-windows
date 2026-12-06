@@ -275,6 +275,13 @@ bool AudioEndpoint::set_name(const std::wstring &name)
            ERROR_SUCCESS;
 }
 
+bool AudioEndpoint::set_connected(bool connected)
+{
+    OA2DP_AUDIO_CONNECTION state{connected ? 1u : 0u};
+    return dev_.ioctl(IOCTL_OA2DP_AUDIO_SET_CONNECTION, &state, sizeof(state), nullptr, 0, nullptr, 5000) ==
+           ERROR_SUCCESS;
+}
+
 bool AudioEndpoint::start_pcm()
 {
     OA2DP_PCM_INFO m{};

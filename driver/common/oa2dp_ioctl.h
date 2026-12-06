@@ -22,7 +22,7 @@ DEFINE_GUID(GUID_OA2DP_BUS_INTERFACE, 0x955e5e3d, 0xc70c, 0x4024, 0x99, 0xdb, 0x
             0x91, 0x10, 0xdf, 0x44);
 
 #define OA2DP_DEVICE_TYPE 0x8A2D
-#define OA2DP_CTL(fn, method) CTL_CODE(OA2DP_DEVICE_TYPE, 0x800 + (fn), method, FILE_ANY_ACCESS)
+#define OA2DP_CTL(fn, method) ((ULONG)CTL_CODE(OA2DP_DEVICE_TYPE, 0x800 + (fn), method, FILE_ANY_ACCESS))
 
 /* ---- transport (oa2dp.sys) ---------------------------------------------- */
 
@@ -93,13 +93,20 @@ typedef struct _OA2DP_TX_STATE {
 /* ---- audio endpoint (oa2dpaudio.sys) ------------------------------------- */
 
 #define IOCTL_OA2DP_AUDIO_PCM_START    OA2DP_CTL(38, METHOD_BUFFERED)
-#define IOCTL_OA2DP_AUDIO_PCM_READ     CTL_CODE(OA2DP_DEVICE_TYPE, 0x800 + 39, METHOD_OUT_DIRECT, FILE_READ_ACCESS)
+#define IOCTL_OA2DP_AUDIO_PCM_READ     ((ULONG)CTL_CODE(OA2DP_DEVICE_TYPE, 0x800 + 39, METHOD_OUT_DIRECT, FILE_READ_ACCESS))
 #define OA2DP_PCM_MAX_FRAMES 512u
 #define OA2DP_PCM_FRAME_BYTES 8u
 #define IOCTL_OA2DP_AUDIO_SET_FORMATS  OA2DP_CTL(34, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_SET_LATENCY  OA2DP_CTL(35, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_WAIT_FORMAT  OA2DP_CTL(36, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_SET_NAME     OA2DP_CTL(37, METHOD_BUFFERED)
+#define IOCTL_OA2DP_AUDIO_SET_CONNECTION OA2DP_CTL(40, METHOD_BUFFERED)
+
+/* Service reports profile-link availability; this does not control pairing
+ * or the radio. The topology jack/event exposes this state to Windows. */
+typedef struct _OA2DP_AUDIO_CONNECTION {
+    ULONG Connected;          /* 0 or 1 */
+} OA2DP_AUDIO_CONNECTION;
 
 /* PCM_START returns format identity; resets unread PCM. PCM_READ returns
  * exactly the requested frame count or zero bytes, never a partial frame.
@@ -140,3 +147,5 @@ typedef struct _OA2DP_ENDPOINT_NAME {
 } OA2DP_ENDPOINT_NAME;
 
 #endif
+
+

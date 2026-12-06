@@ -3,6 +3,8 @@
 // ACP), codec choice, audio endpoint setup and the encode/send loop.
 #pragma once
 
+#include <Windows.h>
+#include <cfgmgr32.h>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -49,6 +51,11 @@ private:
 
     // threads
     void main_loop();
+    void reset_runtime_state();
+    bool register_device_notification(HANDLE target, HCMNOTIFICATION &notification);
+    static DWORD CALLBACK device_notify(HCMNOTIFICATION notify, PVOID context,
+                                        CM_NOTIFY_ACTION action,
+                                        PCM_NOTIFY_EVENT_DATA data, DWORD data_size);
     void rx_loop();
     void event_loop();
     void audio_loop();
@@ -100,6 +107,8 @@ private:
     DWORD idle_since_ = 0;
     DWORD init_deadline_ = 0;      // become INT if the peer has not configured us by then
     DWORD next_reconnect_ = 0;
+    DWORD next_acl_check_ = 0;
+    unsigned acl_disconnected_samples_ = 0;
     bool need_remote_caps_ = false;
     std::atomic<bool> audio_ready_{false};
 
@@ -111,8 +120,13 @@ private:
     std::deque<std::vector<uint8_t>> rx_q_;
     std::deque<Command> cmd_q_;
     std::atomic<bool> stopping_{false};
+    std::atomic<bool> worker_active_{false};
+    std::atomic<bool> pnp_quiescing_{false};
     std::atomic<bool> streaming_{false};
     std::atomic<bool> rx_active_{false};
+    std::mutex lifecycle_mu_;
+    HCMNOTIFICATION transport_notify_ = nullptr;
+    HCMNOTIFICATION audio_notify_ = nullptr;
 
     // shared with the stream thread
     std::atomic<uint32_t> delay_report_us_{0};
