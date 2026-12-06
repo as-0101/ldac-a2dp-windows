@@ -110,6 +110,8 @@ private:
     DWORD next_acl_check_ = 0;
     unsigned acl_disconnected_samples_ = 0;
     bool need_remote_caps_ = false;
+    bool manual_profile_disconnect_ = false;
+    bool reconnect_requested_ = false;
     std::atomic<bool> audio_ready_{false};
 
     // thread plumbing
