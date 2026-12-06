@@ -818,4 +818,3 @@ extern "C" VOID Oa2dpWaveFormatsChanged(_Inout_ OA2DP_AUDIO_DEVICE *dev)
     Oa2dpUnlock(&dev->FilterLock);
 }
 #pragma code_seg()
-
