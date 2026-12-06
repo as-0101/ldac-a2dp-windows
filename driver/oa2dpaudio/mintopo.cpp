@@ -313,4 +313,3 @@ CMiniportTopology::DataRangeIntersection
     return STATUS_NOT_IMPLEMENTED;
 }
 #pragma code_seg()
-
