@@ -282,6 +282,14 @@ bool AudioEndpoint::set_connected(bool connected)
            ERROR_SUCCESS;
 }
 
+bool AudioEndpoint::take_bt_action(OA2DP_BT_AUDIO_ACTION &out)
+{
+    DWORD n = 0;
+    out = {};
+    return dev_.ioctl(IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION, nullptr, 0, &out, sizeof(out), &n, 1000) ==
+           ERROR_SUCCESS && n == sizeof(out) && out.Type <= Oa2dpBtActionDisconnect;
+}
+
 bool AudioEndpoint::start_pcm()
 {
     OA2DP_PCM_INFO m{};
