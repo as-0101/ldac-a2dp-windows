@@ -53,6 +53,28 @@ public:
         return InterlockedCompareExchange(&connected_, 0, 0) != 0;
     }
 
+    NTSTATUS RequestBtAction(_In_ ULONG action)
+    {
+        if (action != Oa2dpBtActionReconnect && action != Oa2dpBtActionDisconnect)
+            return STATUS_INVALID_PARAMETER;
+        if (!device_)
+            return STATUS_DEVICE_NOT_READY;
+
+        /* Do not call the service or perform Bluetooth I/O in the KS callback.
+         * One pending action is enough for the service session bound to this
+         * endpoint; reject conflicting commands rather than reorder them. */
+        Oa2dpLock(&device_->ControlLock);
+        if (!device_->ControlOnline || device_->Removed) {
+            Oa2dpUnlock(&device_->ControlLock);
+            return STATUS_DEVICE_NOT_READY;
+        }
+        LONG old = InterlockedCompareExchange(&device_->PendingBtAction, (LONG)action,
+                                               Oa2dpBtActionNone);
+        Oa2dpUnlock(&device_->ControlLock);
+        return (old == Oa2dpBtActionNone || old == (LONG)action)
+            ? STATUS_SUCCESS : STATUS_DEVICE_BUSY;
+    }
+
 private:
     OA2DP_AUDIO_DEVICE *device_;
     volatile LONG connected_;
@@ -132,13 +154,39 @@ CMiniportTopology::Init
 static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
 {
     PAGED_CODE();
-    if (!Request || !Request->PropertyItem ||
-        !IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_Jack) ||
+    if (!Request || !Request->PropertyItem || !Request->PropertyItem->Set)
+        return STATUS_INVALID_PARAMETER;
+    CMiniportTopology *mini = (CMiniportTopology *)Request->MajorTarget;
+    if (!mini)
+        return STATUS_INVALID_PARAMETER;
+
+    if (IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_BtAudio)) {
+        ULONG action = Request->PropertyItem->Id == KSPROPERTY_ONESHOT_RECONNECT ?
+            Oa2dpBtActionReconnect : Request->PropertyItem->Id == KSPROPERTY_ONESHOT_DISCONNECT ?
+            Oa2dpBtActionDisconnect : Oa2dpBtActionNone;
+        if (action == Oa2dpBtActionNone)
+            return STATUS_INVALID_DEVICE_REQUEST;
+        if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT) {
+            if (!Request->Value || Request->ValueSize < sizeof(ULONG)) {
+                ULONG supplied = Request->ValueSize;
+                Request->ValueSize = sizeof(ULONG);
+                return supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
+            }
+            *(PULONG)Request->Value = KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT;
+            Request->ValueSize = sizeof(ULONG);
+            return STATUS_SUCCESS;
+        }
+        if (!(Request->Verb & KSPROPERTY_TYPE_GET) || Request->ValueSize != 0)
+            return STATUS_INVALID_DEVICE_REQUEST;
+        Request->ValueSize = 0;
+        return mini->RequestBtAction(action);
+    }
+
+    if (!IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_Jack) ||
         Request->InstanceSize < sizeof(KSP_PIN) || !Request->Instance)
         return STATUS_INVALID_PARAMETER;
     const KSP_PIN *pin = (const KSP_PIN *)Request->Instance;
-    CMiniportTopology *mini = (CMiniportTopology *)Request->MajorTarget;
-    if (pin->PinId != OA2DP_TOPO_PIN_OUT || !mini)
+    if (pin->PinId != OA2DP_TOPO_PIN_OUT)
         return STATUS_INVALID_PARAMETER;
 
     if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT) {
@@ -200,6 +248,12 @@ extern "C" VOID Oa2dpTopoSetConnected(_In_opt_ PVOID Miniport, _In_ BOOLEAN Conn
 {
     if (Miniport)
         ((CMiniportTopology *)Miniport)->SetConnected(Connected);
+}
+
+extern "C" NTSTATUS Oa2dpTopoRequestBtAction(_In_opt_ PVOID Miniport, _In_ ULONG Action)
+{
+    return Miniport ? ((CMiniportTopology *)Miniport)->RequestBtAction(Action) :
+        STATUS_DEVICE_NOT_READY;
 }
 
 #pragma code_seg("PAGE")
