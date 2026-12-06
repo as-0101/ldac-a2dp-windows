@@ -140,4 +140,3 @@ private:
 };
 
 }  // namespace oa2dp
-
