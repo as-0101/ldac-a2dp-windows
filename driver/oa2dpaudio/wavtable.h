@@ -154,6 +154,18 @@ static PCCONNECTION_DESCRIPTOR Oa2dpWaveMiniportConnections[] =
 static PCPROPERTY_ITEM PropertiesOa2dpWaveFilter[] =
 {
     {
+        &KSPROPSETID_BtAudio,
+        KSPROPERTY_ONESHOT_RECONNECT,
+        KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT,
+        PropertyHandler_WaveFilter
+    },
+    {
+        &KSPROPSETID_BtAudio,
+        KSPROPERTY_ONESHOT_DISCONNECT,
+        KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT,
+        PropertyHandler_WaveFilter
+    },
+    {
         &KSPROPSETID_Pin,
         KSPROPERTY_PIN_PROPOSEDATAFORMAT,
         KSPROPERTY_TYPE_SET | KSPROPERTY_TYPE_GET | KSPROPERTY_TYPE_BASICSUPPORT,
@@ -194,3 +206,4 @@ static PCFILTER_DESCRIPTOR Oa2dpWaveMiniportFilterDescriptor =
     0,                                              // CategoryCount
     NULL                                            // Categories - defaults (audio, render)
 };
+
