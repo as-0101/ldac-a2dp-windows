@@ -133,6 +133,8 @@ void Session::reset_runtime_state()
     streaming_ = false;
     rx_active_ = false;
     audio_ready_ = false;
+    control_ready_ = false;
+    next_control_open_ = 0;
     info_ = {};
     settings_ = {};
     name_.clear();
@@ -393,7 +395,7 @@ bool Session::connect_signaling()
     sig_open_ = true;
     rx_active_ = true;
     LOGI("signalling channel open (MTU %u)", sig_mtu_);
-    if (audio_ready_ && !audio_.set_connected(true))
+    if (control_ready_ && !audio_.set_connected(true))
         LOGW("could not publish connected jack state");
     return true;
 }
@@ -489,18 +491,8 @@ bool Session::setup_audio_endpoint()
 {
     if (!fixed_sbc(config_)) return false;
     if (!audio_ready_) {
-        bool opened = false;
-        for (int i = 0; i < 25 && !opened && !stopping_; i++) {  // child may still be starting
-            opened = audio_.open(info_.RemoteAddress);
-            if (!opened)
-                WaitForSingleObject(stop_event_, 200);
-        }
-        if (!opened) {
+        if (!control_ready_ && !open_audio_control()) {
             LOGE("audio endpoint for this headset not found (is oa2dpaudio.sys installed?)");
-            return false;
-        }
-        if (!register_device_notification(audio_.get(), audio_notify_)) {
-            audio_.close();
             return false;
         }
         if (!name_.empty())
@@ -511,7 +503,6 @@ bool Session::setup_audio_endpoint()
         list.Formats[0].Channels = OA2DP_MVP_CHANNELS;
         list.Formats[0].BitsPerSample = 32;
         if (!audio_.set_formats(list) || !audio_.start_pcm()) {
-            audio_.close();
             return false;
         }
         audio_ready_ = true;
@@ -520,6 +511,21 @@ bool Session::setup_audio_endpoint()
     audio_.set_latency(0, delay_report_us_);
     if (!audio_.set_connected(sig_open_))
         LOGW("could not publish current jack connection state");
+    return true;
+}
+
+bool Session::open_audio_control()
+{
+    if (control_ready_)
+        return true;
+    if (!audio_.open(info_.RemoteAddress))
+        return false;
+    if (!register_device_notification(audio_.get(), audio_notify_)) {
+        audio_.close();
+        return false;
+    }
+    control_ready_ = true;
+    LOGI("audio control interface ready for Bluetooth profile actions");
     return true;
 }
 
@@ -614,7 +620,7 @@ void Session::teardown(const char *why)
     if (sig_open_)
         tr_.close_channel(Oa2dpChannelSignaling);
     sig_open_ = false;
-    if (audio_ready_ && !audio_.set_connected(false))
+    if (control_ready_ && !audio_.set_connected(false))
         LOGW("could not publish disconnected jack state");
     oa2dp_avdtp_reset(&av_);
     responses_.clear();
@@ -634,17 +640,27 @@ void Session::handle(const Command &c)
 {
     switch (c.cmd) {
     case Cmd::SignalingOpenedByPeer:
+        if (manual_profile_disconnect_) {
+            LOGI("ignoring stale peer signaling-open during manual disconnect");
+            tr_.close_channel(Oa2dpChannelSignaling);
+            break;
+        }
         sig_mtu_ = c.channel.OutMtu;
         av_.out_mtu = sig_mtu_ < 48 ? 48 : sig_mtu_;
         sig_open_ = true;
         rx_active_ = true;
-        if (audio_ready_ && !audio_.set_connected(true))
+        if (control_ready_ && !audio_.set_connected(true))
             LOGW("could not publish connected jack state");
         cv_.notify_all();
         init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
         LOGI("headset opened signalling");
         break;
     case Cmd::MediaOpenedByPeer:
+        if (manual_profile_disconnect_) {
+            LOGI("ignoring stale peer media-open during manual disconnect");
+            tr_.close_channel(Oa2dpChannelMedia);
+            break;
+        }
         media_mtu_ = c.channel.OutMtu;
         media_open_ = true;
         setup_audio_endpoint();
@@ -756,7 +772,12 @@ void Session::main_loop()
     while (!stopping_) {
         DWORD now = GetTickCount();
         OA2DP_BT_AUDIO_ACTION bt_action{};
-        if (audio_ready_ && audio_.take_bt_action(bt_action) &&
+        if (!control_ready_ && is_after(now, next_control_open_)) {
+            next_control_open_ = now + 2000;
+            if (open_audio_control())
+                next_control_open_ = 0;
+        }
+        if (control_ready_ && audio_.take_bt_action(bt_action) &&
             bt_action.Type != Oa2dpBtActionNone) {
             if (bt_action.Type == Oa2dpBtActionDisconnect) {
                 manual_profile_disconnect_ = true;
@@ -842,6 +863,8 @@ void Session::main_loop()
         if (t->joinable())
             t->join();
     audio_.close();
+    control_ready_ = false;
+    audio_ready_ = false;
     tr_.close();
     clear_status(info_.RemoteAddress);
     LOGI("session for %ls ended", address_key(info_.RemoteAddress).c_str());
@@ -853,7 +876,7 @@ void Session::main_loop()
 
 void Session::begin_streaming()
 {
-    if (streaming_ || !media_open_ || !audio_ready_)
+    if (manual_profile_disconnect_ || streaming_ || !media_open_ || !audio_ready_)
         return;
     if (stream_.joinable())  // previous loop exited on its own (encoder error)
         stream_.join();
@@ -1002,3 +1025,4 @@ void Session::stream_loop()
 }
 
 }  // namespace oa2dp
+
