@@ -1,7 +1,7 @@
 # BC1 1.6.0.4 — Bluetooth audio one-shot control finding
 
 Date: 2026-12-06  
-Status: source candidate; kernel driver compilation/link and catalog generation passed; service build and VM runtime test pending. This is a 1.6.x.x defect/fix report for review and possible transfer into the separately developed 1.7.x.x architecture.
+Status: source candidate; kernel compile/link and catalog generation passed, and an alternate Zig/GNU service build linked. A release-compatible full package and VM runtime test remain pending. This is a 1.6.x.x defect/fix report for review and transfer into the separately developed 1.7.x.x architecture.
 
 ## Observed failure
 
@@ -48,13 +48,13 @@ The CATs are generated package catalogs but are not signed. A successful Inf2Cat
 
 ## Not yet verified / blockers
 
-- The matching updated `oa2dpsvc.exe` has not been compiled. This executor has no CMake/MSBuild/MSVC C++ runtime; a direct `clang-cl` syntax attempt stopped at missing `excpt.h`. Existing 1.6.0.3 service binaries cannot consume the new action IOCTL and must not be paired with this driver candidate for functional testing.
+- The matching updated `oa2dpsvc.exe` and `sbc.dll` compiled and linked with the alternate Zig/GNU build documented below, but not with the intended MSVC/WDK release toolchain. They are not yet staged in a matched signed package or validated on Windows. Existing 1.6.0.3 service binaries cannot consume the new action IOCTL and must not be paired with this driver candidate for functional testing.
 - The current WinRM DPAPI credential import failed cryptographically before any remote command ran. The owner’s VM settings were not changed.
 - No candidate driver was installed. No claim is made that Settings Disconnect/Connect works, that the card state updates, or that audio is working on 1.6.0.4.
 
 ## Acceptance sequence
 
-After building the matching service and establishing the authorized guest session: verify KS BASIC_SUPPORT for both property IDs; issue exactly one Settings Disconnect and confirm action-consumption log, AVDTP/session teardown, disconnected jack event, PnP/Settings state and no automatic reconnect; then issue one Settings Connect and confirm the reconnect attempt, connected jack event and subsequent audio endpoint state. Use owner-confirmed sound only after the UI lifecycle succeeds. Do not use unpair/re-pair as a substitute for this test.
+After staging a matched test-signed package in the authorized guest: verify KS BASIC_SUPPORT for both property IDs; issue exactly one Settings Disconnect and confirm action-consumption log, AVDTP/session teardown, disconnected jack event, PnP/Settings state and no automatic reconnect; then issue one Settings Connect and confirm the reconnect attempt, connected jack event and subsequent audio endpoint state. Use owner-confirmed sound only after the UI lifecycle succeeds. Do not use unpair/re-pair as a substitute for this test.
 
 ## 1.7.x.x handoff
 
@@ -68,13 +68,21 @@ Comparing `driver/oa2dpaudio/minwavertstream.cpp` shows a concrete audio-state d
 
 The 1.6.0.4 `Session::start_stream` also detects SEP STREAMING with the local producer stopped, sends one bounded SUSPEND request, and sends START only after observing SEP OPEN. This targets the observed idle-loss mechanism where rejected/lost SUSPEND leaves protocol state STREAMING after the producer stops. These fixes are code differences only: the matching service was not built and neither transition was runtime-tested on Windows or with OPPO. Do not claim the idle/playback issue is fixed until a matching full build passes the VM RUN→ACQUIRE→RUN and play→idle (>3 s)→play tests.
 
-
 ## 2026-12-06 — alternate Zig service build (compile/link only)
 
 The earlier statement that the matching service was not built is superseded for source compilation/linking only. Using the already-present Zig 0.15.2 Windows GNU toolchain, all five service C++ translation units, five core C units, two codec units and the pinned libsbc 2.1 units compiled. `oa2dpsvc.exe` linked against the matching service objects, `cfgmgr32`, `bthprops`, `shell32`, `advapi32`, `ole32`, and an explicit libsbc import library. Outputs are under `build-zig-service/` (`oa2dpsvc.exe`, `sbc.dll`, objects, PDBs, logs and generated build config). This proves an alternate toolchain can produce a linked service and codec DLL; it does not prove equivalence to the intended MSVC/WDK release build.
 
-The GNU-target SBC build required a generated local dispatcher copy in `build-zig-service/sbc_primitives_generic.c` with x86 CPU auto-dispatch disabled, selecting upstream generic C primitives because this Zig target lacked GCC CPU-dispatch runtime symbols. The pinned dependency itself was not edited. The DLL is therefore a build-route artifact, not yet accepted for distribution. Its import library was generated from explicit libsbc public exports to avoid importing unrelated auto-exported CRT symbols.
+The GNU-target SBC build required a generated local dispatcher copy in `build-zig-service/sbc_primitives_generic.c` with x86 CPU auto-dispatch disabled, selecting upstream generic C primitives because this Zig target lacked GCC CPU-dispatch runtime symbols. The pinned dependency itself was not edited. The DLL is therefore a build-route artifact, not yet accepted for distribution. Its import library was generated from the explicit libsbc public exports to avoid importing unrelated auto-exported CRT symbols.
 
-Do not replace files in the signed driver package with these outputs: the SYS images/catalogs were built separately, the catalogs do not sign updated user-mode files, and this GNU-target build has not been staged, signature-checked, executed on the VM, or exercised through Windows Settings/audio. No claim is made that 1.6.0.4 fixes Bluetooth disconnect/reconnect, device removal, or >3 s idle audio. Next gate remains release-compatible packaging plus verified guest execution, followed by one Settings Disconnect→Connect cycle with state/event/log readback.
+Do not replace files in the signed driver package with these outputs: the SYS images/catalogs were built separately, the catalogs do not sign updated user-mode files, and this GNU-target build has not been staged, signature-checked, executed on the VM, or exercised through Windows Settings/audio. In particular, no claim is made that 1.6.0.4 fixes Bluetooth disconnect/reconnect, device removal, or >3 s idle audio. Next gate remains native/compatible release packaging plus verified guest execution, followed by a single Settings Disconnect→Connect cycle with state/event/log readback.
 
-Build output SHA-256: `oa2dpsvc.exe` = `749E8EF5C5EB0A544149B653F1A14A650A64AD9269DC85AD2180AA6BC8C6FB46 (re-linked after explicitly defining `OA2DP_MVP_RATE=48000` for core/codecs)`; `sbc.dll` = `49EF9208988FC72E5A8CB29C8A63FA10B281D089D338A9A7496878F77001FA21`.
+Build output SHA-256:
+- `oa2dpsvc.exe`: `749E8EF5C5EB0A544149B653F1A14A650A64AD9269DC85AD2180AA6BC8C6FB46` (re-linked after explicitly defining `OA2DP_MVP_RATE=48000` for core/codecs).
+- `sbc.dll`: `49EF9208988FC72E5A8CB29C8A63FA10B281D089D338A9A7496878F77001FA21`.
+
+## Independent implementation comparison — Settings action contract
+
+A read of the public MIT-licensed `chrispoulter/bluetooth-audio-switch` repository provides an independent implementation of the same classic Bluetooth audio Connect/Disconnect path used by Windows Settings. Its README describes enumerating Core Audio endpoints (including disconnected ones), following each endpoint to its KS filter, correlating it to a paired device by container ID, then issuing `KSPROPERTY_ONESHOT_RECONNECT` or `KSPROPERTY_ONESHOT_DISCONNECT` through `IKsControl`; it explicitly lists classic A2DP and Hands-Free support. Source: https://github.com/chrispoulter/bluetooth-audio-switch (README, “How it works”). No source code was copied.
+
+This supports the 1.6.0.4 choice to expose `KSPROPSETID_BtAudio` one-shot properties on the audio topology filter: the mechanism is not limited to HFP in practical Windows Settings-compatible implementations. It also makes the runtime discriminator precise: query the exact OpenA2DP KS filter associated with each endpoint, including the disconnected endpoint, verify BASIC_SUPPORT, then send one action and observe its service consumption and resulting connection-state/event update. The candidate currently queues the action and returns success before the user-mode service performs AVDTP work; that is consistent with an asynchronous request path but remains unverified against Settings on Server 2022. This evidence validates interface selection only, not the 1.6.0.4 candidate or actual device behavior.
+
