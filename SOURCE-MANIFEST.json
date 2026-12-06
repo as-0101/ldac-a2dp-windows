@@ -4,12 +4,12 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "1.6.0.1 package revision; corrected kernel image bases; compile/Inf2Cat pass; VM re-test pending",
+  "status": "1.6.0.3 test candidate: PnP device-add fix; WDK object compile + MSVC link and Inf2Cat pass; installed in WIN2022-CODEX build 20348; both drivers and endpoint enumerate; audio/lifecycle acceptance pending",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
-      "sha256": "aaf9c12598389aac8eb129983e444a276ddad8670f57ca104f7e909a64bc5795",
-      "bytes": 3180
+      "sha256": "118430936e45842e73b7d63af1250d9423015859727b63ff304e73abc7d71800",
+      "bytes": 3130
     },
     {
       "path": "BUILDING.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "driver/oa2dp/driver.c",
-      "sha256": "a25f5b3b2681939bb2995b63b541c03141dbc9b70a7ba2e4ebc401cad3090557",
-      "bytes": 11102
+      "sha256": "90ca5206783be3682c8918e946be47a0ece358ad6d8e571d00e3ec1bfa6413ee",
+      "bytes": 11269
     },
     {
       "path": "driver/oa2dp/l2cap.c",
@@ -168,7 +168,7 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "ad024eb614b22996412063535a84152bb2f822ea629bcffeac5606dec375d01f",
+      "sha256": "38ab0b312f23c63e3ae0de823681d4a4697d9e925ee52251c03c63ccc6bd48a2",
       "bytes": 1866
     },
     {
@@ -233,7 +233,7 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "e75bd9af42740e6f795309b609b2363699e2b72397de152f1be74dbba7235166",
+      "sha256": "25c5a2a3c1d40bf658a8fd8a6de6208241c5ad0f681617dfd1798d4e0b65ddc0",
       "bytes": 4143
     },
     {
@@ -278,8 +278,8 @@
     },
     {
       "path": "RELEASE-1.6.0.md",
-      "sha256": "5d2dc19a7657d28751e708b5bbb67c5b06ac224379190b0001551d75f4a70a90",
-      "bytes": 3284
+      "sha256": "8286523a6f913d781f65c00c1361fb8048e1d68478b9ac2c3e52817a06f3cf6e",
+      "bytes": 5106
     },
     {
       "path": "service/PNP-LIFECYCLE-TEST.md",
