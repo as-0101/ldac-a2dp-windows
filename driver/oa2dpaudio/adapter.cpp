@@ -300,6 +300,15 @@ RemoveFilters
     PUNREGISTERPHYSICALCONNECTION unregisterPhysicalConnection = NULL;
     PUNKNOWN wavePort = static_cast<PUNKNOWN>(dev->WavePort);
     PUNKNOWN topoPort = static_cast<PUNKNOWN>(dev->TopoPort);
+    PUNKNOWN topoMiniport = NULL;
+
+    // SET_CONNECTION takes a temporary COM reference while holding ControlLock.
+    // Detach the published pointer under that same lock before PortCls teardown;
+    // FilterLock alone does not protect readers in control.cpp.
+    Oa2dpLock(&dev->ControlLock);
+    topoMiniport = static_cast<PUNKNOWN>(dev->TopoMiniport);
+    dev->TopoMiniport = NULL;
+    Oa2dpUnlock(&dev->ControlLock);
 
     if (topoPort && wavePort &&
         NT_SUCCESS(topoPort->QueryInterface(IID_IUnregisterPhysicalConnection,
@@ -321,11 +330,7 @@ RemoveFilters
         static_cast<CMiniportWaveRT *>(dev->WaveMiniport)->Release();
         dev->WaveMiniport = NULL;
     }
-    if (dev->TopoMiniport)
-    {
-        static_cast<PUNKNOWN>(dev->TopoMiniport)->Release();
-        dev->TopoMiniport = NULL;
-    }
+    SAFE_RELEASE(topoMiniport);
 }
 
 //=============================================================================
@@ -379,7 +384,10 @@ InstallFilters
         dev->TopoPort = topoPort;
         dev->WavePort = wavePort;
         dev->WaveMiniport = miniWave;   // keeps our reference
+        // Publish the owned reference under the lock shared with SET_CONNECTION.
+        Oa2dpLock(&dev->ControlLock);
         dev->TopoMiniport = miniTopo;   // keeps per-device jack state alive
+        Oa2dpUnlock(&dev->ControlLock);
         topoPort = NULL;
         wavePort = NULL;
         miniTopo = NULL;
