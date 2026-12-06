@@ -1,10 +1,10 @@
 {
   "candidate": "TASK011-BC1",
-  "version": "1.6.0.7",
-  "base": "167ebc0e2c89fec570eec535fefdade72bd9e416",
+  "version": "1.6.0.8",
+  "base": "codex/bc1-1.6.0.7-topology-ref-rundown-20261206",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Experimental candidate 1.6.0.7: shared-lock and temporary COM-reference protection for topology miniport; 10 translation units compiled, both SYS linked, catalogs generated; unsigned, not installed, VM runtime pending crash-dump triage.",
+  "status": "Experimental test candidate 1.6.0.8: WaveRT+Topology action coverage and control/media readiness split; compiled, test-signed, partially installed in WIN2022-CODEX; post-reboot/runtime Settings acceptance pending.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
@@ -198,8 +198,8 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "62f1a2e83539c044b7248f68bd5145af57b2e442481f6d029092ae16e1c4b7d7",
-      "bytes": 1866
+      "sha256": "7d38862a558ce8b90b9113fe1bf5daf6d93645550756160abea32ca97129f076",
+      "bytes": 1864
     },
     {
       "path": "driver/oa2dpaudio/adapter.cpp",
@@ -208,8 +208,8 @@
     },
     {
       "path": "driver/oa2dpaudio/control.cpp",
-      "sha256": "17749f1c148c2730b911b1c2ebc3bb87c00d965b66655cdeb23942cef09d64dc",
-      "bytes": 24480
+      "sha256": "137763242bdca303bf7d95af161949d342ca3d7f0c4d1a179617d4089ad5f457",
+      "bytes": 25303
     },
     {
       "path": "driver/oa2dpaudio/driver.h",
@@ -223,13 +223,13 @@
     },
     {
       "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "e7e7bcdad713a8e801f28c0fc6536c48600802c8c260c527639d0b4814098b22",
-      "bytes": 11132
+      "sha256": "a3cc784363e91ef83b055eee78c9005a6d865e770663a5b38d4974ddb992b3b1",
+      "bytes": 10395
     },
     {
       "path": "driver/oa2dpaudio/minwavert.cpp",
-      "sha256": "70bd8ad9b9ee9680c17c769ea1831b22b7b70a81576420c9ce99421533509667",
-      "bytes": 24054
+      "sha256": "9f6749a5140c461d7da9dbadcf69c8859fee894bbb47811ebcd8149b6eccbb9e",
+      "bytes": 26364
     },
     {
       "path": "driver/oa2dpaudio/minwavert.h",
@@ -258,13 +258,13 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.h",
-      "sha256": "0474cca10640709ece87eabb9374b2a71477189dd27fccc781029dca6ec4a521",
-      "bytes": 6726
+      "sha256": "0938d23914d8fa3fe8d31747061a66612eba68a6b57eab5ace0d2e5380946d11",
+      "bytes": 6807
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "98eafb23308fbfb1ba3d9b8f5f94671643f672952320fd5427d94ba70a8beb35",
-      "bytes": 4143
+      "sha256": "93e4bd45570ba394b9122fa7e198b84b18afb857aed4709ecb429e0fccfcd983",
+      "bytes": 4141
     },
     {
       "path": "driver/oa2dpaudio/README.md",
@@ -283,13 +283,13 @@
     },
     {
       "path": "driver/oa2dpaudio/wavtable.h",
-      "sha256": "e6577868a705e8d4a12c67675c6820cb5f816acb9479c398f5ad4e096cf5dc18",
-      "bytes": 5631
+      "sha256": "1d92d64002dd59a4165619d7dbdd887c3cbb878cd7cdaf420e65d8f27f416189",
+      "bytes": 5984
     },
     {
       "path": "package/Install-TestVM.ps1",
-      "sha256": "759a7aaae7ae879554475cd2744465ecf24a2a07b1380262616254c98075cd10",
-      "bytes": 4512
+      "sha256": "60aedb58d455eb5c0b2d8e799c0a7301fd996c1e59f9c6f64ea64849c0811515",
+      "bytes": 4811
     },
     {
       "path": "package/Rollback-TestVM.ps1",
@@ -328,13 +328,13 @@
     },
     {
       "path": "service/src/session.cpp",
-      "sha256": "7c08c3290b4b9795d2a905d29e6eac4f49e85c30ef7df13df7c7cfb45ebc8621",
-      "bytes": 34400
+      "sha256": "37801d1708e63c3f06e222a981c0b28af6379b038a304d6af33a369dddfed8c4",
+      "bytes": 35139
     },
     {
       "path": "service/src/session.h",
-      "sha256": "0a79627cfafec97f15736606ca746a31866b7ad00ad7b72ae49c2990edeb51b7",
-      "bytes": 4349
+      "sha256": "a2b6da497454d803bc0f941e118c854b4ca404ffa6db6e7261cf2e396c43a9c6",
+      "bytes": 4447
     },
     {
       "path": "service/src/settings_store.cpp",
@@ -425,6 +425,17 @@
       "path": "REPORT-1.6.0.7-TOPOLOGY-MINIPORT-LIFETIME-20261206.md",
       "sha256": "830bb62089caf30a7cfbbd1097e6cefbc2fb9d4fe66c0bb0998c86dd2a571324",
       "bytes": 3077
+    },
+    {
+      "path": "BUILD-SERVICE-ZIG.ps1",
+      "sha256": "9c82fd929599ff6dc6fc3efeb855ec326ebb40dabc3b0d7433e4fdc5bc88452d",
+      "bytes": 2809
+    },
+    {
+      "path": "REPORT-1.6.0.8-SETTINGS-ACTIONS-20261206.md",
+      "sha256": "f3ea62ac5c1a427779c5f1fdf5aefcb30e1876653fe11cbaf4412d91ea67f7b4",
+      "bytes": 4697
     }
   ]
 }
+
