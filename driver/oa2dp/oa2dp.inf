@@ -1,5 +1,5 @@
 ;
-; oa2dp.inf — OpenA2DP Bluetooth A2DP transport driver
+; oa2dp.inf ? OpenA2DP Bluetooth A2DP transport driver
 ;
 ; Matches the A2DP Audio Sink service node (UUID 0x110B) that BTHENUM
 ; creates for every paired headset. Windows keeps its own (Microsoft-signed)
@@ -14,7 +14,7 @@ Class       = Bluetooth
 ClassGuid   = {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
 Provider    = %ProviderName%
 CatalogFile = oa2dp.cat
-DriverVer   = 12/06/2026,1.6.0.6
+DriverVer   = 12/06/2026,1.6.0.8
 PnpLockdown = 1
 
 [DestinationDirs]
@@ -69,3 +69,4 @@ ProviderName = "OpenA2DP Project"
 DiskName     = "OpenA2DP Installation Disk"
 DeviceDesc   = "OpenA2DP Bluetooth Audio Transport"
 ServiceDesc  = "OpenA2DP Bluetooth A2DP Transport"
+
