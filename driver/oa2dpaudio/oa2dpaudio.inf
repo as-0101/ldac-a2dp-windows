@@ -1,5 +1,5 @@
 ;
-; oa2dpaudio.inf — OpenA2DP virtual render endpoint
+; oa2dpaudio.inf ? OpenA2DP virtual render endpoint
 ;
 ; Matches the child device OA2DP\Render\<address> that oa2dp.sys creates
 ; for each headset it serves, and shows it to Windows as a "Headphones"
@@ -15,7 +15,7 @@ Class       = MEDIA
 ClassGuid   = {4d36e96c-e325-11ce-bfc1-08002be10318}
 Provider    = %ProviderName%
 CatalogFile = oa2dpaudio.cat
-DriverVer   = 12/06/2026,1.6.0.7
+DriverVer   = 12/06/2026,1.6.0.8
 PnpLockdown = 1
 
 [DestinationDirs]
@@ -119,3 +119,4 @@ KSNODETYPE_ANY      = "{00000000-0000-0000-0000-000000000000}"
 
 PKEY_AudioEndpoint_Association               = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},2"
 PKEY_AudioEndpoint_Supports_EventDriven_Mode = "{1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E},7"
+
