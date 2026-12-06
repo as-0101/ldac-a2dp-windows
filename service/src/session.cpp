@@ -149,6 +149,8 @@ void Session::reset_runtime_state()
     idle_since_ = init_deadline_ = next_reconnect_ = next_acl_check_ = 0;
     acl_disconnected_samples_ = 0;
     need_remote_caps_ = false;
+    manual_profile_disconnect_ = false;
+    reconnect_requested_ = false;
     delay_report_us_ = 0;
     {
         std::lock_guard<std::mutex> lock(mu_);
@@ -753,6 +755,21 @@ void Session::main_loop()
 
     while (!stopping_) {
         DWORD now = GetTickCount();
+        OA2DP_BT_AUDIO_ACTION bt_action{};
+        if (audio_ready_ && audio_.take_bt_action(bt_action) &&
+            bt_action.Type != Oa2dpBtActionNone) {
+            if (bt_action.Type == Oa2dpBtActionDisconnect) {
+                manual_profile_disconnect_ = true;
+                reconnect_requested_ = false;
+                LOGI("Windows KS requested Bluetooth audio disconnect");
+                teardown("Windows one-shot disconnect");
+            } else if (bt_action.Type == Oa2dpBtActionReconnect) {
+                manual_profile_disconnect_ = false;
+                reconnect_requested_ = true;
+                next_reconnect_ = now;
+                LOGI("Windows KS requested Bluetooth audio reconnect");
+            }
+        }
         if (sig_open_ && is_after(now, next_acl_check_)) {
             next_acl_check_ = now + kAclStatePollMs;
             BLUETOOTH_DEVICE_INFO d{};
@@ -769,14 +786,16 @@ void Session::main_loop()
         }
         // Connect when the headset's ACL link is up (it was switched on) or
         // when Windows starts playing to our endpoint.
-        if (!sig_open_ && is_after(GetTickCount(), next_reconnect_)) {
+        if (!manual_profile_disconnect_ && !sig_open_ && is_after(GetTickCount(), next_reconnect_)) {
             next_reconnect_ = GetTickCount() + kReconnectPollMs;
             BLUETOOTH_DEVICE_INFO d{};
             d.dwSize = sizeof(d);
             d.Address.ullLong = info_.RemoteAddress;
             bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
-            if (connected && connect_signaling())
+            if ((connected || reconnect_requested_) && connect_signaling()) {
+                reconnect_requested_ = false;
                 init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
+            }
         }
         if (sig_open_ && init_deadline_ && !local_seid_ && is_after(GetTickCount(), init_deadline_)) {
             init_deadline_ = 0;
