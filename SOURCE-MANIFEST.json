@@ -4,7 +4,7 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "1.6.0.4 source candidate: Bluetooth KS one-shot control bridge; all kernel translation units compiled, SYS linked, ServerFE_X64 catalogs generated; matching service build and VM runtime test pending; do not install",
+  "status": "1.6.0.5 source candidate: aligns Jack property instance decoding with SYSVAD (ULONG PinId); WDK compile/link and ServerFE_X64 Inf2Cat passed; no signing, install, or VM test yet.",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
@@ -168,7 +168,7 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "7f99f3bfab084dc80b0a0bd473ecfa927f40dd900e2595ddb0555ed51e4b967f",
+      "sha256": "7b691ed9a898ba9ed6769732c411a9eff6af5d7b12525ae3e5919ac59b8a0f3f",
       "bytes": 1866
     },
     {
@@ -193,8 +193,8 @@
     },
     {
       "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "e310c341f146ca6ddf41141a3adc464866188e8d43dee986e6101ab6b1ca7dbc",
-      "bytes": 7730
+      "sha256": "607e83587914925600e89c1e1896d861416dddb1531d2f8c7bda4ce43118aaee",
+      "bytes": 10198
     },
     {
       "path": "driver/oa2dpaudio/minwavert.cpp",
@@ -233,7 +233,7 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "4760103fc5d8f115d8d5cecc16761e9eb20980814992d6f65a7a66678ee12724",
+      "sha256": "2dfc8e7b38618ed774432c580c5b86b90dac4c5337f86afc7a3fc1941653c93b",
       "bytes": 4143
     },
     {
