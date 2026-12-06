@@ -624,14 +624,23 @@ static NTSTATUS ControlIoctl(_Inout_ OA2DP_AUDIO_DEVICE *dev, _Inout_ PIRP irp, 
             status = STATUS_INVALID_PARAMETER;
             break;
         }
+        PVOID topoMiniport = NULL;
         Oa2dpLock(&dev->ControlLock);
         if (!dev->ControlOnline || dev->Removed || dev->ControlFile != sp->FileObject)
             status = STATUS_DEVICE_NOT_READY;
         else {
-            Oa2dpTopoSetConnected(dev->TopoMiniport, connection->Connected != 0);
-            status = STATUS_SUCCESS;
+            topoMiniport = Oa2dpTopoReference(dev->TopoMiniport);
+            if (topoMiniport) {
+                status = STATUS_SUCCESS;
+            } else {
+                status = STATUS_DEVICE_NOT_READY;
+            }
         }
         Oa2dpUnlock(&dev->ControlLock);
+        if (topoMiniport) {
+            Oa2dpTopoSetConnected(topoMiniport, connection->Connected != 0);
+            Oa2dpTopoRelease(topoMiniport);
+        }
         break;
     }
     case IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION: {
