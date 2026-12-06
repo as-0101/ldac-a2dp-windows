@@ -879,3 +879,12 @@ The 1.6.0.2 transport previously failed PnP AddDevice with CM_PROB_FAILED_ADD / 
 After installing 1.6.0.3 in that guest: transport and audio INF versions both 1.6.0.3; transport and audio PnP nodes Status OK / ProblemCode 0; oa2dp and oa2dpaudio Running, ExitCode 0; oa2dpsvc Running; OpenA2DP render AudioEndpoint present / OK. This proves the prior AddDevice failure is fixed and Windows created the render endpoint. It does not prove audible Bluetooth audio.
 
 Still pending owner-confirmed output, Play→idle>3 s→Play, Settings Disconnect→Connect, Settings Remove→re-pair, independent OPPO/Xiaomi routing and teardown under active I/O. Pairing state and protection settings were not changed by this cycle; no physical host or VMX changes. Local rollback record exists. Exact hashes, logs and handoff are in E:\\#CODEX\\A2DP-Research\\TASK-011-BUILD\\RESULT.md and the candidate package build record.
+
+
+## CODEX 1.6.0.4 report — Bluetooth audio one-shot control (2026-12-06)
+
+Published isolated candidate branch [codex/bc1-1.6.0.4-btaudio-oneshot-20261206](https://github.com/as-0101/ldac-a2dp-windows/tree/codex/bc1-1.6.0.4-btaudio-oneshot-20261206), based on 1.6.0.3. Versioned report and manual WDK build/link scripts: [research/bc1-1.6.0.4](https://github.com/as-0101/ldac-a2dp-windows/tree/codex/bc1-1.6.0.4-btaudio-oneshot-20261206/research/bc1-1.6.0.4). Changed source and manifest were read back from GitHub and matched local text.
+
+Finding: on the active BC1 audio filter, KSPROPSETID_BtAudio BASIC_SUPPORT for reconnect/disconnect property IDs 0 and 1 returned 0x80070492 (ERROR_SET_NOT_FOUND); Settings reported failure after the owner pressed Disconnect. Candidate adds the documented KS one-shot properties and a queued audio-driver→service action bridge while keeping transport/ring ABI unchanged. Kernel translation units compiled and SYS images linked; ServerFE_X64 Inf2Cat generated catalogs with zero errors/warnings.
+
+**Candidate only, not a working release:** matching service executable was not built, no VM install or runtime test occurred, and the report makes no claim that Settings or audio works. Do not install the candidate SYS with the older service. The 1.7 handoff is the missing KS control contract and its measured discriminator; reimplement within the technical lead’s 1.7 lifecycle architecture rather than copying this unvalidated bridge. Next gate: compile the matching service, then verify BASIC_SUPPORT, one Settings Disconnect/Connect cycle, radio/PnP state and owner-confirmed audio.
