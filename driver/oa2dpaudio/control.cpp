@@ -717,4 +717,3 @@ extern "C" NTSTATUS Oa2dpControlDispatch(_Inout_ OA2DP_AUDIO_DEVICE *dev, _Inout
     IoCompleteRequest(irp, IO_NO_INCREMENT);
     return status;
 }
-
