@@ -55,4 +55,3 @@ if ($pendingReboot) { Set-Content (Join-Path $backup 'reboot-required.txt') 'pnp
 Write-Output "Installed candidate. Rollback record: $backup; RebootRequired=$pendingReboot"
 
 
-
