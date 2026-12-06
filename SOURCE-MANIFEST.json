@@ -4,7 +4,7 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "1.6.0 corrected kernel image bases; compile/Inf2Cat pass; VM load and endpoint/audio tests pending",
+  "status": "1.6.0.1 package revision; corrected kernel image bases; compile/Inf2Cat pass; VM re-test pending",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
@@ -13,8 +13,8 @@
     },
     {
       "path": "BUILDING.md",
-      "sha256": "8f9aa2c4b5e08a5e96c898c3bbe64140927d130cba324cc3132a39e59a026ef9",
-      "bytes": 5059
+      "sha256": "f2cd8abf8b0d36fcdd33d96fe5080bd8f02e93602bd989cbe9bbb3676de7cceb",
+      "bytes": 5183
     },
     {
       "path": "CMakeLists.txt",
@@ -168,7 +168,7 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "364009b48afca82c10518a0d467080b4d05e948c499e24c44ec1b6e3ecd22c37",
+      "sha256": "ad024eb614b22996412063535a84152bb2f822ea629bcffeac5606dec375d01f",
       "bytes": 1866
     },
     {
@@ -233,7 +233,7 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "eaa1b056cfe332a184c6335fc5025ef3ad19ad6e67cb7598025a4f9077081ef5",
+      "sha256": "e75bd9af42740e6f795309b609b2363699e2b72397de152f1be74dbba7235166",
       "bytes": 4143
     },
     {
