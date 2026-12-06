@@ -4,22 +4,22 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "kernel/user-mode compile and Inf2Cat verified; install script uses side-by-side service image; VM runtime pending",
+  "status": "1.6.0 corrected kernel image bases; compile/Inf2Cat pass; VM load and endpoint/audio tests pending",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
-      "sha256": "faf97811ce55740c5d69295724a10340c1c9c20f47be56f068ca9a70578f5f9a",
-      "bytes": 3047
+      "sha256": "aaf9c12598389aac8eb129983e444a276ddad8670f57ca104f7e909a64bc5795",
+      "bytes": 3180
     },
     {
       "path": "BUILDING.md",
-      "sha256": "b3f3db8201c2f0103c699fbfae179141f2a04b765f1827d8a9d0c69f17d52889",
-      "bytes": 4851
+      "sha256": "8f9aa2c4b5e08a5e96c898c3bbe64140927d130cba324cc3132a39e59a026ef9",
+      "bytes": 5059
     },
     {
       "path": "CMakeLists.txt",
-      "sha256": "3a919ffde4f7403fba3f59a8c5f038abcf268dbfde95d7d668f689fd21d691a9",
-      "bytes": 6379
+      "sha256": "2940e0451fe20b507fce229deacd35aab35b763b179f7217351816c5f9ce60c2",
+      "bytes": 6595
     },
     {
       "path": "codecs/include/oa2dp/encoder.h",
@@ -278,8 +278,8 @@
     },
     {
       "path": "RELEASE-1.6.0.md",
-      "sha256": "5630a4b31b562e37fada9fef42f13ee973efa77158b52577030132ee0924ac84",
-      "bytes": 2969
+      "sha256": "5d2dc19a7657d28751e708b5bbb67c5b06ac224379190b0001551d75f4a70a90",
+      "bytes": 3284
     },
     {
       "path": "service/PNP-LIFECYCLE-TEST.md",
