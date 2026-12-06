@@ -69,6 +69,7 @@ private:
     bool connect_signaling();
     bool configure_as_initiator();
     bool open_media_channel();
+    bool open_audio_control();
     bool setup_audio_endpoint();
     bool start_stream();
     void suspend_stream();
@@ -112,6 +113,8 @@ private:
     bool need_remote_caps_ = false;
     bool manual_profile_disconnect_ = false;
     bool reconnect_requested_ = false;
+    bool control_ready_ = false;
+    DWORD next_control_open_ = 0;
     std::atomic<bool> audio_ready_{false};
 
     // thread plumbing
@@ -137,3 +140,4 @@ private:
 };
 
 }  // namespace oa2dp
+
