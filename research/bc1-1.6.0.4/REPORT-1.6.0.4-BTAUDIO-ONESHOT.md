@@ -59,3 +59,11 @@ After building the matching service and establishing the authorized guest sessio
 ## 1.7.x.x handoff
 
 The high-value transferable result is the proven 1.6.0.3 defect discriminator: missing `KSPROPSETID_BtAudio` on the active filter (`BASIC_SUPPORT` → `0x80070492`) together with the documented Microsoft one-shot contract. The service action bridge is an unvalidated 1.6.0.4 candidate, not a mandate to copy its structure into 1.7. Preserve the evidence and reimplement the control contract within the chief’s 1.7 lifecycle/state architecture.
+
+## Comparison with the checksum-verified audible 0.1.3.0 audio source
+
+The saved 0.1.3.0 audio SYS embeds RSDS GUID `{3D130B86-8056-BFD4-4C4C-44205044422E}`, Age 1. Its matching PDB C13 MD5 checksums match 12/12 audio-driver/PCM source records in the current `BC1-source` copy (eight unique audio source/header files plus `core/src/pcm_ring.c`; duplicate header entries represent multiple object records). This is an exact source-input identity check for these records, not a claim that the entire old package is reproduced.
+
+Comparing `driver/oa2dpaudio/minwavertstream.cpp` shows a concrete audio-state delta: the 0.1.3.0 implementation only handles STOP and PAUSE explicitly; ACQUIRE does nothing, and state publication is not consistently coupled to the position lock. Therefore direct RUN→ACQUIRE leaves the prior RUN state/timer/ring-running indication in place. The 1.6.0.4 source validates all four KS states, publishes state under the timer's position spinlock, and performs common timer/ring/report shutdown whenever leaving RUN. This is a source-level correction relevant to stale endpoint/audio state and teardown.
+
+The 1.6.0.4 `Session::start_stream` also detects SEP STREAMING with the local producer stopped, sends one bounded SUSPEND request, and sends START only after observing SEP OPEN. This targets the observed idle-loss mechanism where rejected/lost SUSPEND leaves protocol state STREAMING after the producer stops. These fixes are code differences only: the matching service was not built and neither transition was runtime-tested on Windows or with OPPO. Do not claim the idle/playback issue is fixed until a matching full build passes the VM RUN→ACQUIRE→RUN and play→idle (>3 s)→play tests.
