@@ -143,7 +143,7 @@
     },
     {
       "path": "driver/common/oa2dp_ioctl.h",
-      "sha256": "27887e1cffca4c6c7d3bb463ad4e863099ab596586549ad5578c2b226fbe6290",
+      "sha256": "c6411d509d99a45a6ff957b3f8f302f35a059982c45e7688f28d5e9c42814f2b",
       "bytes": 5781
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "38ab0b312f23c63e3ae0de823681d4a4697d9e925ee52251c03c63ccc6bd48a2",
+      "sha256": "7f99f3bfab084dc80b0a0bd473ecfa927f40dd900e2595ddb0555ed51e4b967f",
       "bytes": 1866
     },
     {
@@ -178,7 +178,7 @@
     },
     {
       "path": "driver/oa2dpaudio/control.cpp",
-      "sha256": "0245470fdffa79978f22f2c060066da895e9a55dddb65bbfd7dfdb882adf151c",
+      "sha256": "7b4cfa25a1a12d451e14e68ddff100eab04212ea276dfdcdc55801a41aec2570",
       "bytes": 23283
     },
     {
@@ -193,7 +193,7 @@
     },
     {
       "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "01b405c5e0235e0736f110a19ae83da804711683caa9baa50b9b862fbfda3343",
+      "sha256": "e310c341f146ca6ddf41141a3adc464866188e8d43dee986e6101ab6b1ca7dbc",
       "bytes": 7730
     },
     {
@@ -228,12 +228,12 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.h",
-      "sha256": "fc64d9ea4e8f2db6825072c828d6b90427eeba0b1b5588cd6afb0411e78741ee",
+      "sha256": "ea67cc7ab4b062098f3a8e44cb000962878f2f1a17f4f96a9ebf2b71526cd57a",
       "bytes": 6463
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "25c5a2a3c1d40bf658a8fd8a6de6208241c5ad0f681617dfd1798d4e0b65ddc0",
+      "sha256": "4760103fc5d8f115d8d5cecc16761e9eb20980814992d6f65a7a66678ee12724",
       "bytes": 4143
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "path": "driver/oa2dpaudio/toptable.h",
-      "sha256": "e61df0740717af9381ea5d7e043c69edd994dfa7fa45dcdb62ffad7931d6f487",
+      "sha256": "6d6136004988cbbc5f0581ce7a5e5744d062873e48c45f7956bdbf6917fd4a58",
       "bytes": 4784
     },
     {
@@ -288,12 +288,12 @@
     },
     {
       "path": "service/src/driver_io.cpp",
-      "sha256": "562fd85187f7f09dc5961e975e5e7d355f0380bae385e01c76d6c154dbf32828",
+      "sha256": "25a19da58ad3d612d1c4d6a8902157e334dea8ae331442f17b206b58a2eaae2e",
       "bytes": 10149
     },
     {
       "path": "service/src/driver_io.h",
-      "sha256": "1ca1e1d7b6159ac5083dbab3313d63a38d56e6dd864b330a9d9c818432763f37",
+      "sha256": "7baa0781948d4e5c2ede41d16d910cd0882abe3334075d8f8619ac1273b8e854",
       "bytes": 3026
     },
     {
@@ -313,12 +313,12 @@
     },
     {
       "path": "service/src/session.cpp",
-      "sha256": "5168f5430f8752e4958d6c2b98f4c4a24d4d2ebb41f189409618d6a25f15d0a9",
+      "sha256": "7c08c3290b4b9795d2a905d29e6eac4f49e85c30ef7df13df7c7cfb45ebc8621",
       "bytes": 33462
     },
     {
       "path": "service/src/session.h",
-      "sha256": "5187234d6b4321d54a518f0f05b73c8bb572391e64621c0f2936d4b1810984e3",
+      "sha256": "0a79627cfafec97f15736606ca746a31866b7ad00ad7b72ae49c2990edeb51b7",
       "bytes": 4265
     },
     {
