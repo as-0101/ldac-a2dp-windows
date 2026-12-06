@@ -39,4 +39,3 @@ Rollback record: `C:\ProgramData\OpenA2DP\rollback\BC1-1.6.0-20261206-225251`. I
 ## 1.7 carry-forward
 
 Keep control-plane readiness independent of PCM/media readiness. One-shot action admission is not success: instrument target KS filter, action queue/consumption, AVDTP channel close/open completion, Windows ACL/PnP state, endpoint state, and actual Settings card label. Treat catalog validation, installation, and PnP enumeration separately from verified disconnect/reconnect. Accept 1.6.0.8 only after the same paired OPPO completes Settings Disconnect → Connect → Disconnect → Connect, the card label changes each time, and audio is confirmed after reconnect. Also check no spontaneous reconnect during explicit disconnect.
-
