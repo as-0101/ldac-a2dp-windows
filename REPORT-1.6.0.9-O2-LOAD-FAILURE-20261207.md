@@ -13,7 +13,7 @@ Date: 2026-12-07. Status: **runtime rejected; normal rollback completed**.
 
 PnPUtil staged the INF as `oem18.inf` and returned `3010` (restart required). After reboot, SetupAPI selected `oem18.inf` version 1.6.0.9 for the OPPO A2DP service node. The node failed to start with Code 39 / `CM_PROB_DRIVER_FAILED_LOAD`; Kernel-PnP event 411 and `setupapi.dev.log` both report problem status `0xC0000018` (`STATUS_CONFLICTING_ADDRESSES`). There was no matching Code Integrity rejection in the captured diagnostic set.
 
-This reproduces the same load status seen with 1.6.0.8. Explicit clang-cl `/O2` reduced the linked image relative to 1.6.0.8 but did not solve the load failure. Optimization alone is therefore not a fix; the underlying loader/address-conflict cause remains undetermined. This result does not establish that `/O2` caused the failure.
+This reproduces the same load status seen with 1.6.0.8. Explicit clang-cl `/O2` reduced the linked image relative to 1.6.0.8 but did not solve the load failure. Optimization alone is therefore not a fix; the underlying address-range conflict remains undetermined. This result does not establish that `/O2` caused the failure.
 
 An offline PE comparison against the exact 1.6.0.3 SYS copied from the guest found all three images AMD64, with the same preferred base (`0x1C1000000`), dynamic-base enabled, and a populated relocation directory. The valid DIR64 relocation counts were 22 for 1.6.0.3 and 23 for both 1.6.0.8 and 1.6.0.9. The 1.6.0.8/1.6.0.9 builds additionally carry Guard-CF and Terminal-Server-Aware DLL characteristics, and their section layouts/entry RVAs differ. All three import the same WDFLDR binding entry points. None of these metadata differences has yet been causally tied to `0xC0000018`; the exact SYS files and readobj dumps are preserved as `evidence/oa2dp-1.6.0.3-guest-installed.sys` and `evidence/pe-1.6.0.{3,8,9}.txt`.
 
@@ -34,7 +34,7 @@ Read-only WinRM immediately after that attempt confirmed the paired OPPO PnP nod
 
 ## Carry-forward for 1.7
 
-1. Treat Code 39 with `0xC0000018` as a loader image/address conflict until proven otherwise. Keep SetupAPI and Kernel-PnP event 411 output for every candidate.
+1. Treat `0xC0000018` as an address-range conflict reported during device start; do not infer that it is specifically PE image mapping or a signature rejection. Keep SetupAPI and Kernel-PnP event 411 output for every candidate.
 2. Do not use `/O2` as a presumed fix; this controlled transport-only candidate reproduced the same status.
-3. Compare linker inputs, relocation directory contents, section layout/alignment, WDK/CRT libraries and generated image metadata against 1.6.0.3. Instrument DriverEntry and WDF device-add stages so the first failing initialization point can be separated from image mapping.
+3. Compare linker inputs, relocation directory contents, section layout/alignment, WDK/CRT libraries and generated image metadata against 1.6.0.3. Add stage-specific logging around DriverEntry, WDF EvtDeviceAdd, EvtPrepareHardware, Bluetooth interface query, BRB calls, and audio-child creation to locate the failing phase.
 4. Runtime acceptance still requires native Settings Disconnect → Connect on one paired device, correct card labels, and actual audio playback. PnP Status OK alone is insufficient.
