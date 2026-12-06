@@ -1,11 +1,16 @@
 {
   "candidate": "TASK011-BC1",
+  "version": "1.6.0.7",
   "base": "167ebc0e2c89fec570eec535fefdade72bd9e416",
-  "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "1.6.0.5 source candidate: aligns Jack property instance decoding with SYSVAD (ULONG PinId); WDK compile/link and ServerFE_X64 Inf2Cat passed; no signing, install, or VM test yet.",
+  "status": "Experimental candidate 1.6.0.7: shared-lock and temporary COM-reference protection for topology miniport; 10 translation units compiled, both SYS linked, catalogs generated; unsigned, not installed, VM runtime pending crash-dump triage.",
   "files": [
+    {
+      "path": "BUILD-MANUAL-WDK.ps1",
+      "sha256": "3cb9a01dc493018225662f9ff9f26d755736468333b81e7b1fc6800e92163fee",
+      "bytes": 2402
+    },
     {
       "path": "BUILD-WINDOWS.ps1",
       "sha256": "118430936e45842e73b7d63af1250d9423015859727b63ff304e73abc7d71800",
@@ -20,6 +25,31 @@
       "path": "CMakeLists.txt",
       "sha256": "2940e0451fe20b507fce229deacd35aab35b763b179f7217351816c5f9ce60c2",
       "bytes": 6595
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0cad719831767aa1d72d2af5ba649f7271351bc23d255356fe80bae3bdb587c4",
+      "bytes": 1078
+    },
+    {
+      "path": "LINK-MANUAL-WDK.ps1",
+      "sha256": "46b467e50a163bcbfb18c542155a90a49204434fb991e74640df2dc9a10ce3f9",
+      "bytes": 2245
+    },
+    {
+      "path": "README.md",
+      "sha256": "0af75ba77da88d3b84c34312d703f383cf4b4a8ef5eba0c6eed07a33afe4676c",
+      "bytes": 4137
+    },
+    {
+      "path": "RELEASE-1.6.0.md",
+      "sha256": "8286523a6f913d781f65c00c1361fb8048e1d68478b9ac2c3e52817a06f3cf6e",
+      "bytes": 5106
+    },
+    {
+      "path": "THIRD_PARTY.md",
+      "sha256": "749e4f81ab4b2471ccf3524d785d15ece21bbf560fe97de3a4a2c1eaa53675bb",
+      "bytes": 1834
     },
     {
       "path": "codecs/include/oa2dp/encoder.h",
@@ -144,7 +174,7 @@
     {
       "path": "driver/common/oa2dp_ioctl.h",
       "sha256": "c6411d509d99a45a6ff957b3f8f302f35a059982c45e7688f28d5e9c42814f2b",
-      "bytes": 5781
+      "bytes": 6158
     },
     {
       "path": "driver/oa2dp/channel_lifecycle.h",
@@ -168,18 +198,18 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "7b691ed9a898ba9ed6769732c411a9eff6af5d7b12525ae3e5919ac59b8a0f3f",
+      "sha256": "62f1a2e83539c044b7248f68bd5145af57b2e442481f6d029092ae16e1c4b7d7",
       "bytes": 1866
     },
     {
       "path": "driver/oa2dpaudio/adapter.cpp",
-      "sha256": "13ec85466cb97b54f49f963ac6b3f871d6a0e3e6e275b235c63b84be98c9cbc6",
-      "bytes": 18108
+      "sha256": "ffe5416ff65032de871cbdb39c0ff109ca97ce68f1778dd3b0af81edaef6e0de",
+      "bytes": 18590
     },
     {
       "path": "driver/oa2dpaudio/control.cpp",
-      "sha256": "7b4cfa25a1a12d451e14e68ddff100eab04212ea276dfdcdc55801a41aec2570",
-      "bytes": 23283
+      "sha256": "17749f1c148c2730b911b1c2ebc3bb87c00d965b66655cdeb23942cef09d64dc",
+      "bytes": 24480
     },
     {
       "path": "driver/oa2dpaudio/driver.h",
@@ -193,8 +223,8 @@
     },
     {
       "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "607e83587914925600e89c1e1896d861416dddb1531d2f8c7bda4ce43118aaee",
-      "bytes": 10198
+      "sha256": "e7e7bcdad713a8e801f28c0fc6536c48600802c8c260c527639d0b4814098b22",
+      "bytes": 11132
     },
     {
       "path": "driver/oa2dpaudio/minwavert.cpp",
@@ -228,12 +258,12 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.h",
-      "sha256": "ea67cc7ab4b062098f3a8e44cb000962878f2f1a17f4f96a9ebf2b71526cd57a",
-      "bytes": 6463
+      "sha256": "0474cca10640709ece87eabb9374b2a71477189dd27fccc781029dca6ec4a521",
+      "bytes": 6726
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "2dfc8e7b38618ed774432c580c5b86b90dac4c5337f86afc7a3fc1941653c93b",
+      "sha256": "98eafb23308fbfb1ba3d9b8f5f94671643f672952320fd5427d94ba70a8beb35",
       "bytes": 4143
     },
     {
@@ -249,17 +279,12 @@
     {
       "path": "driver/oa2dpaudio/toptable.h",
       "sha256": "6d6136004988cbbc5f0581ce7a5e5744d062873e48c45f7956bdbf6917fd4a58",
-      "bytes": 4784
+      "bytes": 5073
     },
     {
       "path": "driver/oa2dpaudio/wavtable.h",
       "sha256": "e6577868a705e8d4a12c67675c6820cb5f816acb9479c398f5ad4e096cf5dc18",
       "bytes": 5631
-    },
-    {
-      "path": "LICENSE",
-      "sha256": "0cad719831767aa1d72d2af5ba649f7271351bc23d255356fe80bae3bdb587c4",
-      "bytes": 1078
     },
     {
       "path": "package/Install-TestVM.ps1",
@@ -272,16 +297,6 @@
       "bytes": 1654
     },
     {
-      "path": "README.md",
-      "sha256": "0af75ba77da88d3b84c34312d703f383cf4b4a8ef5eba0c6eed07a33afe4676c",
-      "bytes": 4137
-    },
-    {
-      "path": "RELEASE-1.6.0.md",
-      "sha256": "8286523a6f913d781f65c00c1361fb8048e1d68478b9ac2c3e52817a06f3cf6e",
-      "bytes": 5106
-    },
-    {
       "path": "service/PNP-LIFECYCLE-TEST.md",
       "sha256": "11bd2a05765d1b11a32eb97c72e90b788e8d91cde5305faaacdb27cb4c64ac2a",
       "bytes": 1749
@@ -289,12 +304,12 @@
     {
       "path": "service/src/driver_io.cpp",
       "sha256": "25a19da58ad3d612d1c4d6a8902157e334dea8ae331442f17b206b58a2eaae2e",
-      "bytes": 10149
+      "bytes": 10441
     },
     {
       "path": "service/src/driver_io.h",
       "sha256": "7baa0781948d4e5c2ede41d16d910cd0882abe3334075d8f8619ac1273b8e854",
-      "bytes": 3026
+      "bytes": 3079
     },
     {
       "path": "service/src/log.cpp",
@@ -314,12 +329,12 @@
     {
       "path": "service/src/session.cpp",
       "sha256": "7c08c3290b4b9795d2a905d29e6eac4f49e85c30ef7df13df7c7cfb45ebc8621",
-      "bytes": 33462
+      "bytes": 34400
     },
     {
       "path": "service/src/session.h",
       "sha256": "0a79627cfafec97f15736606ca746a31866b7ad00ad7b72ae49c2990edeb51b7",
-      "bytes": 4265
+      "bytes": 4349
     },
     {
       "path": "service/src/settings_store.cpp",
@@ -362,16 +377,6 @@
       "bytes": 2863
     },
     {
-      "path": "THIRD_PARTY.md",
-      "sha256": "749e4f81ab4b2471ccf3524d785d15ece21bbf560fe97de3a4a2c1eaa53675bb",
-      "bytes": 1834
-    },
-    {
-      "path": "third_party/FindWDK/cmake/FindWdk.cmake",
-      "sha256": "2db7d6bd123d809f8a9b9f0c639e5df62f418209fd49696dfc3f0fe95af60965",
-      "bytes": 8583
-    },
-    {
       "path": "third_party/FindWDK/LICENSE",
       "sha256": "f10494149aec4f5222d696ae3325ea2aa582349bd6573203a8e5cfba48eefb9c",
       "bytes": 1519
@@ -380,6 +385,11 @@
       "path": "third_party/FindWDK/SOURCE.txt",
       "sha256": "de34bf033e93ca223396b908a39a6353005b57fb8fe619e7321cc5ace59d7152",
       "bytes": 147
+    },
+    {
+      "path": "third_party/FindWDK/cmake/FindWdk.cmake",
+      "sha256": "2db7d6bd123d809f8a9b9f0c639e5df62f418209fd49696dfc3f0fe95af60965",
+      "bytes": 8583
     },
     {
       "path": "tools/common/manage.cpp",
@@ -410,41 +420,11 @@
       "path": "tools/oa2dpgui/oa2dpgui.rc",
       "sha256": "9004444a2835fc88ea96f540c92eb99278b5fe7b319ae51cce8eea42024a0327",
       "bytes": 117
+    },
+    {
+      "path": "REPORT-1.6.0.7-TOPOLOGY-MINIPORT-LIFETIME-20261206.md",
+      "sha256": "830bb62089caf30a7cfbbd1097e6cefbc2fb9d4fe66c0bb0998c86dd2a571324",
+      "bytes": 3077
     }
-  ],
-  "changed_from_upstream": [
-    "BUILDING.md",
-    "CMakeLists.txt",
-    "core/include/oa2dp/avdtp.h",
-    "core/include/oa2dp/pcm_ring.h",
-    "core/src/avdtp.c",
-    "core/src/pcm_ring.c",
-    "core/tests/test_ring.c",
-    "driver/common/oa2dp_ioctl.h",
-    "driver/oa2dp/driver.c",
-    "driver/oa2dp/l2cap.c",
-    "driver/oa2dp/oa2dp.h",
-    "driver/oa2dpaudio/adapter.cpp",
-    "driver/oa2dpaudio/control.cpp",
-    "driver/oa2dpaudio/minwavertstream.cpp",
-    "driver/oa2dpaudio/oa2dpaudio.h",
-    "driver/oa2dpaudio/ring.c",
-    "service/src/driver_io.cpp",
-    "service/src/driver_io.h",
-    "service/src/session.cpp"
-  ],
-  "new_files": [
-    "BUILD-WINDOWS.ps1",
-    "driver/oa2dp/channel_lifecycle.h",
-    "tests/build-candidate/avdtp_robustness.c",
-    "tests/build-candidate/fixed_writer_stress.c",
-    "tests/build-candidate/host-test.log",
-    "tests/build-candidate/lifecycle.c",
-    "tests/build-candidate/pcm_bridge_probe.c",
-    "tests/build-candidate/reconnect_probe.c",
-    "third_party/FindWDK/LICENSE",
-    "third_party/FindWDK/SOURCE.txt",
-    "third_party/FindWDK/cmake/FindWdk.cmake"
-  ],
-  "omitted": "Unused alternative codecs, upstream CI/install scripts and unrelated docs excluded. Pinned SBC archive is external for optional user-mode build."
+  ]
 }
