@@ -101,6 +101,17 @@ typedef struct _OA2DP_TX_STATE {
 #define IOCTL_OA2DP_AUDIO_WAIT_FORMAT  OA2DP_CTL(36, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_SET_NAME     OA2DP_CTL(37, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_SET_CONNECTION OA2DP_CTL(40, METHOD_BUFFERED)
+#define IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION OA2DP_CTL(41, METHOD_BUFFERED)
+
+typedef enum _OA2DP_BT_AUDIO_ACTION_TYPE {
+    Oa2dpBtActionNone = 0,
+    Oa2dpBtActionReconnect = 1,
+    Oa2dpBtActionDisconnect = 2,
+} OA2DP_BT_AUDIO_ACTION_TYPE;
+
+typedef struct _OA2DP_BT_AUDIO_ACTION {
+    ULONG Type;               /* OA2DP_BT_AUDIO_ACTION_TYPE; one-shot */
+} OA2DP_BT_AUDIO_ACTION;
 
 /* Service reports profile-link availability; this does not control pairing
  * or the radio. The topology jack/event exposes this state to Windows. */
