@@ -206,4 +206,3 @@ static PCFILTER_DESCRIPTOR Oa2dpWaveMiniportFilterDescriptor =
     0,                                              // CategoryCount
     NULL                                            // Categories - defaults (audio, render)
 };
-
