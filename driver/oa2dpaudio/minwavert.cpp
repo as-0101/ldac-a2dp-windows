@@ -714,6 +714,9 @@ Routine Description:
 {
     PAGED_CODE();
 
+    if (!PropertyRequest || !PropertyRequest->PropertyItem || !PropertyRequest->PropertyItem->Set)
+        return STATUS_INVALID_PARAMETER;
+
     NTSTATUS            ntStatus = STATUS_INVALID_DEVICE_REQUEST;
     CMiniportWaveRT*    pWaveHelper = reinterpret_cast<CMiniportWaveRT*>(PropertyRequest->MajorTarget);
 
@@ -724,7 +727,51 @@ Routine Description:
 
     pWaveHelper->AddRef();
 
-    if (IsEqualGUIDAligned(*PropertyRequest->PropertyItem->Set, KSPROPSETID_Pin))
+    if (IsEqualGUIDAligned(*PropertyRequest->PropertyItem->Set, KSPROPSETID_BtAudio))
+    {
+        ULONG action = PropertyRequest->PropertyItem->Id == KSPROPERTY_ONESHOT_RECONNECT ?
+            Oa2dpBtActionReconnect : PropertyRequest->PropertyItem->Id == KSPROPERTY_ONESHOT_DISCONNECT ?
+            Oa2dpBtActionDisconnect : Oa2dpBtActionNone;
+        if (action == Oa2dpBtActionNone)
+            ntStatus = STATUS_INVALID_DEVICE_REQUEST;
+        else if (PropertyRequest->Verb & KSPROPERTY_TYPE_BASICSUPPORT)
+        {
+            const ULONG flags = PropertyRequest->PropertyItem->Flags;
+            if (PropertyRequest->ValueSize >= sizeof(KSPROPERTY_DESCRIPTION) && PropertyRequest->Value)
+            {
+                PKSPROPERTY_DESCRIPTION desc = (PKSPROPERTY_DESCRIPTION)PropertyRequest->Value;
+                RtlZeroMemory(desc, sizeof(*desc));
+                desc->AccessFlags = flags;
+                desc->DescriptionSize = sizeof(KSPROPERTY_DESCRIPTION);
+                desc->PropTypeSet.Set = KSPROPTYPESETID_General;
+                desc->PropTypeSet.Id = VT_ILLEGAL;
+                desc->MembersListCount = 0;
+                desc->Reserved = 0;
+                PropertyRequest->ValueSize = sizeof(KSPROPERTY_DESCRIPTION);
+                ntStatus = STATUS_SUCCESS;
+            }
+            else if (PropertyRequest->ValueSize >= sizeof(ULONG) && PropertyRequest->Value)
+            {
+                *(PULONG)PropertyRequest->Value = flags;
+                PropertyRequest->ValueSize = sizeof(ULONG);
+                ntStatus = STATUS_SUCCESS;
+            }
+            else
+            {
+                const ULONG supplied = PropertyRequest->ValueSize;
+                PropertyRequest->ValueSize = sizeof(ULONG);
+                ntStatus = supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
+            }
+        }
+        else if (!(PropertyRequest->Verb & KSPROPERTY_TYPE_GET) || PropertyRequest->ValueSize != 0)
+            ntStatus = STATUS_INVALID_DEVICE_REQUEST;
+        else
+        {
+            PropertyRequest->ValueSize = 0;
+            ntStatus = Oa2dpQueueBtAction(pWaveHelper->Device(), action);
+        }
+    }
+    else if (IsEqualGUIDAligned(*PropertyRequest->PropertyItem->Set, KSPROPSETID_Pin))
     {
         switch (PropertyRequest->PropertyItem->Id)
         {
@@ -771,3 +818,4 @@ extern "C" VOID Oa2dpWaveFormatsChanged(_Inout_ OA2DP_AUDIO_DEVICE *dev)
     Oa2dpUnlock(&dev->FilterLock);
 }
 #pragma code_seg()
+
