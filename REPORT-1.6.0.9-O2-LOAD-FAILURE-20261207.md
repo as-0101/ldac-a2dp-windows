@@ -15,6 +15,8 @@ PnPUtil staged the INF as `oem18.inf` and returned `3010` (restart required). Af
 
 This reproduces the same load status seen with 1.6.0.8. Explicit clang-cl `/O2` reduced the linked image relative to 1.6.0.8 but did not solve the load failure. Optimization alone is therefore not a fix; the underlying loader/address-conflict cause remains undetermined. This result does not establish that `/O2` caused the failure.
 
+An offline PE comparison against the exact 1.6.0.3 SYS copied from the guest found all three images AMD64, with the same preferred base (`0x1C1000000`), dynamic-base enabled, and a populated relocation directory. The valid DIR64 relocation counts were 22 for 1.6.0.3 and 23 for both 1.6.0.8 and 1.6.0.9. The 1.6.0.8/1.6.0.9 builds additionally carry Guard-CF and Terminal-Server-Aware DLL characteristics, and their section layouts/entry RVAs differ. All three import the same WDFLDR binding entry points. None of these metadata differences has yet been causally tied to `0xC0000018`; the exact SYS files and readobj dumps are preserved as `evidence/oa2dp-1.6.0.3-guest-installed.sys` and `evidence/pe-1.6.0.{3,8,9}.txt`.
+
 ## Recovery and current state
 
 The failed package was removed with ordinary `pnputil /delete-driver oem18.inf /uninstall` (no `/force`). PnP immediately selected existing 1.6.0.3 `oem16.inf` for the OPPO A2DP service node; the node reports Status OK / ProblemCode 0, and the `oa2dp` service is Running. `oa2dpsvc` is Running. OPPO pairing was retained.
