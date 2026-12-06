@@ -117,6 +117,8 @@ if(OA2DP_BUILD_DRIVERS)
     list(APPEND CMAKE_MODULE_PATH ${OA2DP_THIRD_PARTY}/FindWDK/cmake)
     find_package(WDK REQUIRED)
     wdk_add_driver(oa2dp KMDF 1.15 WINVER 0x0A00 driver/oa2dp/driver.c driver/oa2dp/l2cap.c)
+    # LLVM's default x64 executable base (0x140000000) is not a safe kernel image preference.
+    target_link_options(oa2dp PRIVATE /BASE:0x1C1000000)
 
     # Virtual render endpoint: PortCls/WaveRT, derived from SYSVAD (MS-PL).
     # NTDDI 10.0.19041 for ExAllocatePool2; matches the INF decoration.
@@ -135,4 +137,5 @@ if(OA2DP_BUILD_DRIVERS)
     target_compile_definitions(oa2dpaudio PRIVATE PC_IMPLEMENTATION UNICODE _UNICODE
         _NEW_DELETE_OPERATORS_)
     target_link_libraries(oa2dpaudio WDK::PORTCLS WDK::STDUNK WDK::LIBCNTPR)
+    target_link_options(oa2dpaudio PRIVATE /BASE:0x1C2000000)
 endif()
