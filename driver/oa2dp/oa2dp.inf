@@ -69,4 +69,3 @@ ProviderName = "OpenA2DP Project"
 DiskName     = "OpenA2DP Installation Disk"
 DeviceDesc   = "OpenA2DP Bluetooth Audio Transport"
 ServiceDesc  = "OpenA2DP Bluetooth A2DP Transport"
-
