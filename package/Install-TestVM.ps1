@@ -24,10 +24,10 @@ $svc = Get-CimInstance Win32_Service -Filter "Name='oa2dpsvc'" -ErrorAction Sile
 if ($svc) { $svc | Format-List * | Out-File (Join-Path $backup 'service-before.txt'); reg.exe export 'HKLM\SYSTEM\CurrentControlSet\Services\oa2dpsvc' (Join-Path $backup 'oa2dpsvc.reg') /y | Out-Null }
 Set-Content (Join-Path $backup 'backup-path.txt') $backup
 if ($svc -and $svc.State -eq 'Running') { Stop-Service oa2dpsvc -Force; (Get-Service oa2dpsvc).WaitForStatus('Stopped',[TimeSpan]::FromSeconds(20)) }
-New-Item -ItemType Directory -Force -Path $app | Out-Null
-Get-ChildItem (Join-Path $PackageRoot 'usermode') -File | Where-Object Name -ne 'oa2dpsvc.exe' | Copy-Item -Destination $app -Force
-$serviceImage = Join-Path $app 'oa2dpsvc-1.6.0.exe'
-Copy-Item (Join-Path $PackageRoot 'usermode\oa2dpsvc.exe') $serviceImage -Force
+$versionedApp = Join-Path $app '1.6.0'
+New-Item -ItemType Directory -Force -Path $versionedApp | Out-Null
+Copy-Item (Join-Path $PackageRoot 'usermode\*') $versionedApp -Force
+$serviceImage = Join-Path $versionedApp 'oa2dpsvc.exe'
 $out1 = pnputil /add-driver (Join-Path $PackageRoot 'drivers\oa2dp\oa2dp.inf') /install 2>&1
 $rc1 = $LASTEXITCODE
 $out1 | Out-File (Join-Path $backup 'pnputil-transport.log') -Encoding utf8
