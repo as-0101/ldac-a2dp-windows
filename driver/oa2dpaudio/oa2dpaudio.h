@@ -143,4 +143,3 @@ NTSTATUS Oa2dpTopoRequestBtAction(_In_opt_ PVOID miniport, _In_ ULONG action);
 #ifdef __cplusplus
 }
 #endif
-
