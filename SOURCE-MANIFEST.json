@@ -4,7 +4,7 @@
   "findwdk": "068618358d27e9e7ea528cdca3091d7c180be6e9",
   "abi": 2,
   "default_rate": 48000,
-  "status": "kernel/user-mode compile and Inf2Cat verified; VM runtime pending",
+  "status": "kernel/user-mode compile and Inf2Cat verified; install script uses side-by-side service image; VM runtime pending",
   "files": [
     {
       "path": "BUILD-WINDOWS.ps1",
@@ -263,13 +263,13 @@
     },
     {
       "path": "package/Install-TestVM.ps1",
-      "sha256": "7a213b8445ab96bad1763107e15f12f2933103adf68181f20dbe0e9031d564f1",
-      "bytes": 4408
+      "sha256": "fdb5d228f9f323fc37a5781c6f964f7249202ec2d168bab6bf0b4e1516aa274e",
+      "bytes": 4604
     },
     {
       "path": "package/Rollback-TestVM.ps1",
-      "sha256": "05f3b34bbceeef59b8cc2b27bacd87a2273279b2fd3511c336a440d7a5c424c1",
-      "bytes": 1567
+      "sha256": "f02e84cbd1b39b71000ec3315646503818ec55fda4fba526aed122dfaaccf107",
+      "bytes": 1654
     },
     {
       "path": "README.md",

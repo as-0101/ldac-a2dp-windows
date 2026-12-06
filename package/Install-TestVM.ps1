@@ -25,7 +25,9 @@ if ($svc) { $svc | Format-List * | Out-File (Join-Path $backup 'service-before.t
 Set-Content (Join-Path $backup 'backup-path.txt') $backup
 if ($svc -and $svc.State -eq 'Running') { Stop-Service oa2dpsvc -Force; (Get-Service oa2dpsvc).WaitForStatus('Stopped',[TimeSpan]::FromSeconds(20)) }
 New-Item -ItemType Directory -Force -Path $app | Out-Null
-Copy-Item (Join-Path $PackageRoot 'usermode\*') $app -Force
+Get-ChildItem (Join-Path $PackageRoot 'usermode') -File | Where-Object Name -ne 'oa2dpsvc.exe' | Copy-Item -Destination $app -Force
+$serviceImage = Join-Path $app 'oa2dpsvc-1.6.0.exe'
+Copy-Item (Join-Path $PackageRoot 'usermode\oa2dpsvc.exe') $serviceImage -Force
 $out1 = pnputil /add-driver (Join-Path $PackageRoot 'drivers\oa2dp\oa2dp.inf') /install 2>&1
 $rc1 = $LASTEXITCODE
 $out1 | Out-File (Join-Path $backup 'pnputil-transport.log') -Encoding utf8
@@ -37,8 +39,8 @@ if ($rc2 -ne 0) { throw "Audio package staging failed: $rc2" }
 $after = @(Get-WindowsDriver -Online -All)
 $new = @($after | Where-Object { $_.Driver -notin $before -and $_.ProviderName -eq 'OpenA2DP Project' })
 $new | Select-Object Driver,OriginalFileName,ProviderName,ClassName,Date,Version | Export-Csv (Join-Path $backup 'new-oem.csv') -NoTypeInformation -Encoding utf8
-if (-not $svc) { sc.exe create oa2dpsvc binPath= "`"$app\oa2dpsvc.exe`"" start= auto DisplayName= 'OpenA2DP Bluetooth Audio' | Out-File (Join-Path $backup 'sc-create.log'); if ($LASTEXITCODE -ne 0) { throw "Service creation failed: $LASTEXITCODE" } }
-else { sc.exe config oa2dpsvc binPath= "`"$app\oa2dpsvc.exe`"" start= auto | Out-File (Join-Path $backup 'sc-config.log'); if ($LASTEXITCODE -ne 0) { throw "Service config failed: $LASTEXITCODE" } }
+if (-not $svc) { sc.exe create oa2dpsvc binPath= "`"$serviceImage`"" start= auto DisplayName= 'OpenA2DP Bluetooth Audio' | Out-File (Join-Path $backup 'sc-create.log'); if ($LASTEXITCODE -ne 0) { throw "Service creation failed: $LASTEXITCODE" } }
+else { sc.exe config oa2dpsvc binPath= "`"$serviceImage`"" start= auto | Out-File (Join-Path $backup 'sc-config.log'); if ($LASTEXITCODE -ne 0) { throw "Service config failed: $LASTEXITCODE" } }
 sc.exe start oa2dpsvc | Out-File (Join-Path $backup 'sc-start.log')
 if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 1056) { throw "Service start failed: $LASTEXITCODE" }
 Start-Sleep -Seconds 3

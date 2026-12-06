@@ -14,6 +14,7 @@ foreach ($d in $new) {
 }
 $old = Join-Path $BackupPath 'OpenA2DP'
 $app = Join-Path $env:ProgramFiles 'OpenA2DP'
+Remove-Item (Join-Path $app 'oa2dpsvc-1.6.0.exe') -Force -ErrorAction SilentlyContinue
 if (Test-Path $old) { Copy-Item $old $app -Recurse -Force }
 elseif (-not (Test-Path (Join-Path $BackupPath 'service-before.txt'))) { sc.exe delete oa2dpsvc | Out-Null }
 if (Test-Path (Join-Path $BackupPath 'oa2dpsvc.reg')) { reg.exe import (Join-Path $BackupPath 'oa2dpsvc.reg') | Out-Null }
