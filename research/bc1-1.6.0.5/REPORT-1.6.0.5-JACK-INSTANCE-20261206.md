@@ -28,7 +28,13 @@ This patch addresses Jack property request decoding and endpoint jack state noti
 
 ## Test state and gate
 - WIN2022-CODEX is live on the user's other desktop. Read-only UI inspection verified guest hostname, TESTSIGNING=Yes, and the existing test certificate with the expected thumbprint/private key. No VM, device, pairing, service, BCD, VMX, or protection setting was changed in this work cycle.
-- This executor's network cannot reach guest 192.168.0.180:5985 and its DPAPI context cannot decrypt the owner credential. The candidate has not been transferred, signed, installed, or runtime-tested.
+- This executor's network cannot reach guest [private guest endpoint]:5985 and its DPAPI context cannot decrypt the owner credential. The candidate has not been transferred, signed, installed, or runtime-tested.
 - Next authorized step: copy package to the test VM through the owner's working WinRM execution context (or a confirmed project transfer route), run Sign-TestVM.ps1, inspect the scripts and existing rollback record, install only in WIN2022-CODEX, then verify Jack BASIC_SUPPORT/GET and the specifically observed Settings lifecycle before sound/idle tests.
 - No claim is made that the goal is achieved.
 
+
+
+## Transfer package
+
+Unsigned package ZIP: `OpenA2DP-BC1-1.6.0.5-candidate-unsigned-20261206.zip`  
+SHA-256: `5E1CDEFA66DD71AF3CF1C4D2929BB77865152F6A64B5C8109CE3D1FB0352A2B7`. The ZIP includes the guest-only CAT signing helper. Catalog hashes in the report are pre-signing; signing them inside WIN2022-CODEX changes those hashes.
