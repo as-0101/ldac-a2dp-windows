@@ -21,6 +21,8 @@ The failed package was removed with ordinary `pnputil /delete-driver oem18.inf /
 
 After rollback, the owner used the native Settings Connect action once. The owner reported no functional change. The submitted screenshot shows the card text “Не удалось отключиться” and a Disconnect button, so Settings now presents a connected-like state but the action/audio result is inconclusive. No post-rollback audio playback is confirmed. Do not mark native Disconnect/Connect or audio as accepted.
 
+Read-only WinRM immediately after that attempt confirmed the paired OPPO PnP node on inbox `bth.inf` was OK; its A2DP service node selected `oem16.inf` 1.6.0.3 and was OK; `OA2DP\Render\840F2A13E3E2` was present and OK; and `oa2dp`, `oa2dpaudio`, `oa2dpsvc`, and `bthserv` were Running. This proves the endpoint stack was enumerated on 1.6.0.3, but does not prove live radio connection or audible playback. The owner’s screenshot still reports a failed Disconnect action, so the Settings control remains unaccepted.
+
 ## Evidence
 
 - Guest logs before/after staging and rollback: `evidence/1.6.0.9-transport-20261207-000156/`.
