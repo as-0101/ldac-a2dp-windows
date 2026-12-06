@@ -112,6 +112,7 @@ VOID Oa2dpRingPump(_Inout_ OA2DP_AUDIO_RING *r, _In_reads_bytes_(cyclicBytes) co
 VOID Oa2dpControlInit(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 VOID Oa2dpLoadSettings(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 NTSTATUS Oa2dpControlStart(_Inout_ OA2DP_AUDIO_DEVICE *dev);
+NTSTATUS Oa2dpQueueBtAction(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG action);
 VOID Oa2dpControlStop(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 VOID Oa2dpControlRemove(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 BOOLEAN Oa2dpControlIsCreate(_In_ PIRP irp);
@@ -142,3 +143,4 @@ NTSTATUS Oa2dpTopoRequestBtAction(_In_opt_ PVOID miniport, _In_ ULONG action);
 #ifdef __cplusplus
 }
 #endif
+
