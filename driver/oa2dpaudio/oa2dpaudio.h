@@ -134,6 +134,8 @@ VOID Oa2dpUnlock(_Inout_ PKEVENT lock);
 VOID Oa2dpScheduleRebuild(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 /* Tell the audio engine that the supported formats changed. */
 VOID Oa2dpWaveFormatsChanged(_Inout_ OA2DP_AUDIO_DEVICE *dev);
+PVOID Oa2dpTopoReference(_In_opt_ PVOID miniport);
+VOID Oa2dpTopoRelease(_In_opt_ PVOID miniport);
 VOID Oa2dpTopoSetConnected(_In_opt_ PVOID miniport, _In_ BOOLEAN connected);
 NTSTATUS Oa2dpTopoRequestBtAction(_In_opt_ PVOID miniport, _In_ ULONG action);
 
