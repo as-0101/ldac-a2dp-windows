@@ -85,6 +85,7 @@ public:
     bool set_latency(uint32_t transport_us, uint32_t device_us);
     bool set_name(const std::wstring &name);
     bool set_connected(bool connected);
+    bool take_bt_action(OA2DP_BT_AUDIO_ACTION &out);
     bool start_pcm();
     // >0 exact frame count, 0 insufficient PCM, -1 error.
     int read_pcm(float *out, uint32_t frames, HANDLE cancel);
