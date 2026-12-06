@@ -31,11 +31,13 @@ $serviceImage = Join-Path $versionedApp 'oa2dpsvc.exe'
 $out1 = pnputil /add-driver (Join-Path $PackageRoot 'drivers\oa2dp\oa2dp.inf') /install 2>&1
 $rc1 = $LASTEXITCODE
 $out1 | Out-File (Join-Path $backup 'pnputil-transport.log') -Encoding utf8
-if ($rc1 -ne 0) { throw "Transport package staging failed: $rc1" }
+if ($rc1 -notin @(0,3010)) { throw "Transport package staging failed: $rc1" }
+$pendingReboot = ($rc1 -eq 3010)
 $out2 = pnputil /add-driver (Join-Path $PackageRoot 'drivers\oa2dpaudio\oa2dpaudio.inf') /install 2>&1
 $rc2 = $LASTEXITCODE
 $out2 | Out-File (Join-Path $backup 'pnputil-audio.log') -Encoding utf8
-if ($rc2 -ne 0) { throw "Audio package staging failed: $rc2" }
+if ($rc2 -notin @(0,3010)) { throw "Audio package staging failed: $rc2" }
+$pendingReboot = $pendingReboot -or ($rc2 -eq 3010)
 $after = @(Get-WindowsDriver -Online -All)
 $new = @($after | Where-Object { $_.Driver -notin $before -and $_.ProviderName -eq 'OpenA2DP Project' })
 $new | Select-Object Driver,OriginalFileName,ProviderName,ClassName,Date,Version | Export-Csv (Join-Path $backup 'new-oem.csv') -NoTypeInformation -Encoding utf8
@@ -49,4 +51,8 @@ $svcAfter | Format-List * | Out-File (Join-Path $backup 'service-after.txt')
 if ($svcAfter.Status -ne 'Running') { throw "Service did not remain Running (state=$($svcAfter.Status))." }
 pnputil /enum-drivers | Out-File (Join-Path $backup 'drivers-after.txt') -Encoding utf8
 Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Select-Object Class,FriendlyName,InstanceId,Status | Export-Csv (Join-Path $backup 'pnp-after.csv') -NoTypeInformation -Encoding utf8
-Write-Output "Installed candidate. Rollback record: $backup"
+if ($pendingReboot) { Set-Content (Join-Path $backup 'reboot-required.txt') 'pnputil returned 3010; restart this test VM to finish driver replacement.' }
+Write-Output "Installed candidate. Rollback record: $backup; RebootRequired=$pendingReboot"
+
+
+
