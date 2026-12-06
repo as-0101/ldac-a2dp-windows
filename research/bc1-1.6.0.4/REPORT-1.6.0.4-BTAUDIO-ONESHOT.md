@@ -1,0 +1,48 @@
+# BC1 1.6.0.4 — Bluetooth audio one-shot control finding
+
+Date: 2026-12-06  
+Status: source candidate; kernel driver compilation/link and catalog generation passed; service build and VM runtime test pending. This is a 1.6.x.x defect/fix report for review and possible transfer into the separately developed 1.7.x.x architecture.
+
+## Observed failure
+
+In WIN2022-CODEX, Windows Settings showed OPPO Enco Buds2 as connected. The owner clicked **Disconnect** once; Settings changed the card to **Не удалось отключиться**. No Remove action was taken in this test. Previous read-only guest evidence showed `BluetoothGetDeviceInfo.Connected=False` while the Settings card remained connected; the OPPO container had `DEVPKEY_DeviceContainer_AlwaysShowDeviceAsConnected=True`. Therefore the visual Connected label is not yet a trustworthy radio/profile-state measurement.
+
+The read-only `IKsControl` probe on the active BC1 audio topology queried `KSPROPSETID_BtAudio` IDs 0 and 1 using `KSPROPERTY_TYPE_BASICSUPPORT`. Both returned `0x80070492` (`ERROR_SET_NOT_FOUND`). This establishes that the current BC1 topology filter does not expose the documented Bluetooth audio control property set. The probe made no connection or pairing changes.
+
+Microsoft documents `KSPROPSETID_BtAudio` with `KSPROPERTY_ONESHOT_RECONNECT` and `KSPROPERTY_ONESHOT_DISCONNECT` as filter GET requests. A successful return means that the audio driver attempted the requested transition, not that the remote device necessarily completed it. Microsoft’s HFP design uses separate BTHHFP IOCTLs; those are not the A2DP transport control contract. Relevant docs:
+
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/kspropsetid-btaudio
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/ksproperty-oneshot-disconnect
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/ksproperty-oneshot-reconnect
+- https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/kernel-streaming-considerations
+
+## 1.6.0.4 source change
+
+The isolated source tree is based on the 1.6.0.3 source snapshot. The change:
+
+1. Adds both Bluetooth one-shot filter properties to the PortCls topology automation table and validates GET/BASIC_SUPPORT requests in `driver/oa2dpaudio/mintopo.cpp`.
+2. Enqueues a per-endpoint action without doing Bluetooth I/O in the KS callback. A conflicting pending action is rejected; control stop clears a stale action.
+3. Adds `IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION` for the service to consume the one-shot request.
+4. Adds service handling for Connect/Disconnect: a manual Disconnect latch suppresses the existing ACL-based automatic reconnect loop; Connect clears the latch and schedules a signaling attempt. The audio endpoint connection state continues to be reported through the existing jack property/event path.
+5. Increments the INF package revision to 1.6.0.4. The transport and PCM ring protocol ABI are unchanged; the new IOCTL is additive.
+
+## Build evidence
+
+- All 10 kernel driver translation units compiled with `clang-cl` and WDK 10.0.28000 headers.
+- `oa2dp.sys` and `oa2dpaudio.sys` linked; both are AMD64 native drivers with distinct preferred image bases `0x1C1000000` and `0x1C2000000` and a base relocation directory.
+- `Inf2Cat` targeting `ServerFE_X64` generated both catalogs with zero errors and zero warnings.
+- Artifacts, object/PDB output, and logs are under `build-manual-wdk` and `package-1.6.0.4-unsigned`.
+
+## Not yet verified / blockers
+
+- The matching updated `oa2dpsvc.exe` has not been compiled. This executor has no CMake/MSBuild/MSVC C++ runtime; a direct `clang-cl` syntax attempt stopped at missing `excpt.h`. Existing 1.6.0.3 service binaries cannot consume the new action IOCTL and must not be paired with this driver candidate for functional testing.
+- The current WinRM DPAPI credential import failed cryptographically before any remote command ran. The owner’s VM settings were not changed.
+- No candidate driver was installed. No claim is made that Settings Disconnect/Connect works, that the card state updates, or that audio is working on 1.6.0.4.
+
+## Acceptance sequence
+
+After building the matching service and establishing the authorized guest session: verify KS BASIC_SUPPORT for both property IDs; issue exactly one Settings Disconnect and confirm action-consumption log, AVDTP/session teardown, disconnected jack event, PnP/Settings state and no automatic reconnect; then issue one Settings Connect and confirm the reconnect attempt, connected jack event and subsequent audio endpoint state. Use owner-confirmed sound only after the UI lifecycle succeeds. Do not use unpair/re-pair as a substitute for this test.
+
+## 1.7.x.x handoff
+
+The high-value transferable result is the proven 1.6.0.3 defect discriminator: missing `KSPROPSETID_BtAudio` on the active filter (`BASIC_SUPPORT` → `0x80070492`) together with the documented Microsoft one-shot contract. The service action bridge is an unvalidated 1.6.0.4 candidate, not a mandate to copy its structure into 1.7. Preserve the evidence and reimplement the control contract within the chief’s 1.7 lifecycle/state architecture.
