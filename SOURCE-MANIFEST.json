@@ -263,8 +263,8 @@
     },
     {
       "path": "package/Install-TestVM.ps1",
-      "sha256": "af138e88204583de8d9f8d4bf928d0f7ca62ce38fc555f4346b54810b963bc59",
-      "bytes": 4025
+      "sha256": "7a213b8445ab96bad1763107e15f12f2933103adf68181f20dbe0e9031d564f1",
+      "bytes": 4408
     },
     {
       "path": "package/Rollback-TestVM.ps1",
