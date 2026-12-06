@@ -78,6 +78,7 @@ typedef struct _OA2DP_AUDIO_DEVICE {
     PVOID WaveMiniport;         /* CMiniportWaveRT *, referenced */
     PVOID TopoMiniport;         /* CMiniportTopology *, referenced */
     volatile LONG ProfileConnected; /* current A2DP signaling link */
+    volatile LONG PendingBtAction;  /* one-shot KS connect/disconnect for service */
     volatile LONG Streams;      /* open WaveRT streams */
     BOOLEAN NameChanged;        /* re-register the filters when idle */
     PIO_WORKITEM WorkItem;
@@ -134,6 +135,7 @@ VOID Oa2dpScheduleRebuild(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 /* Tell the audio engine that the supported formats changed. */
 VOID Oa2dpWaveFormatsChanged(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 VOID Oa2dpTopoSetConnected(_In_opt_ PVOID miniport, _In_ BOOLEAN connected);
+NTSTATUS Oa2dpTopoRequestBtAction(_In_opt_ PVOID miniport, _In_ ULONG action);
 
 #ifdef __cplusplus
 }
