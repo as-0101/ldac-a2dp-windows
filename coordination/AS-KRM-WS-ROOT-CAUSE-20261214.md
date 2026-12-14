@@ -35,3 +35,10 @@ Local detailed report: `C:\\A2DP-Research\\A2DP-CAUSE-ANALYSIS-AS-KRM-WS-2026121
 ## Why Settings can report Disconnect failure while nothing is connected
 
 In the measured sample the Bluetooth API already reported ACL disconnected. Settings’ static Disconnect path calls the Bluetooth stack disconnect function after the KS request; Microsoft documents its lower `IOCTL_BTH_DISCONNECT_DEVICE` can complete with `STATUS_DEVICE_NOT_CONNECTED`. This strongly fits the screenshot: Settings tries to disconnect an already-down ACL, receives failure, and retains a stale Connected presentation. The exact returned API HRESULT and view-model refresh were not captured on the physical host, so this is a supported causal explanation, not yet a click-correlated proof. Independently, the stopped `oa2dpsvc` cannot consume the queued KS action on this host.
+
+
+## Reproducible read-only synchronized trace collector
+
+Added [Trace-SettingsBluetoothAudio.ps1](https://github.com/as-0101/ldac-a2dp-windows/blob/coordination/server2019/coordination/Trace-SettingsBluetoothAudio.ps1). It records timestamped JSONL samples of Bluetooth API state, service/PID/process activity, optional read-only OpenA2DP CLI status, Core Audio endpoint presence/state, and last service-log activity. A separate manual marker records requested Connect/Disconnect and owner-observed Settings label. It does not inject UI input, start/stop services, or change devices/settings.
+
+Validation: PowerShell parser PASS; synthetic trace PASS (Settings says Connected while API false, service stopped and endpoint absent, followed by DisconnectError); manual marker PASS. Local SHA-256: `A0E48BB417D5EFA29449ACF5A407FFEDBCF860ABF3C4D025A6CBD721884C0A0A`. No physical live capture was run. One diagnostic stimulus is needed: with the existing Settings Connected card visible, run a 90-second capture, manually mark Disconnect immediately before one Settings Disconnect click, then wait for capture completion without changing pairing or radio state.
