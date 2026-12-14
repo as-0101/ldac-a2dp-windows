@@ -45,3 +45,8 @@ Validation: PowerShell parser PASS; synthetic trace PASS (Settings says Connecte
 
 
 Convenience launcher: [Run-SettingsDisconnectTrace.ps1](https://github.com/as-0101/ldac-a2dp-windows/blob/coordination/server2019/coordination/Run-SettingsDisconnectTrace.ps1). It starts the read-only sampler in a background PowerShell job, places the manual marker, asks the owner to click once, and waits for the bounded capture. PowerShell parser validation PASS; local SHA-256 `FB26CEF69F0DEC679770CE5BCFADA40D8A78447BEFE56F82756CEDE8577228AE`. It does not modify driver/service/radio/pairing state.
+
+
+## Owner's one Disconnect attempt — follow-up
+
+Owner pressed Disconnect once with OPPO in the closed case. Settings changed from Connected to “Не удалось отключиться” and continued offering Disconnect. Manual marker: 2026-12-14 19:44:44 +02. A subsequent simple read-only snapshot at 19:49:21 returned Bluetooth API success with `Connected=False`, `Remembered=True`, `Authenticated=True`; `oa2dpsvc` was still Stopped; present AudioEndpoint PnP nodes were only local speakers/monitor audio, no OPPO endpoint. The UI did not transition to Connect. This supports stale Settings state after an already-down ACL, but the snapshot was not synchronized to the screenshot because the trace worker failed before writing events; exact `BluetoothDisconnectDevice` HRESULT is not known. The sampler wrote the marker but no `events.jsonl`; its worker was stopped. No driver/service/device changes were made and no repeat click is requested.
