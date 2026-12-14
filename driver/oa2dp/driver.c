@@ -28,6 +28,11 @@ NTSTATUS Oa2dpEvtDeviceAdd(_In_ WDFDRIVER Driver, _Inout_ PWDFDEVICE_INIT Device
     UNREFERENCED_PARAMETER(Driver);
     PAGED_CODE();
 
+    /* Let KMDF own the PDO lifetime across repeated profile connections.
+     * Each transport has its own list and one address-keyed render child. */
+    WDF_CHILD_LIST_CONFIG children;
+    WDF_CHILD_LIST_CONFIG_INIT(&children, sizeof(OA2DP_RENDER_ID), Oa2dpCreateAudioChild);
+    WdfFdoInitSetDefaultChildListConfig(DeviceInit, &children, WDF_NO_OBJECT_ATTRIBUTES);
     WDF_PNPPOWER_EVENT_CALLBACKS_INIT(&pnp);
     pnp.EvtDevicePrepareHardware = Oa2dpEvtPrepareHardware;
     pnp.EvtDeviceReleaseHardware = Oa2dpEvtReleaseHardware;
@@ -71,6 +76,17 @@ NTSTATUS Oa2dpEvtDeviceAdd(_In_ WDFDRIVER Driver, _Inout_ PWDFDEVICE_INIT Device
     WDF_OBJECT_ATTRIBUTES_INIT(&attrs);
     attrs.ParentObject = device;
     status = WdfWaitLockCreate(&attrs, &dev->SubmitLock);
+    if (!NT_SUCCESS(status))
+        return status;
+    /* Serialize reconciliation independently from BRB submission.
+     * A queued worker always samples the latest state, never a saved edge. */
+    status = WdfWaitLockCreate(&attrs, &dev->RenderLock);
+    if (!NT_SUCCESS(status))
+        return status;
+    WDF_WORKITEM_CONFIG work;
+    WDF_WORKITEM_CONFIG_INIT(&work, Oa2dpSyncRender);
+    work.AutomaticSerialization = FALSE;
+    status = WdfWorkItemCreate(&work, &attrs, &dev->RenderWork);
     if (!NT_SUCCESS(status))
         return status;
     dev->Stopping = TRUE;
@@ -122,7 +138,9 @@ NTSTATUS Oa2dpEvtPrepareHardware(_In_ WDFDEVICE Device, _In_ WDFCMRESLIST Raw,
      * driver already owns PSM 0x19 we still work as connection initiator. */
     (void)Oa2dpRegisterServer(dev);
 
-    return Oa2dpCreateAudioChild(dev);
+    /* A paired transport must listen even while its peer is asleep.
+     * The signalling completion will publish the render child. */
+    return STATUS_SUCCESS;
 }
 
 NTSTATUS Oa2dpEvtReleaseHardware(_In_ WDFDEVICE Device, _In_ WDFCMRESLIST Translated)
@@ -133,6 +151,9 @@ NTSTATUS Oa2dpEvtReleaseHardware(_In_ WDFDEVICE Device, _In_ WDFCMRESLIST Transl
     WdfSpinLockAcquire(dev->Lock);
     dev->Stopping = TRUE;
     WdfSpinLockRelease(dev->Lock);
+    /* Transition producers check Stopping while holding the same spin lock.
+     * Drain queued publication before releasing the transport resources. */
+    WdfWorkItemFlush(dev->RenderWork);
     Oa2dpUnregisterServer(dev);
     Oa2dpCloseAllChannels(dev);
     Oa2dpPostEvent(dev, Oa2dpEventDeviceGone, NULL);
@@ -164,22 +185,47 @@ VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_
     WdfRequestCompleteWithInformation(req, STATUS_SUCCESS, sizeof(*ev));
 }
 
-NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev)
+/* Run at PASSIVE_LEVEL outside the channel lock. Recheck signalling on
+ * every pass so rapid close/reopen cannot replay a stale notification. */
+VOID Oa2dpSyncRender(WDFWORKITEM work)
 {
+    WDFDEVICE device = (WDFDEVICE)WdfWorkItemGetParentObject(work);
+    OA2DP_DEVICE_CONTEXT *dev = Oa2dpGetDevice(device);
+    WDFCHILDLIST list = WdfFdoGetDefaultChildList(device);
+    OA2DP_RENDER_ID key = {0};
+    BOOLEAN present;
     NTSTATUS status;
-    PWDFDEVICE_INIT init;
+    WdfWaitLockAcquire(dev->RenderLock, NULL);
+    WDF_CHILD_IDENTIFICATION_DESCRIPTION_HEADER_INIT(&key.Header, sizeof(key));
+    WdfSpinLockAcquire(dev->Lock);
+    key.Address = dev->RemoteAddress;
+    present = !dev->Stopping &&
+        dev->Channels[Oa2dpChannelSignaling].Life.State == ChannelOpen;
+    WdfSpinLockRelease(dev->Lock);
+
+    /* Media pauses do not change membership. Only signalling loss withdraws
+     * the PDO, preserving the Bluetooth service node and its pairing. */
+    status = present ? WdfChildListAddOrUpdateChildDescriptionAsPresent(list, &key.Header, NULL)
+                     : WdfChildListUpdateChildDescriptionAsMissing(list, &key.Header);
+    if (!NT_SUCCESS(status) && (present || status != STATUS_NO_SUCH_DEVICE))
+        KdPrintEx((DPFLTR_IHVDRIVER_ID, DPFLTR_ERROR_LEVEL,
+                   "oa2dp render presence %u failed %08lx\n", present, status));
+    WdfWaitLockRelease(dev->RenderLock);
+}
+
+/* KMDF supplies the PDO init object and frees it on callback failure.
+ * Keep the existing hardware ID and address-based instance identity. */
+NTSTATUS Oa2dpCreateAudioChild(WDFCHILDLIST list,
+    PWDF_CHILD_IDENTIFICATION_DESCRIPTION_HEADER description, PWDFDEVICE_INIT init)
+{
+    OA2DP_RENDER_ID *key = CONTAINING_RECORD(description, OA2DP_RENDER_ID, Header);
+    UNREFERENCED_PARAMETER(list);
+    NTSTATUS status;
     WDFDEVICE child;
     WCHAR instance[24];
     UNICODE_STRING id;
     DECLARE_CONST_UNICODE_STRING(deviceId, L"OA2DP\\Render");
     DECLARE_CONST_UNICODE_STRING(hardwareId, L"OA2DP\\Render");
-
-    if (dev->AudioChild)
-        return STATUS_SUCCESS;
-
-    init = WdfPdoInitAllocate(dev->Device);
-    if (!init)
-        return STATUS_INSUFFICIENT_RESOURCES;
 
     status = WdfPdoInitAssignDeviceID(init, &deviceId);
     if (NT_SUCCESS(status))
@@ -187,22 +233,20 @@ NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev)
     if (NT_SUCCESS(status)) {
         /* One child per headset: instance ID = Bluetooth address. */
         status = RtlStringCchPrintfW(instance, ARRAYSIZE(instance), L"%012I64X",
-                                     (ULONGLONG)dev->RemoteAddress);
+                                     (ULONGLONG)key->Address);
     }
     if (NT_SUCCESS(status)) {
         RtlInitUnicodeString(&id, instance);
         status = WdfPdoInitAssignInstanceID(init, &id);
     }
     if (!NT_SUCCESS(status)) {
-        WdfDeviceInitFree(init);
         return status;
     }
 
     status = WdfDeviceCreate(&init, WDF_NO_OBJECT_ATTRIBUTES, &child);
     if (!NT_SUCCESS(status)) {
         if (init)
-            WdfDeviceInitFree(init);
-        return status;
+            return status;
     }
     {
         /* The address is unique system-wide: without UniqueID the PnP manager
@@ -214,10 +258,7 @@ NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev)
         caps.UniqueID = WdfTrue;
         WdfDeviceSetPnpCapabilities(child, &caps);
     }
-    status = WdfFdoAddStaticChild(dev->Device, child);
-    if (NT_SUCCESS(status))
-        dev->AudioChild = child;
-    return status;
+    return STATUS_SUCCESS;
 }
 
 /* ------------------------------------------------------------------------ */
