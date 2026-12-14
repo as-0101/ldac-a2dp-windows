@@ -191,6 +191,10 @@ static void OpenResponseDone(_In_ WDFREQUEST Request, _In_ WDFIOTARGET Target,
             ch->InMtu = brb->InResults.Params.Mtu;
         }
         abortOpen = (BOOLEAN)Oa2dpLifeOpenDone(&ch->Life, ok, dev->Stopping);
+        /* Queue under the lifecycle lock to order this edge against stop.
+         * Leave the render child alone during media-only transitions. */
+        if (!dev->Stopping && ch->Kind == Oa2dpChannelSignaling)
+            WdfWorkItemEnqueue(dev->RenderWork);
         WdfSpinLockRelease(dev->Lock);
         if (abortOpen)
             QueueClose(ch, generation);
@@ -221,6 +225,10 @@ static void IndicationCallback(_In_ PVOID Context, _In_ INDICATION_CODE Indicati
         WdfSpinLockAcquire(dev->Lock);
         if (ch->Life.State == ChannelOpen && ch->Handle == Params->ConnectionHandle) {
             Oa2dpLifeWantClose(&ch->Life);
+            /* Queue under the lifecycle lock to order this edge against stop.
+             * Leave the render child alone during media-only transitions. */
+            if (!dev->Stopping && ch->Kind == Oa2dpChannelSignaling)
+                WdfWorkItemEnqueue(dev->RenderWork);
             generation = ch->Life.Generation;
         }
         WdfSpinLockRelease(dev->Lock);
@@ -393,6 +401,10 @@ static void OpenDone(_In_ WDFREQUEST Request, _In_ WDFIOTARGET Target,
         ch->InMtu = inMtu = brb->InResults.Params.Mtu;
     }
     abortOpen = (BOOLEAN)Oa2dpLifeOpenDone(&ch->Life, NT_SUCCESS(status), dev->Stopping);
+    /* Queue under the lifecycle lock to order this edge against stop.
+     * Leave the render child alone during media-only transitions. */
+    if (!dev->Stopping && ch->Kind == Oa2dpChannelSignaling)
+        WdfWorkItemEnqueue(dev->RenderWork);
     WdfSpinLockRelease(dev->Lock);
     if (abortOpen) {
         status = STATUS_CANCELLED;
@@ -452,6 +464,10 @@ static NTSTATUS CloseGeneration(OA2DP_DEVICE_CONTEXT *dev, OA2DP_CHANNEL_KIND ki
     if (NT_SUCCESS(status))
         ch->Handle = NULL;
     Oa2dpLifeCloseDone(&ch->Life, NT_SUCCESS(status));
+    /* Queue under the lifecycle lock to order this edge against stop.
+     * Leave the render child alone during media-only transitions. */
+    if (!dev->Stopping && ch->Kind == Oa2dpChannelSignaling)
+        WdfWorkItemEnqueue(dev->RenderWork);
     WdfSpinLockRelease(dev->Lock);
     WdfWaitLockRelease(dev->SubmitLock);
     return status;
