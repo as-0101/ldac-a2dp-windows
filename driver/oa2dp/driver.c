@@ -164,6 +164,25 @@ VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_
     WdfRequestCompleteWithInformation(req, STATUS_SUCCESS, sizeof(*ev));
 }
 
+/* Keep a stable KS target for reconnect even when no ACL exists.
+ * Like the BTHENUM profile node, this local function's presence alone
+ * must not advertise that the remote headset is physically reachable. */
+static EVT_WDF_DEVICE_PREPARE_HARDWARE Oa2dpPrepareRender;
+static NTSTATUS Oa2dpPrepareRender(WDFDEVICE child, WDFCMRESLIST raw, WDFCMRESLIST translated)
+{
+    static const DEVPROPKEY presenceNotForDevice =
+        {{0x80d81ea6,0x7473,0x4b0c,{0x82,0x16,0xef,0xc1,0x1a,0x2c,0x4c,0x8b}},5};
+    DEVPROP_BOOLEAN value = DEVPROP_TRUE;
+    WDF_DEVICE_PROPERTY_DATA prop;
+    UNREFERENCED_PARAMETER(raw);
+    UNREFERENCED_PARAMETER(translated);
+
+    /* Use the volatile property store on this PDO only. Each PnP start
+     * reapplies the hint without forcing a value on the paired container. */
+    WDF_DEVICE_PROPERTY_DATA_INIT(&prop, &presenceNotForDevice);
+    return WdfDeviceAssignProperty(child, &prop, DEVPROP_TYPE_BOOLEAN, sizeof(value), &value);
+}
+
 NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev)
 {
     NTSTATUS status;
@@ -181,6 +200,14 @@ NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev)
     if (!init)
         return STATUS_INSUFFICIENT_RESOURCES;
 
+    /* Assign the property once the PDO has a devnode. The physical
+     * profile and its Bluetooth identity remain under BTHENUM control. */
+    {
+        WDF_PNPPOWER_EVENT_CALLBACKS callbacks;
+        WDF_PNPPOWER_EVENT_CALLBACKS_INIT(&callbacks);
+        callbacks.EvtDevicePrepareHardware = Oa2dpPrepareRender;
+        WdfDeviceInitSetPnpPowerEventCallbacks(init, &callbacks);
+    }
     status = WdfPdoInitAssignDeviceID(init, &deviceId);
     if (NT_SUCCESS(status))
         status = WdfPdoInitAddHardwareID(init, &hardwareId);
