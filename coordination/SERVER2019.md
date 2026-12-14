@@ -5,6 +5,8 @@ Updated: 2026-12-04. This is the only live work queue. Historical records are ev
 
 ## 1.6.0.14 VM result for 1.7 review — 14 Dec 2026
 
+[1.6.0.15 VM follow-up](../research/v160/reports/1.6.0.15-render-presence-20261214.md) — static MEDIA child with PresenceNotForDevice=true preserved control and cleared false idle Connected. Native Connect still fails, OPPO back in eject menu. No audio pass. See report for source and limits.
+
 [Reversible OPPO test, implementation and limits](../research/v160/reports/1.6.0.14-dynamic-render-20261214.md). Removing just the render child cleared container Connected. Rescan restored the false positive. Disabling alone failed. Dynamic child candidate installed only in WIN2022-CODEX, idle paired state and Connect button confirmed. Live reconnect and audio still open. [Source](https://github.com/as-0101/ldac-a2dp-windows/tree/cd36171abeae4e4b47d5d885bbef73cb804e3d1d/driver/oa2dp).
 
 ## Owner priority clarification — 1.6 first, 2026-12-14
