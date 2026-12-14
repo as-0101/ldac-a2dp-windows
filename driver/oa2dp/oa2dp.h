@@ -64,7 +64,10 @@ struct _OA2DP_DEVICE_CONTEXT {
     volatile LONG64 TxSent;
     volatile LONG64 TxFailed;
 
-    WDFDEVICE AudioChild;
+    /* These objects belong to the transport and survive PDO removal.
+     * Never cache a child handle after marking the description missing. */
+    WDFWAITLOCK RenderLock;
+    WDFWORKITEM RenderWork;
 };
 
 WDF_DECLARE_CONTEXT_TYPE_WITH_NAME(OA2DP_DEVICE_CONTEXT, Oa2dpGetDevice)
@@ -107,4 +110,11 @@ VOID Oa2dpTransfer(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ WDFREQUEST request,
 
 /* driver.c */
 VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_CHANNEL *ch);
-NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev);
+/* Zero the full description before comparison, including padding.
+ * Address is stable across media suspend and reconnect. */
+typedef struct {
+    WDF_CHILD_IDENTIFICATION_DESCRIPTION_HEADER Header;
+    ULONGLONG Address;
+} OA2DP_RENDER_ID;
+EVT_WDF_CHILD_LIST_CREATE_DEVICE Oa2dpCreateAudioChild;
+EVT_WDF_WORKITEM Oa2dpSyncRender;
