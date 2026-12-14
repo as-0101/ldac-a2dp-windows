@@ -190,11 +190,22 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
 
 static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request)
 {
-    if (!Request || !Request->MajorTarget || !Request->EventEntry)
+    // PortCls can query support or announce removal without a new event entry.
+    // Only ADD registers an entry; PortCls owns removal from its event list.
+    if (!Request || !Request->MajorTarget)
         return STATUS_INVALID_PARAMETER;
-    if (Request->Verb == PCEVENT_VERB_ADD)
+    switch (Request->Verb) {
+    case PCEVENT_VERB_SUPPORT:
+    case PCEVENT_VERB_REMOVE:
+        return STATUS_SUCCESS;
+    case PCEVENT_VERB_ADD:
+        if (!Request->EventEntry)
+            return STATUS_INVALID_PARAMETER;
         ((CMiniportTopology *)Request->MajorTarget)->AddEvent(Request->EventEntry);
-    return STATUS_SUCCESS;
+        return STATUS_SUCCESS;
+    default:
+        return STATUS_INVALID_DEVICE_REQUEST;
+    }
 }
 
 extern "C" VOID Oa2dpTopoSetConnected(_In_opt_ PVOID Miniport, _In_ BOOLEAN Connected)
