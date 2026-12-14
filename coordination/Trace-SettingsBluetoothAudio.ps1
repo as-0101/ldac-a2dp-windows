@@ -53,8 +53,11 @@ $eventsPath=Join-Path $OutputDirectory 'events.jsonl'
 $markersPath=Join-Path $OutputDirectory 'settings-markers.jsonl'
 $ctl=$Oa2dpCtlPath
 if ([string]::IsNullOrWhiteSpace($ctl)) {
-    $candidateCtl=Join-Path $PSScriptRoot '_candidate-1.6.0.13-btaudio-request-trace-20261213\package-1.6.0.13-host-test-test-signed\service\oa2dpctl.exe'
-    if (Test-Path -LiteralPath $candidateCtl) { $ctl=$candidateCtl }
+    $candidateRelative='_candidate-1.6.0.13-btaudio-request-trace-20261213\package-1.6.0.13-host-test-test-signed\service\oa2dpctl.exe'
+    foreach($root in @($PSScriptRoot,(Split-Path -Parent $PSScriptRoot))) {
+        $candidateCtl=Join-Path $root $candidateRelative
+        if (Test-Path -LiteralPath $candidateCtl) { $ctl=$candidateCtl; break }
+    }
 }
 
 if (-not ('TraceHostOppo' -as [type])) {
