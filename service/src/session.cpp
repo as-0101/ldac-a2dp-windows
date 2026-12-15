@@ -647,6 +647,9 @@ void Session::handle(const Command &c)
         }
         sig_mtu_ = c.channel.OutMtu;
         av_.out_mtu = sig_mtu_ < 48 ? 48 : sig_mtu_;
+        // A peer-initiated channel satisfies a pending Windows request.
+        // Do not replay it after a subsequent link loss.
+        reconnect_requested_ = false;
         sig_open_ = true;
         rx_active_ = true;
         if (control_ready_ && !audio_.set_connected(true))
@@ -786,7 +789,9 @@ void Session::main_loop()
                 teardown("Windows one-shot disconnect");
             } else if (bt_action.Type == Oa2dpBtActionReconnect) {
                 manual_profile_disconnect_ = false;
-                reconnect_requested_ = true;
+                // A request on an open channel is already satisfied.
+                // Never defer that action until a future disconnect.
+                reconnect_requested_ = !sig_open_;
                 next_reconnect_ = now;
                 LOGI("Windows KS requested Bluetooth audio reconnect");
             }
@@ -813,8 +818,11 @@ void Session::main_loop()
             d.dwSize = sizeof(d);
             d.Address.ullLong = info_.RemoteAddress;
             bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
-            if ((connected || reconnect_requested_) && connect_signaling()) {
-                reconnect_requested_ = false;
+            // Consume the explicit request before opening L2CAP, even on failure.
+            // Independent ACL-driven recovery remains available on a real link.
+            const bool requested = reconnect_requested_;
+            reconnect_requested_ = false;
+            if ((connected || requested) && connect_signaling()) {
                 init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
             }
         }
