@@ -3,6 +3,10 @@
 Updated: 2026-12-04. This is the only live work queue. Historical records are evidence, never executable instructions.
 
 
+## 1.6.0.18 guest checkpoint — 15 Dec 2026
+
+[.16–.18 tested sources and observations](../research/v160/reports/1.6.0.18-stable-topology-20261215.md). Fresh pairing restored AVDTP, jack publication returned NOT_READY. .17 service installed. .18 MEDIA staged for testing with stable filters on rename. [Sources and synthetic test](https://github.com/as-0101/ldac-a2dp-windows/tree/74c6a5a16d563902b0f0d1a12b87d676234f5583). No audio sign-off.
+
 ## 1.6.0.16 candidate — 15 Dec 2026
 
 [OPPO authentication and reconnect test](../research/v160/reports/1.6.0.16-oppo-auth-20261215.md). Direct KS reached the service. Five failed opens matched five OPPO BTHUSB 16 events. Retry fix passed isolated test only. Native Settings delivery and audio unresolved.
