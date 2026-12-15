@@ -389,10 +389,11 @@ CMiniportWaveRTStream::GetHWLatency
     PAGED_CODE();
     ASSERT(Latency_);
 
-    // F4.4: encoder + packet queue + air (service) and the headset's AVDTP
-    // delay report. CodecDelay is in 100 ns units.
+    // This virtual WaveRT pin has no local hardware codec or FIFO.
+    // Account for remote AVDTP delay only in presentation position so the
+    // next shared stream can open independently of the headset buffer.
     Latency_->ChipsetDelay = 0;
-    Latency_->CodecDelay = Oa2dpLatencyUs(m_Device) * 10;
+    Latency_->CodecDelay = 0;
     Latency_->FifoSize = 0;
 }
 
