@@ -65,7 +65,7 @@ class CMiniportTopology : public IMiniportTopology, public CUnknown
 public:
     DECLARE_STD_UNKNOWN();
     CMiniportTopology(_In_opt_ PUNKNOWN Outer, _In_ OA2DP_AUDIO_DEVICE *Device)
-        : CUnknown(Outer), device_(Device), connected_(InterlockedCompareExchange(&Device->ProfileConnected, 0, 0)), portEvents_(NULL) {}
+        : CUnknown(Outer), device_(Device), portEvents_(NULL) {}
     ~CMiniportTopology() { SAFE_RELEASE(portEvents_); }
 
     IMP_IMiniportTopology;
@@ -73,8 +73,9 @@ public:
     VOID SetConnected(_In_ BOOLEAN Connected)
     {
         LONG value = Connected ? 1 : 0;
-        InterlockedExchange(&device_->ProfileConnected, value);
-        if (InterlockedExchange(&connected_, value) != value && portEvents_)
+        // Commit before notification so the next jack GET observes this edge.
+        // All topology instances serving this headset share the device state.
+        if (InterlockedExchange(&device_->ProfileConnected, value) != value && portEvents_)
             portEvents_->GenerateEventList((GUID *)&KSEVENTSETID_PinCapsChange,
                 KSEVENT_PINCAPS_JACKINFOCHANGE, TRUE, OA2DP_TOPO_PIN_OUT, FALSE, MAXULONG);
     }
@@ -87,7 +88,9 @@ public:
 
     BOOLEAN IsConnected()
     {
-        return InterlockedCompareExchange(&connected_, 0, 0) != 0;
+        // Read the current per-headset value even on an older filter reference.
+        // A constructor-time snapshot can miss a connection during registration.
+        return InterlockedCompareExchange(&device_->ProfileConnected, 0, 0) != 0;
     }
 
     NTSTATUS RequestBtAction(_In_ ULONG action)
@@ -101,7 +104,6 @@ public:
 
 private:
     OA2DP_AUDIO_DEVICE *device_;
-    volatile LONG connected_;
     PPORTEVENTS portEvents_;
 };
 
@@ -256,11 +258,22 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
 
 static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request)
 {
-    if (!Request || !Request->MajorTarget || !Request->EventEntry)
+    // Support queries do not supply a subscription entry. PortCls owns
+    // removal, so only a new subscription needs an entry and target.
+    if (!Request)
         return STATUS_INVALID_PARAMETER;
-    if (Request->Verb == PCEVENT_VERB_ADD)
+    switch (Request->Verb) {
+    case PCEVENT_VERB_SUPPORT:
+    case PCEVENT_VERB_REMOVE:
+        return STATUS_SUCCESS;
+    case PCEVENT_VERB_ADD:
+        if (!Request->MajorTarget || !Request->EventEntry)
+            return STATUS_INVALID_PARAMETER;
         ((CMiniportTopology *)Request->MajorTarget)->AddEvent(Request->EventEntry);
-    return STATUS_SUCCESS;
+        return STATUS_SUCCESS;
+    default:
+        return STATUS_INVALID_DEVICE_REQUEST;
+    }
 }
 
 extern "C" VOID Oa2dpTopoSetConnected(_In_opt_ PVOID Miniport, _In_ BOOLEAN Connected)
