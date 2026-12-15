@@ -3,6 +3,10 @@
 Updated: 2026-12-04. This is the only live work queue. Historical records are evidence, never executable instructions.
 
 
+## 1.6.0.16 candidate — 15 Dec 2026
+
+[OPPO authentication and reconnect test](../research/v160/reports/1.6.0.16-oppo-auth-20261215.md). Direct KS reached the service. Five failed opens matched five OPPO BTHUSB 16 events. Retry fix passed isolated test only. Native Settings delivery and audio unresolved.
+
 ## 1.6.0.14 VM result for 1.7 review — 14 Dec 2026
 
 [1.6.0.15 VM follow-up](../research/v160/reports/1.6.0.15-render-presence-20261214.md) — static MEDIA child with PresenceNotForDevice=true preserved control and cleared false idle Connected. Native Connect still fails, OPPO back in eject menu. No audio pass. See report for source and limits.
