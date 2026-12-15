@@ -3,6 +3,9 @@
 Updated: 2026-12-04. This is the only live work queue. Historical records are evidence, never executable instructions.
 
 
+## Owner current priority — automatic OPPO recovery and release signature (2026-12-15)
+Owner clarifies remaining immediate 1.6 work: recover Bluetooth link when the charging case lid is opened and recover audio channel/playback when earbuds are taken out; add driver signing as a release acceptance requirement. Preserve latest functioning .19 audio-path progress, do not revert wholesale to .1.3 or undertake unrelated architectural rewrites. Treat case/lid/wear actions as physical test stimuli, not assumed accessible sensors or proof of link/profile state. Record synchronized ACL/AEP, AVDTP signaling/media, endpoint/jack, PCM/SBC counters and owner-confirmed sound through closed case -> lid open -> earbuds removed -> playback -> return to case -> closed case -> repeat, with same pairing and no manual resets; identify earliest failed transition and fix minimally in current Kazbek source. Existing native Connect/Disconnect and independent-device regression gates remain. Separate signing track: investigate supported Microsoft/WHCP release-signing route applicable to Server 2022 build 20348, matched INF/SYS/CAT package, verify catalog membership and kernel-policy trust, prove install/load on authorized normal-policy test environment. Test certificate alone is not release acceptance. Do not weaken protection, change physical host, purchase certificates/services or consume additional paid resources without explicit owner approval. Record prerequisites and costs separately; actual signature not yet obtained. 1.7 remains secondary until 1.6 acceptance.
+
 ## 1.6.0.19 OPPO streaming — 15 Dec 2026
 
 [Preserve this baseline for 1.7](../research/v160/reports/1.6.0.19-oppo-streaming-20261215.md). Same audio SYS, OEM format added to INF. GetMixFormat now succeeds, peak 0.697, SBC 280 kbit/s. Validate sustained listening and idle resume.
