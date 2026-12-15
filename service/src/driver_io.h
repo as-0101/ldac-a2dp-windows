@@ -84,8 +84,11 @@ public:
     bool set_formats(const OA2DP_FORMAT_LIST &list);
     bool set_latency(uint32_t transport_us, uint32_t device_us);
     bool set_name(const std::wstring &name);
-    bool set_connected(bool connected);
+    // Preserve the IOCTL's Win32 result so the service can distinguish timeout,
+    // removal, access failure, and a driver-side rejection during Jack updates.
+    DWORD set_connected(bool connected);
     bool take_bt_action(OA2DP_BT_AUDIO_ACTION &out);
+    bool get_bt_audio_diagnostics(OA2DP_BT_AUDIO_DIAGNOSTICS &out);
     bool start_pcm();
     // >0 exact frame count, 0 insufficient PCM, -1 error.
     int read_pcm(float *out, uint32_t frames, HANDLE cancel);

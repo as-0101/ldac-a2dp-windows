@@ -94,8 +94,10 @@ public:
     {
         /* Keep the KS callback nonblocking and share the same one-shot slot
          * with WaveRT so Settings' direct and topology routes are equivalent. */
-        return Oa2dpQueueBtAction(device_, action);
+        return Oa2dpQueueBtAction(device_, action, 2);
     }
+
+    OA2DP_AUDIO_DEVICE *Device() { return device_; }
 
 private:
     OA2DP_AUDIO_DEVICE *device_;
@@ -183,17 +185,27 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
         return STATUS_INVALID_PARAMETER;
 
     if (IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_BtAudio)) {
-        ULONG action = Request->PropertyItem->Id == KSPROPERTY_ONESHOT_RECONNECT ?
+        const ULONG propertyId = Request->PropertyItem->Id;
+        const ULONG verb = Request->Verb;
+        const ULONG instanceSize = Request->InstanceSize;
+        const ULONG valueSize = Request->ValueSize;
+        ULONG action = propertyId == KSPROPERTY_ONESHOT_RECONNECT ?
             Oa2dpBtActionReconnect : Request->PropertyItem->Id == KSPROPERTY_ONESHOT_DISCONNECT ?
             Oa2dpBtActionDisconnect : Oa2dpBtActionNone;
+        NTSTATUS status;
         if (action == Oa2dpBtActionNone)
-            return STATUS_INVALID_DEVICE_REQUEST;
-        if (Request->Verb & KSPROPERTY_TYPE_BASICSUPPORT)
-            return TopologyBasicSupport(Request);
-        if (!(Request->Verb & KSPROPERTY_TYPE_GET) || Request->ValueSize != 0)
-            return STATUS_INVALID_DEVICE_REQUEST;
-        Request->ValueSize = 0;
-        return mini->RequestBtAction(action);
+            status = STATUS_INVALID_DEVICE_REQUEST;
+        else if (verb & KSPROPERTY_TYPE_BASICSUPPORT)
+            status = TopologyBasicSupport(Request);
+        else if (!(verb & KSPROPERTY_TYPE_GET) || valueSize != 0)
+            status = STATUS_INVALID_DEVICE_REQUEST;
+        else {
+            Request->ValueSize = 0;
+            status = mini->RequestBtAction(action);
+        }
+        Oa2dpRecordBtProperty(mini->Device(), 2, propertyId, verb,
+                              instanceSize, valueSize, status);
+        return status;
     }
 
     if (!IsEqualGUIDAligned(*Request->PropertyItem->Set, KSPROPSETID_Jack) ||

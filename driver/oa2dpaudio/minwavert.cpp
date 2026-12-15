@@ -729,12 +729,16 @@ Routine Description:
 
     if (IsEqualGUIDAligned(*PropertyRequest->PropertyItem->Set, KSPROPSETID_BtAudio))
     {
-        ULONG action = PropertyRequest->PropertyItem->Id == KSPROPERTY_ONESHOT_RECONNECT ?
+        const ULONG propertyId = PropertyRequest->PropertyItem->Id;
+        const ULONG verb = PropertyRequest->Verb;
+        const ULONG instanceSize = PropertyRequest->InstanceSize;
+        const ULONG valueSize = PropertyRequest->ValueSize;
+        ULONG action = propertyId == KSPROPERTY_ONESHOT_RECONNECT ?
             Oa2dpBtActionReconnect : PropertyRequest->PropertyItem->Id == KSPROPERTY_ONESHOT_DISCONNECT ?
             Oa2dpBtActionDisconnect : Oa2dpBtActionNone;
         if (action == Oa2dpBtActionNone)
             ntStatus = STATUS_INVALID_DEVICE_REQUEST;
-        else if (PropertyRequest->Verb & KSPROPERTY_TYPE_BASICSUPPORT)
+        else if (verb & KSPROPERTY_TYPE_BASICSUPPORT)
         {
             const ULONG flags = PropertyRequest->PropertyItem->Flags;
             if (PropertyRequest->ValueSize >= sizeof(KSPROPERTY_DESCRIPTION) && PropertyRequest->Value)
@@ -763,13 +767,15 @@ Routine Description:
                 ntStatus = supplied ? STATUS_BUFFER_TOO_SMALL : STATUS_BUFFER_OVERFLOW;
             }
         }
-        else if (!(PropertyRequest->Verb & KSPROPERTY_TYPE_GET) || PropertyRequest->ValueSize != 0)
+        else if (!(verb & KSPROPERTY_TYPE_GET) || valueSize != 0)
             ntStatus = STATUS_INVALID_DEVICE_REQUEST;
         else
         {
             PropertyRequest->ValueSize = 0;
-            ntStatus = Oa2dpQueueBtAction(pWaveHelper->Device(), action);
+            ntStatus = Oa2dpQueueBtAction(pWaveHelper->Device(), action, 1);
         }
+        Oa2dpRecordBtProperty(pWaveHelper->Device(), 1, propertyId, verb,
+                              instanceSize, valueSize, ntStatus);
     }
     else if (IsEqualGUIDAligned(*PropertyRequest->PropertyItem->Set, KSPROPSETID_Pin))
     {

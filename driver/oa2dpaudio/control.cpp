@@ -318,21 +318,63 @@ extern "C" NTSTATUS Oa2dpControlStart(_Inout_ OA2DP_AUDIO_DEVICE *dev)
 
 /* KS property handlers only enqueue an intent. The service owns transport
  * operations and drains this slot from its device control handle. */
-extern "C" NTSTATUS Oa2dpQueueBtAction(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG action)
+extern "C" NTSTATUS Oa2dpQueueBtAction(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG action,
+                                        _In_ ULONG route)
 {
     if (!dev || (action != Oa2dpBtActionReconnect && action != Oa2dpBtActionDisconnect))
         return STATUS_INVALID_PARAMETER;
 
+    if (route == 1) {
+        if (action == Oa2dpBtActionReconnect) InterlockedIncrement(&dev->BtWaveReconnectRequests);
+        else InterlockedIncrement(&dev->BtWaveDisconnectRequests);
+    } else if (route == 2) {
+        if (action == Oa2dpBtActionReconnect) InterlockedIncrement(&dev->BtTopoReconnectRequests);
+        else InterlockedIncrement(&dev->BtTopoDisconnectRequests);
+    } else {
+        InterlockedIncrement(&dev->BtActionQueueRejected);
+        InterlockedExchange(&dev->BtLastQueueStatus, STATUS_INVALID_PARAMETER);
+        return STATUS_INVALID_PARAMETER;
+    }
+
     Oa2dpLock(&dev->ControlLock);
     if (!dev->ControlOnline || dev->Removed) {
         Oa2dpUnlock(&dev->ControlLock);
+        InterlockedIncrement(&dev->BtActionQueueRejected);
+        InterlockedExchange(&dev->BtLastQueueStatus, STATUS_DEVICE_NOT_READY);
         return STATUS_DEVICE_NOT_READY;
     }
     LONG old = InterlockedCompareExchange(&dev->PendingBtAction, (LONG)action,
                                            Oa2dpBtActionNone);
     Oa2dpUnlock(&dev->ControlLock);
-    return old == Oa2dpBtActionNone || old == (LONG)action
+    NTSTATUS status = old == Oa2dpBtActionNone || old == (LONG)action
         ? STATUS_SUCCESS : STATUS_DEVICE_BUSY;
+    InterlockedExchange(&dev->BtLastQueueStatus, status);
+    if (NT_SUCCESS(status)) InterlockedIncrement(&dev->BtActionQueueAccepted);
+    else InterlockedIncrement(&dev->BtActionQueueRejected);
+    return status;
+}
+
+extern "C" VOID Oa2dpRecordBtProperty(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG route,
+                                       _In_ ULONG propertyId, _In_ ULONG verb,
+                                       _In_ ULONG instanceSize, _In_ ULONG valueSize,
+                                       _In_ NTSTATUS status)
+{
+    if (!dev) return;
+    if (route == 1) {
+        InterlockedIncrement(&dev->BtWavePropertyRequests);
+        InterlockedExchange(&dev->BtWaveLastPropertyId, (LONG)propertyId);
+        InterlockedExchange(&dev->BtWaveLastVerb, (LONG)verb);
+        InterlockedExchange(&dev->BtWaveLastInstanceSize, (LONG)instanceSize);
+        InterlockedExchange(&dev->BtWaveLastValueSize, (LONG)valueSize);
+        InterlockedExchange(&dev->BtWaveLastStatus, (LONG)status);
+    } else if (route == 2) {
+        InterlockedIncrement(&dev->BtTopoPropertyRequests);
+        InterlockedExchange(&dev->BtTopoLastPropertyId, (LONG)propertyId);
+        InterlockedExchange(&dev->BtTopoLastVerb, (LONG)verb);
+        InterlockedExchange(&dev->BtTopoLastInstanceSize, (LONG)instanceSize);
+        InterlockedExchange(&dev->BtTopoLastValueSize, (LONG)valueSize);
+        InterlockedExchange(&dev->BtTopoLastStatus, (LONG)status);
+    }
 }
 
 /* Stop / surprise removal: no new opens; pending waits fail so the service's
@@ -668,14 +710,59 @@ static NTSTATUS ControlIoctl(_Inout_ OA2DP_AUDIO_DEVICE *dev, _Inout_ PIRP irp, 
             break;
         }
         Oa2dpLock(&dev->ControlLock);
+        InterlockedIncrement(&dev->BtActionTakePolls);
         if (!dev->ControlOnline || dev->Removed || dev->ControlFile != sp->FileObject)
             status = STATUS_DEVICE_NOT_READY;
         else {
             OA2DP_BT_AUDIO_ACTION action{};
             action.Type = (ULONG)InterlockedExchange(&dev->PendingBtAction,
                                                      Oa2dpBtActionNone);
+            if (action.Type != Oa2dpBtActionNone) {
+                InterlockedIncrement(&dev->BtActionsTaken);
+                InterlockedExchange(&dev->BtLastTakenAction, (LONG)action.Type);
+            }
             RtlCopyMemory(buf, &action, sizeof(action));
             info = sizeof(action);
+            status = STATUS_SUCCESS;
+        }
+        Oa2dpUnlock(&dev->ControlLock);
+        break;
+    }
+    case IOCTL_OA2DP_AUDIO_GET_BT_DIAGNOSTICS: {
+        if (inLen != 0 || outLen != sizeof(OA2DP_BT_AUDIO_DIAGNOSTICS) || !buf) {
+            status = STATUS_INVALID_BUFFER_SIZE;
+            break;
+        }
+        Oa2dpLock(&dev->ControlLock);
+        if (!dev->ControlOnline || dev->Removed || dev->ControlFile != sp->FileObject)
+            status = STATUS_DEVICE_NOT_READY;
+        else {
+            OA2DP_BT_AUDIO_DIAGNOSTICS d{};
+            d.Version = 2;
+            d.WaveReconnectRequests = (ULONG)InterlockedCompareExchange(&dev->BtWaveReconnectRequests, 0, 0);
+            d.WaveDisconnectRequests = (ULONG)InterlockedCompareExchange(&dev->BtWaveDisconnectRequests, 0, 0);
+            d.TopologyReconnectRequests = (ULONG)InterlockedCompareExchange(&dev->BtTopoReconnectRequests, 0, 0);
+            d.TopologyDisconnectRequests = (ULONG)InterlockedCompareExchange(&dev->BtTopoDisconnectRequests, 0, 0);
+            d.WavePropertyRequests = (ULONG)InterlockedCompareExchange(&dev->BtWavePropertyRequests, 0, 0);
+            d.WaveLastPropertyId = (ULONG)InterlockedCompareExchange(&dev->BtWaveLastPropertyId, 0, 0);
+            d.WaveLastVerb = (ULONG)InterlockedCompareExchange(&dev->BtWaveLastVerb, 0, 0);
+            d.WaveLastInstanceSize = (ULONG)InterlockedCompareExchange(&dev->BtWaveLastInstanceSize, 0, 0);
+            d.WaveLastValueSize = (ULONG)InterlockedCompareExchange(&dev->BtWaveLastValueSize, 0, 0);
+            d.WaveLastStatus = (ULONG)InterlockedCompareExchange(&dev->BtWaveLastStatus, 0, 0);
+            d.TopologyPropertyRequests = (ULONG)InterlockedCompareExchange(&dev->BtTopoPropertyRequests, 0, 0);
+            d.TopologyLastPropertyId = (ULONG)InterlockedCompareExchange(&dev->BtTopoLastPropertyId, 0, 0);
+            d.TopologyLastVerb = (ULONG)InterlockedCompareExchange(&dev->BtTopoLastVerb, 0, 0);
+            d.TopologyLastInstanceSize = (ULONG)InterlockedCompareExchange(&dev->BtTopoLastInstanceSize, 0, 0);
+            d.TopologyLastValueSize = (ULONG)InterlockedCompareExchange(&dev->BtTopoLastValueSize, 0, 0);
+            d.TopologyLastStatus = (ULONG)InterlockedCompareExchange(&dev->BtTopoLastStatus, 0, 0);
+            d.QueueAccepted = (ULONG)InterlockedCompareExchange(&dev->BtActionQueueAccepted, 0, 0);
+            d.QueueRejected = (ULONG)InterlockedCompareExchange(&dev->BtActionQueueRejected, 0, 0);
+            d.TakePolls = (ULONG)InterlockedCompareExchange(&dev->BtActionTakePolls, 0, 0);
+            d.ActionsTaken = (ULONG)InterlockedCompareExchange(&dev->BtActionsTaken, 0, 0);
+            d.LastQueueStatus = (ULONG)InterlockedCompareExchange(&dev->BtLastQueueStatus, 0, 0);
+            d.LastTakenAction = (ULONG)InterlockedCompareExchange(&dev->BtLastTakenAction, 0, 0);
+            RtlCopyMemory(buf, &d, sizeof(d));
+            info = sizeof(d);
             status = STATUS_SUCCESS;
         }
         Oa2dpUnlock(&dev->ControlLock);

@@ -79,6 +79,28 @@ typedef struct _OA2DP_AUDIO_DEVICE {
     PVOID TopoMiniport;         /* CMiniportTopology *, referenced */
     volatile LONG ProfileConnected; /* current A2DP signaling link */
     volatile LONG PendingBtAction;  /* one-shot KS connect/disconnect for service */
+    volatile LONG BtWaveReconnectRequests;
+    volatile LONG BtWaveDisconnectRequests;
+    volatile LONG BtTopoReconnectRequests;
+    volatile LONG BtTopoDisconnectRequests;
+    volatile LONG BtWavePropertyRequests;
+    volatile LONG BtWaveLastPropertyId;
+    volatile LONG BtWaveLastVerb;
+    volatile LONG BtWaveLastInstanceSize;
+    volatile LONG BtWaveLastValueSize;
+    volatile LONG BtWaveLastStatus;
+    volatile LONG BtTopoPropertyRequests;
+    volatile LONG BtTopoLastPropertyId;
+    volatile LONG BtTopoLastVerb;
+    volatile LONG BtTopoLastInstanceSize;
+    volatile LONG BtTopoLastValueSize;
+    volatile LONG BtTopoLastStatus;
+    volatile LONG BtActionQueueAccepted;
+    volatile LONG BtActionQueueRejected;
+    volatile LONG BtActionTakePolls;
+    volatile LONG BtActionsTaken;
+    volatile LONG BtLastQueueStatus;
+    volatile LONG BtLastTakenAction;
     volatile LONG Streams;      /* open WaveRT streams */
     BOOLEAN NameChanged;        /* re-register the filters when idle */
     PIO_WORKITEM WorkItem;
@@ -112,7 +134,10 @@ VOID Oa2dpRingPump(_Inout_ OA2DP_AUDIO_RING *r, _In_reads_bytes_(cyclicBytes) co
 VOID Oa2dpControlInit(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 VOID Oa2dpLoadSettings(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 NTSTATUS Oa2dpControlStart(_Inout_ OA2DP_AUDIO_DEVICE *dev);
-NTSTATUS Oa2dpQueueBtAction(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG action);
+NTSTATUS Oa2dpQueueBtAction(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG action, _In_ ULONG route);
+VOID Oa2dpRecordBtProperty(_Inout_ OA2DP_AUDIO_DEVICE *dev, _In_ ULONG route,
+                           _In_ ULONG propertyId, _In_ ULONG verb, _In_ ULONG instanceSize,
+                           _In_ ULONG valueSize, _In_ NTSTATUS status);
 VOID Oa2dpControlStop(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 VOID Oa2dpControlRemove(_Inout_ OA2DP_AUDIO_DEVICE *dev);
 BOOLEAN Oa2dpControlIsCreate(_In_ PIRP irp);

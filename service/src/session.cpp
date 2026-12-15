@@ -395,8 +395,11 @@ bool Session::connect_signaling()
     sig_open_ = true;
     rx_active_ = true;
     LOGI("signalling channel open (MTU %u)", sig_mtu_);
-    if (control_ready_ && !audio_.set_connected(true))
-        LOGW("could not publish connected jack state");
+    if (control_ready_) {
+        const DWORD jack_status = audio_.set_connected(true);
+        if (jack_status != ERROR_SUCCESS)
+            LOGW("could not publish connected jack state: ioctl=0x%08lx desired=1", jack_status);
+    }
     return true;
 }
 
@@ -509,8 +512,10 @@ bool Session::setup_audio_endpoint()
     }
 
     audio_.set_latency(0, delay_report_us_);
-    if (!audio_.set_connected(sig_open_))
-        LOGW("could not publish current jack connection state");
+    const DWORD jack_status = audio_.set_connected(sig_open_);
+    if (jack_status != ERROR_SUCCESS)
+        LOGW("could not publish current jack connection state: ioctl=0x%08lx desired=%u",
+             jack_status, sig_open_ ? 1u : 0u);
     return true;
 }
 
@@ -620,8 +625,11 @@ void Session::teardown(const char *why)
     if (sig_open_)
         tr_.close_channel(Oa2dpChannelSignaling);
     sig_open_ = false;
-    if (control_ready_ && !audio_.set_connected(false))
-        LOGW("could not publish disconnected jack state");
+    if (control_ready_) {
+        const DWORD jack_status = audio_.set_connected(false);
+        if (jack_status != ERROR_SUCCESS)
+            LOGW("could not publish disconnected jack state: ioctl=0x%08lx desired=0", jack_status);
+    }
     oa2dp_avdtp_reset(&av_);
     responses_.clear();
     local_seid_ = 0;
@@ -652,8 +660,11 @@ void Session::handle(const Command &c)
         reconnect_requested_ = false;
         sig_open_ = true;
         rx_active_ = true;
-        if (control_ready_ && !audio_.set_connected(true))
-            LOGW("could not publish connected jack state");
+        if (control_ready_) {
+            const DWORD jack_status = audio_.set_connected(true);
+            if (jack_status != ERROR_SUCCESS)
+                LOGW("could not publish connected jack state: ioctl=0x%08lx desired=1", jack_status);
+        }
         cv_.notify_all();
         init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
         LOGI("headset opened signalling");
@@ -771,6 +782,9 @@ void Session::main_loop()
     publish("connecting");
     next_reconnect_ = GetTickCount();
     next_acl_check_ = GetTickCount();
+    DWORD next_bt_diag_poll = 0;
+    OA2DP_BT_AUDIO_DIAGNOSTICS last_bt_diag{};
+    bool have_bt_diag = false;
 
     while (!stopping_) {
         DWORD now = GetTickCount();
@@ -780,8 +794,60 @@ void Session::main_loop()
             if (open_audio_control())
                 next_control_open_ = 0;
         }
+        if (control_ready_ && is_after(now, next_bt_diag_poll)) {
+            next_bt_diag_poll = now + 1000;
+            OA2DP_BT_AUDIO_DIAGNOSTICS d{};
+            if (audio_.get_bt_audio_diagnostics(d)) {
+                const bool changed = !have_bt_diag ||
+                    d.WaveReconnectRequests != last_bt_diag.WaveReconnectRequests ||
+                    d.WaveDisconnectRequests != last_bt_diag.WaveDisconnectRequests ||
+                    d.TopologyReconnectRequests != last_bt_diag.TopologyReconnectRequests ||
+                    d.TopologyDisconnectRequests != last_bt_diag.TopologyDisconnectRequests ||
+                    d.WavePropertyRequests != last_bt_diag.WavePropertyRequests ||
+                    d.WaveLastPropertyId != last_bt_diag.WaveLastPropertyId ||
+                    d.WaveLastVerb != last_bt_diag.WaveLastVerb ||
+                    d.WaveLastInstanceSize != last_bt_diag.WaveLastInstanceSize ||
+                    d.WaveLastValueSize != last_bt_diag.WaveLastValueSize ||
+                    d.WaveLastStatus != last_bt_diag.WaveLastStatus ||
+                    d.TopologyPropertyRequests != last_bt_diag.TopologyPropertyRequests ||
+                    d.TopologyLastPropertyId != last_bt_diag.TopologyLastPropertyId ||
+                    d.TopologyLastVerb != last_bt_diag.TopologyLastVerb ||
+                    d.TopologyLastInstanceSize != last_bt_diag.TopologyLastInstanceSize ||
+                    d.TopologyLastValueSize != last_bt_diag.TopologyLastValueSize ||
+                    d.TopologyLastStatus != last_bt_diag.TopologyLastStatus ||
+                    d.QueueAccepted != last_bt_diag.QueueAccepted ||
+                    d.QueueRejected != last_bt_diag.QueueRejected ||
+                    d.ActionsTaken != last_bt_diag.ActionsTaken ||
+                    d.LastQueueStatus != last_bt_diag.LastQueueStatus ||
+                    d.LastTakenAction != last_bt_diag.LastTakenAction;
+                if (changed) {
+                    LOGI("BtAudio property requests: wave(count=%lu id=%lu verb=0x%08lX instance=%lu value=%lu status=0x%08lX) topology(count=%lu id=%lu verb=0x%08lX instance=%lu value=%lu status=0x%08lX)",
+                         d.WavePropertyRequests, d.WaveLastPropertyId, d.WaveLastVerb,
+                         d.WaveLastInstanceSize, d.WaveLastValueSize, d.WaveLastStatus,
+                         d.TopologyPropertyRequests, d.TopologyLastPropertyId, d.TopologyLastVerb,
+                         d.TopologyLastInstanceSize, d.TopologyLastValueSize, d.TopologyLastStatus);
+                    LOGI("BtAudio route counters: wave(reconnect=%lu disconnect=%lu) topology(reconnect=%lu disconnect=%lu) queue(accepted=%lu rejected=%lu last=0x%08lX) take(polls=%lu actions=%lu last=%lu)",
+                         d.WaveReconnectRequests, d.WaveDisconnectRequests,
+                         d.TopologyReconnectRequests, d.TopologyDisconnectRequests,
+                         d.QueueAccepted, d.QueueRejected, d.LastQueueStatus,
+                         d.TakePolls, d.ActionsTaken, d.LastTakenAction);
+                }
+                last_bt_diag = d;
+                have_bt_diag = true;
+            } else if (!have_bt_diag) {
+                LOGW("BtAudio diagnostics IOCTL unavailable on audio control handle");
+                have_bt_diag = true;
+            }
+        }
         if (control_ready_ && audio_.take_bt_action(bt_action) &&
             bt_action.Type != Oa2dpBtActionNone) {
+            BLUETOOTH_DEVICE_INFO before{};
+            before.dwSize = sizeof(before);
+            before.Address.ullLong = info_.RemoteAddress;
+            const bool radio_query_ok = BluetoothGetDeviceInfo(nullptr, &before) == ERROR_SUCCESS;
+            LOGI("BtAudio action received: type=%lu radioQuery=%u radioConnected=%u signaling=%u media=%u streaming=%u",
+                 bt_action.Type, radio_query_ok ? 1u : 0u, before.fConnected ? 1u : 0u,
+                 sig_open_ ? 1u : 0u, media_open_ ? 1u : 0u, streaming_ ? 1u : 0u);
             if (bt_action.Type == Oa2dpBtActionDisconnect) {
                 manual_profile_disconnect_ = true;
                 reconnect_requested_ = false;

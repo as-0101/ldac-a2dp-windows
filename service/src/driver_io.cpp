@@ -275,11 +275,12 @@ bool AudioEndpoint::set_name(const std::wstring &name)
            ERROR_SUCCESS;
 }
 
-bool AudioEndpoint::set_connected(bool connected)
+// Return the original IOCTL result instead of collapsing every failure to false;
+// callers log it with the requested state to identify the failed lifecycle edge.
+DWORD AudioEndpoint::set_connected(bool connected)
 {
     OA2DP_AUDIO_CONNECTION state{connected ? 1u : 0u};
-    return dev_.ioctl(IOCTL_OA2DP_AUDIO_SET_CONNECTION, &state, sizeof(state), nullptr, 0, nullptr, 5000) ==
-           ERROR_SUCCESS;
+    return dev_.ioctl(IOCTL_OA2DP_AUDIO_SET_CONNECTION, &state, sizeof(state), nullptr, 0, nullptr, 5000);
 }
 
 bool AudioEndpoint::take_bt_action(OA2DP_BT_AUDIO_ACTION &out)
@@ -288,6 +289,14 @@ bool AudioEndpoint::take_bt_action(OA2DP_BT_AUDIO_ACTION &out)
     out = {};
     return dev_.ioctl(IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION, nullptr, 0, &out, sizeof(out), &n, 1000) ==
            ERROR_SUCCESS && n == sizeof(out) && out.Type <= Oa2dpBtActionDisconnect;
+}
+
+bool AudioEndpoint::get_bt_audio_diagnostics(OA2DP_BT_AUDIO_DIAGNOSTICS &out)
+{
+    DWORD n = 0;
+    out = {};
+    return dev_.ioctl(IOCTL_OA2DP_AUDIO_GET_BT_DIAGNOSTICS, nullptr, 0, &out, sizeof(out), &n,
+                      1000) == ERROR_SUCCESS && n == sizeof(out) && out.Version == 2;
 }
 
 bool AudioEndpoint::start_pcm()

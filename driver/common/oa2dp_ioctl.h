@@ -102,6 +102,7 @@ typedef struct _OA2DP_TX_STATE {
 #define IOCTL_OA2DP_AUDIO_SET_NAME     OA2DP_CTL(37, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_SET_CONNECTION OA2DP_CTL(40, METHOD_BUFFERED)
 #define IOCTL_OA2DP_AUDIO_TAKE_BT_ACTION OA2DP_CTL(41, METHOD_BUFFERED)
+#define IOCTL_OA2DP_AUDIO_GET_BT_DIAGNOSTICS OA2DP_CTL(42, METHOD_BUFFERED)
 
 typedef enum _OA2DP_BT_AUDIO_ACTION_TYPE {
     Oa2dpBtActionNone = 0,
@@ -112,6 +113,32 @@ typedef enum _OA2DP_BT_AUDIO_ACTION_TYPE {
 typedef struct _OA2DP_BT_AUDIO_ACTION {
     ULONG Type;               /* OA2DP_BT_AUDIO_ACTION_TYPE; one-shot */
 } OA2DP_BT_AUDIO_ACTION;
+
+typedef struct _OA2DP_BT_AUDIO_DIAGNOSTICS {
+    ULONG Version;
+    ULONG WaveReconnectRequests;
+    ULONG WaveDisconnectRequests;
+    ULONG TopologyReconnectRequests;
+    ULONG TopologyDisconnectRequests;
+    ULONG WavePropertyRequests;
+    ULONG WaveLastPropertyId;
+    ULONG WaveLastVerb;
+    ULONG WaveLastInstanceSize;
+    ULONG WaveLastValueSize;
+    ULONG WaveLastStatus;
+    ULONG TopologyPropertyRequests;
+    ULONG TopologyLastPropertyId;
+    ULONG TopologyLastVerb;
+    ULONG TopologyLastInstanceSize;
+    ULONG TopologyLastValueSize;
+    ULONG TopologyLastStatus;
+    ULONG QueueAccepted;
+    ULONG QueueRejected;
+    ULONG TakePolls;
+    ULONG ActionsTaken;
+    ULONG LastQueueStatus;
+    ULONG LastTakenAction;
+} OA2DP_BT_AUDIO_DIAGNOSTICS;
 
 /* Service reports profile-link availability; this does not control pairing
  * or the radio. The topology jack/event exposes this state to Windows. */
