@@ -115,6 +115,11 @@ private:
     bool reconnect_requested_ = false;
     bool control_ready_ = false;
     DWORD next_control_open_ = 0;
+    // The session thread owns the retry budget for this headset alone.
+    // Never cache a desired state across a later disconnect.
+    unsigned jack_retries_ = 0;
+    DWORD jack_due_ = 0;
+    void publish_jack(bool retry = false);
     std::atomic<bool> audio_ready_{false};
 
     // thread plumbing

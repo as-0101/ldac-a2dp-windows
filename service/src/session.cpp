@@ -135,6 +135,10 @@ void Session::reset_runtime_state()
     audio_ready_ = false;
     control_ready_ = false;
     next_control_open_ = 0;
+    // Reset deferred work when the session object is reused.
+    // A previous endpoint must not publish into the next session.
+    jack_retries_ = 0;
+    jack_due_ = 0;
     info_ = {};
     settings_ = {};
     name_.clear();
@@ -396,9 +400,7 @@ bool Session::connect_signaling()
     rx_active_ = true;
     LOGI("signalling channel open (MTU %u)", sig_mtu_);
     if (control_ready_) {
-        const DWORD jack_status = audio_.set_connected(true);
-        if (jack_status != ERROR_SUCCESS)
-            LOGW("could not publish connected jack state: ioctl=0x%08lx desired=1", jack_status);
+        publish_jack();
     }
     return true;
 }
@@ -490,6 +492,29 @@ bool Session::configure_as_initiator()
     return false;
 }
 
+// The topology miniport can be temporarily absent during endpoint rebuild.
+// Re-evaluate the live signalling state on each attempt without sleeping here.
+void Session::publish_jack(bool retry)
+{
+    if (!retry)
+        jack_retries_ = 12;
+    const DWORD rc = audio_.set_connected(sig_open_);
+    if (rc == ERROR_NOT_READY && jack_retries_) {
+        // Limit retries to transient readiness errors. Keeping this asynchronous
+        // allows disconnect and PnP teardown to supersede an earlier open.
+        --jack_retries_;
+        jack_due_ = GetTickCount() + 250;
+        if (!retry)
+            LOGW("jack not ready, deferring publication desired=%u", sig_open_ ? 1u : 0u);
+        if (jack_retries_)
+            return;
+    }
+    // Success and permanent errors both terminate the current retry series.
+    // Record the final state so the guest trace can distinguish recovery.
+    jack_retries_ = 0;
+    LOGI("jack publication status=0x%08lx desired=%u retry=%u", rc, sig_open_ ? 1u : 0u, retry ? 1u : 0u);
+}
+
 bool Session::setup_audio_endpoint()
 {
     if (!fixed_sbc(config_)) return false;
@@ -512,10 +537,7 @@ bool Session::setup_audio_endpoint()
     }
 
     audio_.set_latency(0, delay_report_us_);
-    const DWORD jack_status = audio_.set_connected(sig_open_);
-    if (jack_status != ERROR_SUCCESS)
-        LOGW("could not publish current jack connection state: ioctl=0x%08lx desired=%u",
-             jack_status, sig_open_ ? 1u : 0u);
+    publish_jack();
     return true;
 }
 
@@ -626,9 +648,7 @@ void Session::teardown(const char *why)
         tr_.close_channel(Oa2dpChannelSignaling);
     sig_open_ = false;
     if (control_ready_) {
-        const DWORD jack_status = audio_.set_connected(false);
-        if (jack_status != ERROR_SUCCESS)
-            LOGW("could not publish disconnected jack state: ioctl=0x%08lx desired=0", jack_status);
+        publish_jack();
     }
     oa2dp_avdtp_reset(&av_);
     responses_.clear();
@@ -661,9 +681,7 @@ void Session::handle(const Command &c)
         sig_open_ = true;
         rx_active_ = true;
         if (control_ready_) {
-            const DWORD jack_status = audio_.set_connected(true);
-            if (jack_status != ERROR_SUCCESS)
-                LOGW("could not publish connected jack state: ioctl=0x%08lx desired=1", jack_status);
+            publish_jack();
         }
         cv_.notify_all();
         init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
@@ -794,6 +812,10 @@ void Session::main_loop()
             if (open_audio_control())
                 next_control_open_ = 0;
         }
+        // Drive retries from the existing session loop only while control is live.
+        // Never open a radio channel merely to repair a jack notification.
+        if (control_ready_ && jack_retries_ && is_after(now, jack_due_))
+            publish_jack(true);
         if (control_ready_ && is_after(now, next_bt_diag_poll)) {
             next_bt_diag_poll = now + 1000;
             OA2DP_BT_AUDIO_DIAGNOSTICS d{};
