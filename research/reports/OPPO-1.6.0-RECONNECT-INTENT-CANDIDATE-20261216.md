@@ -46,4 +46,3 @@ This was meant to observe removal from the case without pressing Connect, but ow
 ## Rollback
 
 The exact pre-candidate service executable is preserved on the guest at `C:\A2DP-Research\_oppo-reconnect-intent-1621-backup\oa2dpsvc.exe` with SHA-256 `D274AED31EE98F48C2A6091A65CAA497F290267C6EF6E0DED18CFDB011F6008D`. To roll back, stop only the guest `oa2dpsvc`, restore that file to `C:\Program Files\OpenA2DP\1.6.0\oa2dpsvc.exe`, then start the service. The guest currently has the candidate service installed; the transport driver package remains at its existing version.
-
