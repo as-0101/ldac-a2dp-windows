@@ -57,6 +57,19 @@ oa2dp_avdtp_caps make_config_caps(const oa2dp_codec_caps &cfg, bool delay_report
 
 std::string codec_label(const oa2dp_codec_caps &c) { return oa2dp_codec_name(c.codec); }
 
+/* Decode the public WDK reason while preserving its raw number in the log.
+ * HCI disconnect reports a stack/controller event; it does not identify who initiated it. */
+const char *l2cap_disconnect_reason_label(ULONG reason)
+{
+    switch (reason) {
+    case Oa2dpDisconnectHci: return "HCI-disconnect";
+    case Oa2dpDisconnectRemoteL2capRequest: return "remote-L2CAP-request";
+    case Oa2dpDisconnectRadioPoweredDown: return "radio-powered-down";
+    case Oa2dpDisconnectHardwareRemoval: return "hardware-removal";
+    default: return "unknown";
+    }
+}
+
 }  // namespace
 
 Session::Session(std::wstring transport_path) : path_(std::move(transport_path))
@@ -239,6 +252,7 @@ void Session::event_loop()
         }
         Command c{};
         c.channel = ev.Channel;
+        c.disconnectReason = ev.DisconnectReason;
         switch (ev.Type) {
         case Oa2dpEventChannelOpened:
             c.cmd = ev.Kind == Oa2dpChannelMedia ? Cmd::MediaOpenedByPeer
@@ -721,20 +735,26 @@ void Session::handle(const Command &c)
         init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
         LOGI("headset opened signalling");
         break;
-    case Cmd::MediaOpenedByPeer:
+    case Cmd::MediaOpenedByPeer: {
         if (connect_intent_.manually_disconnected()) {
             LOGI("ignoring stale peer media-open during manual disconnect");
             tr_.close_channel(Oa2dpChannelMedia);
             break;
         }
+        // Record media-L2CAP arrival separately from Settings/ACL and AVDTP signalling status.
+        // A connected card without this event has not established the data-bearing audio channel.
+        LOGI("media channel opened by peer (MTU %u)", c.channel.OutMtu);
         media_mtu_ = c.channel.OutMtu;
         media_open_ = true;
-        setup_audio_endpoint();
+        const bool endpoint_ready = setup_audio_endpoint();
+        LOGI("media endpoint setup ready=%u", endpoint_ready ? 1u : 0u);
         break;
+    }
     // START rejection returns to the caller; a separate event or receive error closes the profile.
     // Log this source before teardown so the runtime trace identifies the actual close path.
     case Cmd::SignalingClosedByDriverEvent:
-        LOGW("signalling close source: driver channel event");
+        LOGW("signalling close source: driver L2CAP callback reason=%lu (%s)",
+             c.disconnectReason, l2cap_disconnect_reason_label(c.disconnectReason));
         teardown("signalling closed (driver event)");
         break;
     case Cmd::SignalingClosedByReceiveError:
@@ -742,6 +762,8 @@ void Session::handle(const Command &c)
         teardown("signalling closed (receive error)");
         break;
     case Cmd::MediaClosed:
+        LOGW("media close source: driver L2CAP callback reason=%lu (%s)",
+             c.disconnectReason, l2cap_disconnect_reason_label(c.disconnectReason));
         if (media_open_) {
             media_open_ = false;
             teardown("media closed; renegotiate both channels");
@@ -753,6 +775,14 @@ void Session::handle(const Command &c)
         break;
     case Cmd::AudioFormat:
         audio_running_ = c.format.Running != 0;
+        // PCM running is local Windows render demand, not proof that Bluetooth media is streaming.
+        // Log prerequisites before attempting START so missing media/endpoint state is explicit.
+        LOGI("PCM format running=%u rate=%lu channels=%u bits=%u signalling=%u media=%u endpoint=%u streaming=%u disconnected=%u",
+             audio_running_ ? 1u : 0u, c.format.Format.SampleRate,
+             static_cast<unsigned>(c.format.Format.Channels),
+             static_cast<unsigned>(c.format.Format.BitsPerSample), sig_open_ ? 1u : 0u, media_open_ ? 1u : 0u,
+             audio_ready_ ? 1u : 0u, streaming_ ? 1u : 0u,
+             connect_intent_.manually_disconnected() ? 1u : 0u);
         if (audio_running_) {
             // Active playback is a user demand to restore the Bluetooth audio profile.
             // A latched Windows Disconnect still blocks this implicit reconnect request.
@@ -762,8 +792,12 @@ void Session::handle(const Command &c)
                 reconfigure_rate(c.format.Format.SampleRate);
             if (!sig_open_)
                 next_reconnect_ = GetTickCount();  // user wants sound: connect now
-            else if (!streaming_)
-                request_stream_resume();
+            else if (!streaming_) {
+                // Preserve one START attempt; report its result without changing retry timing.
+                // This separates local PCM demand from a peer-accepted AVDTP stream start.
+                const bool started = request_stream_resume();
+                LOGI("PCM-triggered START completed=%u", started ? 1u : 0u);
+            }
         } else {
             idle_since_ = GetTickCount();
             playback_retry_.reset();

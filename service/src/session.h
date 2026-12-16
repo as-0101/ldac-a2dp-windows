@@ -50,6 +50,9 @@ private:
         Cmd cmd;
         OA2DP_FORMAT_CHANGE format{};
         OA2DP_CHANNEL_INFO channel{};
+        // Carry the driver's disconnect reason through the service command queue.
+        // Unknown marks events that were not produced by an L2CAP disconnect callback.
+        ULONG disconnectReason = static_cast<ULONG>(Oa2dpDisconnectReasonUnknown);
     };
 
     // threads

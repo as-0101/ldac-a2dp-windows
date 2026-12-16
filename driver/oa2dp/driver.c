@@ -135,13 +135,14 @@ NTSTATUS Oa2dpEvtReleaseHardware(_In_ WDFDEVICE Device, _In_ WDFCMRESLIST Transl
     WdfSpinLockRelease(dev->Lock);
     Oa2dpUnregisterServer(dev);
     Oa2dpCloseAllChannels(dev);
-    Oa2dpPostEvent(dev, Oa2dpEventDeviceGone, NULL);
+    Oa2dpPostEvent(dev, Oa2dpEventDeviceGone, NULL, Oa2dpDisconnectReasonUnknown);
     return STATUS_SUCCESS;
 }
 
 /* ------------------------------------------------------------------------ */
 
-VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_CHANNEL *ch)
+VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_CHANNEL *ch,
+                    _In_ ULONG disconnectReason)
 {
     WDFREQUEST req;
     OA2DP_EVENT *ev;
@@ -155,6 +156,7 @@ VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_
     }
     RtlZeroMemory(ev, sizeof(*ev));
     ev->Type = type;
+    ev->DisconnectReason = disconnectReason;
     if (ch) {
         ev->Kind = ch->Kind;
         ev->Channel.Kind = ch->Kind;

@@ -77,9 +77,20 @@ typedef enum _OA2DP_EVENT_TYPE {
     Oa2dpEventDeviceGone = 3,
 } OA2DP_EVENT_TYPE;
 
+/* Mirror only the public WDK disconnect-reason values carried by L2CAP callbacks.
+ * HCI-level loss is not proof of who initiated it; preserve the raw distinction for diagnosis. */
+typedef enum _OA2DP_DISCONNECT_REASON {
+    Oa2dpDisconnectHci = 0,
+    Oa2dpDisconnectRemoteL2capRequest = 1,
+    Oa2dpDisconnectRadioPoweredDown = 2,
+    Oa2dpDisconnectHardwareRemoval = 3,
+    Oa2dpDisconnectReasonUnknown = 0xFFFFFFFFu,
+} OA2DP_DISCONNECT_REASON;
+
 typedef struct _OA2DP_EVENT {
     ULONG Type;               /* OA2DP_EVENT_TYPE */
     ULONG Kind;               /* channel kind for channel events */
+    ULONG DisconnectReason;   /* OA2DP_DISCONNECT_REASON; unknown when not from L2CAP callback */
     OA2DP_CHANNEL_INFO Channel;
 } OA2DP_EVENT;
 
