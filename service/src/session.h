@@ -18,6 +18,7 @@
 #include "driver_io.h"
 #include "oa2dp/a2dp_codecs.h"
 #include "oa2dp/avdtp.h"
+#include "playback_retry.h"
 #include "reconnect_policy.h"
 #include "settings_store.h"
 
@@ -73,6 +74,7 @@ private:
     bool open_audio_control();
     bool setup_audio_endpoint();
     bool start_stream();
+    bool request_stream_resume();
     void suspend_stream();
     void reconfigure_rate(uint32_t rate);
     void teardown(const char *why);
@@ -110,6 +112,7 @@ private:
     DWORD init_deadline_ = 0;      // become INT if the peer has not configured us by then
     DWORD next_reconnect_ = 0;
     DWORD next_acl_check_ = 0;
+    PlaybackResumeRetry playback_retry_;
     unsigned acl_disconnected_samples_ = 0;
     bool need_remote_caps_ = false;
     // The intent survives remote/link loss, so case-to-ear can recover without another click.

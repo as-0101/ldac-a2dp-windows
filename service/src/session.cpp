@@ -153,6 +153,7 @@ void Session::reset_runtime_state()
     have_remote_caps_ = false;
     audio_running_ = false;
     idle_since_ = init_deadline_ = next_reconnect_ = next_acl_check_ = 0;
+    playback_retry_.reset();
     acl_disconnected_samples_ = 0;
     need_remote_caps_ = false;
     connect_intent_.reset();
@@ -557,7 +558,7 @@ bool Session::open_audio_control()
 
 bool Session::start_stream()
 {
-    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
+    if (stopping_ || connect_intent_.manually_disconnected() || !sig_open_ || !media_open_ || !audio_ready_)
         return false;
     oa2dp_avdtp_sep *sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
     if (!sep)
@@ -587,6 +588,15 @@ bool Session::start_stream()
         return false;
     begin_streaming();
     return streaming_;
+}
+
+bool Session::request_stream_resume()
+{
+    const bool started = start_stream();
+    // Retry a rejected or timed-out resume while Windows still supplies PCM demand.
+    // A successful START clears the deadline; idle or teardown explicitly resets it.
+    playback_retry_.attempted(GetTickCount(), started);
+    return started;
 }
 
 void Session::suspend_stream()
@@ -631,8 +641,11 @@ void Session::reconfigure_rate(uint32_t rate)
     } else {
         LOGW("RECONFIGURE to %u Hz rejected (0x%02X)", rate, r.error_code);
     }
-    if (was_streaming)
-        start_stream();
+    if (was_streaming) {
+        // Reconfiguration runs from the AudioFormat handler, which owns the single restart attempt.
+        // Clear the timer so its request can run now without duplicating START here.
+        playback_retry_.reset();
+    }
 }
 
 void Session::teardown(const char *why)
@@ -660,6 +673,7 @@ void Session::teardown(const char *why)
         rx_q_.clear();
     }
     next_reconnect_ = GetTickCount() + kReconnectPollMs;
+    playback_retry_.reset();
     publish("disconnected");
 }
 
@@ -719,9 +733,10 @@ void Session::handle(const Command &c)
             if (!sig_open_)
                 next_reconnect_ = GetTickCount();  // user wants sound: connect now
             else if (!streaming_)
-                start_stream();
+                request_stream_resume();
         } else {
             idle_since_ = GetTickCount();
+            playback_retry_.reset();
         }
         break;
     case Cmd::IdleCheck:
@@ -929,6 +944,11 @@ void Session::main_loop()
             if (media_open_)
                 setup_audio_endpoint();
         }
+        // Keep recovering a resumed PCM stream when the first AVDTP SUSPEND/START is lost.
+        // The retry is local to active playback and stops immediately on idle or manual Disconnect.
+        if (audio_running_ && sig_open_ && media_open_ && audio_ready_ && !streaming_ &&
+            !connect_intent_.manually_disconnected() && playback_retry_.due(GetTickCount()))
+            request_stream_resume();
         if (streaming_ && !audio_running_ && idle_since_ &&
             is_after(GetTickCount(), idle_since_ + kIdleSuspendMs))
             suspend_stream();

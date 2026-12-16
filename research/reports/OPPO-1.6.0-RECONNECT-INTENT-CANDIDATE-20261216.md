@@ -53,6 +53,12 @@ A single `KSPROPERTY_ONESHOT_DISCONNECT` GET (id=1, GET) returned success at `20
 
 The Connect-window CPU sample was not retained: the first collector tried to read the service log while it was exclusively open and terminated after its 12-second sample. It sent no further request; the corrective collector then issued Disconnect and gathered the evidence above. Therefore CPU/memory load during the repeated-attempt period remains unmeasured. The actual retry frequency and error codes were recovered from the shared-read service log. This test used a direct KS one-shot property, not the Settings button, and does not prove the earbud lid was closed.
 
+## Playback-resume retry source candidate (not installed)
+
+The source has a separate playback recovery change: if Windows resumes PCM demand while the negotiated AVDTP SEP is still STREAMING because a prior idle SUSPEND acknowledgement was lost, it retries the SUSPEND/START recovery no more than once per 2 seconds. The retry only runs while PCM demand, signaling/media channels, and the audio endpoint are active; idle, teardown, and explicit Disconnect stop it. This targets the earlier observed pattern where the endpoint meter moved briefly and later playback produced no audio, but no live playback regression has yet confirmed the cause or fix.
+
+The scheduler has boundary, wrap-around, pacing, success-reset, and idle-reset unit coverage. The guest MSVC validation recorded in the current work session reported `RECONNECT_INTENT_TEST_PASS`, `PLAYBACK_RETRY_TEST_PASS`, and a successful service compile; the candidate executable SHA-256 is `05F693E7A8EAA2BB477093CE2520FBB061DD5A41097682C084881B59CA337FE9`. This executable is not installed. The current host cannot reach the guest WinRM endpoint for a fresh verification, so the build result remains the captured guest result rather than a re-run in this update. Local CMake is not installed. Do not treat the unit test or build as a runtime audio test.
+
 ## Rollback
 
 The exact pre-candidate service executable is preserved on the guest at `C:\A2DP-Research\_oppo-reconnect-intent-1621-backup\oa2dpsvc.exe` with SHA-256 `D274AED31EE98F48C2A6091A65CAA497F290267C6EF6E0DED18CFDB011F6008D`. To roll back, stop only the guest `oa2dpsvc`, restore that file to `C:\Program Files\OpenA2DP\1.6.0\oa2dpsvc.exe`, then start the service. The guest currently has the candidate service installed; the transport driver package remains at its existing version.
