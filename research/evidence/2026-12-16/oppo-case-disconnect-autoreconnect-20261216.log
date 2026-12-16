@@ -1,0 +1,36 @@
+2026-12-16 23:24:04.743 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:09.968 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:15.193 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:20.418 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:25.644 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:30.919 [ 2276] INFO  signalling channel open (MTU 679)
+2026-12-16 23:24:30.919 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:24:32.531 [ 2276] INFO  headset SEP 1: SBC
+2026-12-16 23:24:32.562 [ 2276] INFO  headset SEP 2: AAC
+2026-12-16 23:24:32.593 [ 2276] INFO  configured SBC, 48000 Hz, 2 ch
+2026-12-16 23:24:32.653 [ 2276] INFO  media channel open (MTU 679)
+2026-12-16 23:24:32.653 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:26:46.794 [  928] INFO  streaming SBC: 48000 Hz, 2 ch, 128 samples/call
+2026-12-16 23:29:19.122 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:29:19.125 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:29:19.125 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:29:19.125 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:29:25.336 [ 2276] INFO  signalling channel open (MTU 679)
+2026-12-16 23:29:25.336 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:29:26.924 [ 2276] INFO  headset SEP 1: SBC
+2026-12-16 23:29:26.954 [ 2276] INFO  headset SEP 2: AAC
+2026-12-16 23:29:26.970 [ 2276] INFO  configured SBC, 48000 Hz, 2 ch
+2026-12-16 23:29:27.021 [ 2276] INFO  media channel open (MTU 679)
+2026-12-16 23:29:27.021 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:35:48.260 [ 6564] INFO  streaming SBC: 48000 Hz, 2 ch, 128 samples/call
+2026-12-16 23:35:53.268 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:35:53.268 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:35:53.268 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:35:53.268 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:35:59.460 [ 2276] INFO  signalling channel open (MTU 679)
+2026-12-16 23:35:59.460 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:36:01.038 [ 2276] INFO  headset SEP 1: SBC
+2026-12-16 23:36:01.053 [ 2276] INFO  headset SEP 2: AAC
+2026-12-16 23:36:01.069 [ 2276] INFO  configured SBC, 48000 Hz, 2 ch
+2026-12-16 23:36:01.100 [ 2276] INFO  media channel open (MTU 679)
+2026-12-16 23:36:01.100 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0

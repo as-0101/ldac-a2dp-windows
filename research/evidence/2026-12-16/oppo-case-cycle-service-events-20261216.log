@@ -1,0 +1,86 @@
+2026-12-16 16:35:48.211 [ 4524] WARN  open signalling channel failed: 121
+2026-12-16 16:35:48.320 [ 4524] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:11:27.360 [ 2276] INFO  signalling channel open (MTU 679)
+2026-12-16 23:11:28.938 [ 2276] INFO  headset SEP 1: SBC
+2026-12-16 23:11:28.954 [ 2276] INFO  headset SEP 2: AAC
+2026-12-16 23:11:28.954 [ 2276] INFO  configured SBC, 48000 Hz, 2 ch
+2026-12-16 23:11:29.005 [ 2276] INFO  media channel open (MTU 679)
+2026-12-16 23:11:29.005 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:11:40.069 [ 5804] INFO  streaming SBC: 48000 Hz, 2 ch, 128 samples/call
+2026-12-16 23:13:07.632 [ 1240] INFO  streaming SBC: 48000 Hz, 2 ch, 128 samples/call
+2026-12-16 23:15:51.393 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:15:51.396 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:15:51.396 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:15:51.396 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:16:01.619 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:06.844 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:12.070 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:17.295 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:22.524 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:27.749 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:32.974 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:38.199 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:43.423 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:48.648 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:53.872 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:16:59.096 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:04.321 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:09.545 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:14.770 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:19.996 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:25.220 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:30.450 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:35.675 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:40.899 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:46.125 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:51.349 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:17:56.576 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:01.811 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:07.038 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:12.261 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:17.488 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:22.713 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:27.939 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:33.164 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:38.389 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:43.613 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:48.839 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:54.064 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:18:59.290 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:19:04.515 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:19:09.740 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:19:15.333 [ 2276] INFO  signalling channel open (MTU 679)
+2026-12-16 23:19:15.333 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:19:17.008 [ 2276] INFO  headset SEP 1: SBC
+2026-12-16 23:19:17.017 [ 2276] INFO  headset SEP 2: AAC
+2026-12-16 23:19:17.040 [ 2276] INFO  configured SBC, 48000 Hz, 2 ch
+2026-12-16 23:19:17.215 [ 2276] INFO  media channel open (MTU 679)
+2026-12-16 23:19:17.215 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:22:51.815 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:22:51.815 [ 2276] INFO  teardown: signalling closed
+2026-12-16 23:22:51.815 [ 2276] INFO  jack publication status=0x00000000 desired=0 retry=0
+2026-12-16 23:23:02.008 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:07.232 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:12.457 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:17.681 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:22.905 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:28.140 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:33.366 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:38.617 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:43.843 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:49.068 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:54.293 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:23:59.518 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:04.743 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:09.968 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:15.193 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:20.418 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:25.644 [ 2276] WARN  open signalling channel failed: 121
+2026-12-16 23:24:30.919 [ 2276] INFO  signalling channel open (MTU 679)
+2026-12-16 23:24:30.919 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:24:32.531 [ 2276] INFO  headset SEP 1: SBC
+2026-12-16 23:24:32.562 [ 2276] INFO  headset SEP 2: AAC
+2026-12-16 23:24:32.593 [ 2276] INFO  configured SBC, 48000 Hz, 2 ch
+2026-12-16 23:24:32.653 [ 2276] INFO  media channel open (MTU 679)
+2026-12-16 23:24:32.653 [ 2276] INFO  jack publication status=0x00000000 desired=1 retry=0
+2026-12-16 23:26:46.794 [  928] INFO  streaming SBC: 48000 Hz, 2 ch, 128 samples/call
