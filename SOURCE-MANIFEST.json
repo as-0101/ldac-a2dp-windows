@@ -4,7 +4,7 @@
   "base": "d51283c (research/oppo-reconnect-intent-1621)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Diagnostic candidate 1.6.0.21: full MSVC+WDK build, six CTest suites and Inf2Cat/test-signature verification passed in WIN2022-CODEX; not installed; runtime audio/reconnect acceptance pending.",
+  "status": "Diagnostic candidate 1.6.0.21: full MSVC+WDK build, six CTest suites and Inf2Cat/test-signature verification passed; both transport/audio drivers and service installed and loaded in WIN2022-CODEX. Settings Connect remains unsuccessful; paired-node/session reset comparison and audible reconnect acceptance remain open.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
@@ -675,6 +675,16 @@
       "path": "tools/oa2dpgui/oa2dpgui.rc",
       "sha256": "273ef760c557e5c98ad245b5d7c4c45b16a900fc6f53b75d32157bbdbd5b3ca6",
       "bytes": 120
+    },
+    {
+      "path": "research/evidence/2026-12-17/REPORT-PAIR-RESET-VS-CONNECT-20261217.md",
+      "sha256": "cb9c759d6159a2e0c1f1976dcf63d790f3270a406a782203221d0dffde437cde",
+      "bytes": 3404
+    },
+    {
+      "path": "research/evidence/2026-12-17/TRACE-OPPO-POST-FAILED-CONNECT-20261217.jsonl",
+      "sha256": "66e13b6c67741d942a2f01eaf8ecd65c75e4d96d4b7cf9e8564b1b7c336d7932",
+      "bytes": 1305
     }
   ]
 }
