@@ -29,11 +29,11 @@ The existing polling interval remains unchanged. This experiment measures whethe
 
 ## Next controlled VM check
 
-The candidate service is already installed in the guest with rollback preserved. The next controlled check is one Settings **Connect** click while the earbuds are awake, then observe whether the service retains and retries intent after an initial L2CAP failure. Do not change the driver package or reboot. The pass criterion for intent retention is: the service logs the one Settings action, logs at least two channel-open attempts without a second click while ACL remains false, and stops all retries after a later explicit Settings Disconnect. A successful audio test separately requires a present active endpoint, negotiated A2DP media, nonzero SBC frames, and the owner hearing audio; a UI “Connected” label or endpoint meter alone is insufficient.
+The candidate service is installed in the guest with rollback preserved. A KS property test has now exercised its retained Connect intent while the OPPO was reported inside its case. The Settings UI route is still separate and unverified. Do not change the driver package or reboot. A successful audio test separately requires a present active endpoint, negotiated A2DP media, nonzero SBC frames, and the owner hearing audio; a UI “Connected” label or endpoint meter alone is insufficient.
 
 ## Limits
 
-The candidate has not yet been dynamically exercised with a Settings Connect, a successful channel negotiation, audio playback, or a manual Disconnect. No conclusion is made about the exact reason Windows returns 121, the driver audio-endpoint visibility, automatic connection on case removal, or audio loss after idle. No changes were made to the physical host.
+The candidate has not yet been dynamically exercised with a successful Settings Connect route, a successful channel negotiation, audio playback, automatic connection on case removal, or audio recovery after idle. The KS Disconnect property was exercised directly, separately from the Windows Settings route. No conclusion is made about the exact reason Windows returns 121 or driver audio-endpoint visibility. No changes were made to the physical host.
 
 ## VM-only installation and passive check (2026-12-16)
 
@@ -41,7 +41,17 @@ The candidate service was installed into WIN2022-CODEX after hashing the previou
 
 A bounded 90-second read-only sample ran 2026-12-16 13:08:28–13:09:58 UTC. It recorded 86 samples: Bluetooth API remained `Connected=False, Remembered=True, Authenticated=True`; no present OpenA2DP/OPPO audio endpoint appeared; the OpenA2DP MEDIA node was present in 86 samples; service remained Running; its log size did not change. Trace SHA-256: `BD6BE152B7D1AFF7206A645F71D2CCB402289BD502632B6695964D7573CF59B4`.
 
-This was meant to observe removal from the case without pressing Connect, but owner confirmation of physically removing/wearing the earbuds during this exact active window was not received. Therefore this is an idle/case-state baseline only; it is not a valid pass or fail for automatic wake/reconnect. The candidate's Connect retry behavior also remains dynamically untested.
+This was meant to observe removal from the case without pressing Connect, but owner confirmation of physically removing/wearing the earbuds during this exact active window was not received. Therefore this is an idle/case-state baseline only; it is not a valid pass or fail for automatic wake/reconnect. Connect retry behavior was subsequently tested through the KS property route, but the Settings route remains unverified.
+
+## KS Connect retry and Disconnect latch check (2026-12-16)
+
+The owner reported the earbuds were put in the case. The lid position was not confirmed, so this is an in-case test, not a verified closed-lid test. Before the action, the guest had one enabled OpenA2DP topology interface, `oa2dpsvc` Running, Bluetooth `fConnected=False`, no present OPPO/OpenA2DP AudioEndpoint, and no active DotOPPO/DotCase trace. No driver, service, adapter, pairing, or physical host changes were made.
+
+A single `KSPROPERTY_ONESHOT_RECONNECT` GET (id=0, GET) returned Win32 success at `2026-12-16T13:34:57.199Z`. The service logged the accepted action at guest time 16:34:57.278 and retained the connection intent. Between 16:34:57.278 and Disconnect processing at 16:35:48.320 (51.0 s), it logged 10 `open signalling channel failed` attempts: nine Win32 121 and one Win32 31. Most attempts were spaced about 5.1–5.3 s apart; after the Win32 31 result there was a 10.0 s gap. Bluetooth `fConnected` remained false. Thus the in-case reconnect intent kept retrying throughout the measured 51-second window, generally near the service's 5-second poll interval, with one longer gap after error 31.
+
+A single `KSPROPERTY_ONESHOT_DISCONNECT` GET (id=1, GET) returned success at `2026-12-16T13:35:46.117Z`. One previously scheduled channel-open attempt failed at guest time 16:35:48.211, immediately before the service consumed Disconnect at 16:35:48.320. From that log entry through the end of the subsequent 15-second observation window (16:36:01.231), there were zero new channel-open attempts. A separate 10-second idle sample showed process CPU delta 0.000 s and working set unchanged at about 7.6 MiB. This demonstrates the KS Disconnect latch suppresses retries after the already in-flight attempt finishes; it does not validate Windows Settings' Disconnect route or its separate Bluetooth disconnect call.
+
+The Connect-window CPU sample was not retained: the first collector tried to read the service log while it was exclusively open and terminated after its 12-second sample. It sent no further request; the corrective collector then issued Disconnect and gathered the evidence above. Therefore CPU/memory load during the repeated-attempt period remains unmeasured. The actual retry frequency and error codes were recovered from the shared-read service log. This test used a direct KS one-shot property, not the Settings button, and does not prove the earbud lid was closed.
 
 ## Rollback
 
