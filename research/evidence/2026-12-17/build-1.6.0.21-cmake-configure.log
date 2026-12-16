@@ -1,0 +1,7 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.
+-- Found WDK: C:\A2DP-Research\_wdk-nuget\extracted\c/Include/10.0.26100.0/km/ntddk.h
+-- WDK_ROOT: C:/A2DP-Research/_wdk-nuget/extracted/c
+-- WDK_VERSION: 10.0.26100.0
+-- Configuring done (0.1s)
+-- Generating done (0.4s)
+-- Build files have been written to: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
