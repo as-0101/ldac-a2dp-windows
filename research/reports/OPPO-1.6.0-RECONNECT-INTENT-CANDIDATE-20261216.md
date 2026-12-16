@@ -123,6 +123,10 @@ After the owner reported putting the earbuds in the case, a read-only guest snap
 
 This establishes that the Bluetooth API's `fConnected` flag and the OpenA2DP audio-endpoint presence can diverge for at least this one-minute closed-case observation. It does not establish that the earbuds remained physically radio-connected, when exactly the endpoint disappeared (it was present at 23:53:19 and absent by 23:56:01), or what Windows Settings displayed during the entire capture. Do not use `fConnected=true` alone as proof that an A2DP audio endpoint is ready. Sanitized sample artifact: [`TRACE-CASE-CLOSED-ACL-20261216-R2.jsonl`](../evidence/2026-12-16/TRACE-CASE-CLOSED-ACL-20261216-R2.jsonl), SHA-256 `A775503A2FC936ECD42DB7D0431A221F2F106D2EC8BCBE392DC15DB02150FA88`.
 
+### Latest owner state marker (2026-12-16)
+
+At `2026-12-16T21:01Z`, the owner reported putting the earbuds back into the charging case. The lid position was not specified. This is a physical-state marker only; no new Bluetooth/API or endpoint measurement was taken from that message, so it must not be treated as a measured disconnect. The existing closed-case trace above remains the most recent instrumented evidence.
+
 ### Next code decision
 
 Do not clear profile intent on every ACL loss: the validated case-removal wake depends on preserving a reconnect path. The safe 1.6.x fix must deliver the Settings Disconnect intent to the service, or distinguish a host-requested disconnect from a peer sleeping in the case before disarming retries. A targeted HCI reason capture is still required before changing that policy; the latest ETW attempt was empty and is not evidence of a particular disconnect reason.
