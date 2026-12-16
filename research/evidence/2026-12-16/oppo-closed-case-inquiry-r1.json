@@ -1,0 +1,15 @@
+{
+  "kind": "closed_case_bluetooth_inquiry",
+  "guest": "WIN2022-CODEX",
+  "startUtc": "2026-12-16T20:03:11.4602454Z",
+  "endUtc": "2026-12-16T20:03:18.0294815Z",
+  "searchStructSize": 40,
+  "deviceInfoStructSize": 560,
+  "inquiryTimeoutMultiplier": 5,
+  "targetFoundRemembered": true,
+  "connected": false,
+  "remembered": true,
+  "authenticated": true,
+  "lastSeenSystemTime": "2026-12-16T20:03:17.982",
+  "notes": "Only non-identifying status fields recorded. Owner confirmed both earbuds in the closed case before this read-only inquiry."
+}
