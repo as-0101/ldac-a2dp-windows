@@ -62,3 +62,11 @@ The scheduler has boundary, wrap-around, pacing, success-reset, and idle-reset u
 ## Rollback
 
 The exact pre-candidate service executable is preserved on the guest at `C:\A2DP-Research\_oppo-reconnect-intent-1621-backup\oa2dpsvc.exe` with SHA-256 `D274AED31EE98F48C2A6091A65CAA497F290267C6EF6E0DED18CFDB011F6008D`. To roll back, stop only the guest `oa2dpsvc`, restore that file to `C:\Program Files\OpenA2DP\1.6.0\oa2dpsvc.exe`, then start the service. The guest currently has the candidate service installed; the transport driver package remains at its existing version.
+
+## Native Settings Connect check after VM update (2026-12-16)
+
+A 45-second read-only capture ran in `WIN2022-CODEX` from `2026-12-16T19:41:58Z` to `19:42:43Z` (77 samples). The owner clicked the existing OPPO **Connect** button once during this window; Settings returned its “device may still be available for discovery” error and kept the Connect button. Across all samples, `BluetoothGetDeviceInfo.fConnected` stayed `false`, `oa2dpsvc` stayed `Running`, and the service log stayed at 148,929 bytes with last write `2026-12-16T19:28:52.586Z`. No present audio endpoint was reported in the immediately preceding VM status.
+
+This establishes that the click did not produce a visible Bluetooth ACL transition or an `oa2dpsvc` log/action during the capture. It does **not** establish whether Settings failed before reaching the KS property handler, the transport driver failed to dispatch/log it, or a stale/non-present endpoint made Settings reject it. The capture sampled Bluetooth API and service-log metadata, not driver property counters; therefore absence of a service log delta alone cannot identify the exact boundary. The VM was left unchanged after capture; physical `AS-KRM-WS` was not touched.
+
+Evidence: `research/evidence/2026-12-16/oppo-settings-connect-postupdate-r2.jsonl` (SHA-256 `EC8F9B8E3C183F15C98E56B675ACE0C941792DC40FCF8C9C6768842B63D99036`). The capture helper completed normally (`READY`/`DONE`) and produced 77 samples.
