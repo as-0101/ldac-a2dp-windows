@@ -38,7 +38,8 @@ public:
 private:
     enum class Cmd {
         SignalingOpenedByPeer,
-        SignalingClosed,
+        SignalingClosedByReceiveError,
+        SignalingClosedByDriverEvent,
         MediaOpenedByPeer,
         MediaClosed,
         DeviceGone,

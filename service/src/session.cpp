@@ -222,7 +222,9 @@ void Session::rx_loop()
             rx_q_.emplace_back(buf.begin(), buf.begin() + n);
             cv_.notify_all();
         } else if (n < 0 && rx_active_.exchange(false) && !stopping_) {
-            post({Cmd::SignalingClosed});
+            // Keep receive-path closure separate from the driver channel-closed event.
+            // Their order against START shows whether an AVDTP response could still arrive.
+            post({Cmd::SignalingClosedByReceiveError});
         }
     }
 }
@@ -243,7 +245,8 @@ void Session::event_loop()
                                                  : Cmd::SignalingOpenedByPeer;
             break;
         case Oa2dpEventChannelClosed:
-            c.cmd = ev.Kind == Oa2dpChannelMedia ? Cmd::MediaClosed : Cmd::SignalingClosed;
+            // Preserve the kernel event source separately from a receive-side failure.
+            c.cmd = ev.Kind == Oa2dpChannelMedia ? Cmd::MediaClosed : Cmd::SignalingClosedByDriverEvent;
             break;
         case Oa2dpEventDeviceGone:
             c.cmd = Cmd::DeviceGone;
@@ -728,8 +731,15 @@ void Session::handle(const Command &c)
         media_open_ = true;
         setup_audio_endpoint();
         break;
-    case Cmd::SignalingClosed:
-        teardown("signalling closed");
+    // START rejection returns to the caller; a separate event or receive error closes the profile.
+    // Log this source before teardown so the runtime trace identifies the actual close path.
+    case Cmd::SignalingClosedByDriverEvent:
+        LOGW("signalling close source: driver channel event");
+        teardown("signalling closed (driver event)");
+        break;
+    case Cmd::SignalingClosedByReceiveError:
+        LOGW("signalling close source: receive error");
+        teardown("signalling closed (receive error)");
         break;
     case Cmd::MediaClosed:
         if (media_open_) {
