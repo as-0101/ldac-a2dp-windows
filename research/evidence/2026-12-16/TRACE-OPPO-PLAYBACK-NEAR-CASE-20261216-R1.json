@@ -1,0 +1,21 @@
+{
+  "test": "read-only snapshot after owner reported placing earbuds beside the closed charging case while leaving playback running",
+  "guest": "WIN2022-CODEX",
+  "observedAtUtc": "2026-12-16T21:53:34.0426887Z",
+  "physicalState": "Owner-reported: earbuds beside closed case; playback left running. Exact physical-action timestamp was not separately marked.",
+  "observations": {
+    "audioEndpointFriendlyName": "Наушники (OPPO Enco Buds2)",
+    "audioEndpointPnpStatus": "Unknown",
+    "audioEndpointIsPresent": false,
+    "openA2dpCtl": "connecting, 0 Hz, 0 channels, 0 bit, 0 kbit/s",
+    "service": "Running",
+    "latestBtAudioPropertyCounters": "wave=0, topology=0; latest logged at guest local 2026-12-17 00:40:30.648 (+03)",
+    "bluetoothAclConnected": "not measured in this snapshot"
+  },
+  "interpretation": "Playback continuing in the player does not prove an A2DP stream. At this snapshot OpenA2DP reports connecting at zero rate and the matching endpoint is not present. The PnP Status=Unknown value belongs to a stale endpoint node and is not a connection or audio-flow status.",
+  "limitations": [
+    "No audio loopback capture or physical acoustic measurement was performed.",
+    "The VM's BluetoothGetDeviceInfo fConnected value was not sampled at this timestamp.",
+    "No driver, service configuration, Bluetooth adapter, pairing, or physical host state was changed."
+  ]
+}
