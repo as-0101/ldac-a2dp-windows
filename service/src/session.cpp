@@ -580,8 +580,28 @@ bool Session::start_stream()
     if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_ ||
         !sep || sep->state != OA2DP_SEP_OPEN)
         return false;
-    if (!request(oa2dp_avdtp_start(&av_, local_seid_), r)) {
-        LOGW("START rejected (0x%02X)", r.error_code);
+    const int start_label = oa2dp_avdtp_start(&av_, local_seid_);
+    if (start_label < 0) {
+        // A negative label means the core rejected the local START before a request was sent.
+        // Preserve the numeric cause so local SEP/state or transport-send errors are not mislabeled as peer rejects.
+        LOGW("START not sent: local AVDTP error %d", start_label);
+        return false;
+    }
+    if (!request(start_label, r)) {
+        // AVDTP REJECT, GENERAL_REJECT, timeout, and signalling closure are distinct outcomes.
+        // Log the response class and transaction label so a zero error byte cannot hide a lost reply.
+        if (r.timed_out)
+            LOGW("START timed out: label=%u", r.label);
+        else if (r.msg_type == OA2DP_AVDTP_MSG_REJECT)
+            LOGW("START peer REJECT: label=%u category=0x%02X error=0x%02X",
+                 r.label, r.error_category, r.error_code);
+        else if (r.msg_type == OA2DP_AVDTP_MSG_GENERAL_REJECT)
+            LOGW("START peer GENERAL_REJECT: label=%u", r.label);
+        else if (!sig_open_)
+            LOGW("START lost with signalling channel: label=%d", start_label);
+        else
+            LOGW("START failed without AVDTP response: label=%d msg_type=%u error=0x%02X",
+                 start_label, r.msg_type, r.error_code);
         return false;
     }
     if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
