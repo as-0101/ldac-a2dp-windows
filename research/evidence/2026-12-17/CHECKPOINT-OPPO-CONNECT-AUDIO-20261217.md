@@ -1,0 +1,38 @@
+# OpenA2DP OPPO connect/audio checkpoint — 2026-12-17
+
+## Goal and guardrails
+
+Continue fixing and proving Windows Settings disconnect/connect, auto-connect after OPPO Enco Buds2 wake, and audio recovery after case/idle/playback transitions. Scope is the disposable `WIN2022-CODEX` Windows Server 2022 VM, branch `research/oppo-reconnect-intent-1621`, OpenA2DP 1.6.x. **Do not change physical host AS-KRM-WS.** User is shutting the system down now; do not run another test until the owner resumes.
+
+## Current software state
+
+- Branch head: `d98a2af` (`research: document OPPO pair reset versus connect`), pushed to origin/PR #7.
+- Candidate 1.6.0.21 was built with MSVC/WDK, six CTest suites passed, Inf2Cat and test catalog membership validation passed. This is a test-signed diagnostic candidate, not a production-signed release.
+- In the VM, both OpenA2DP transport and audio drivers are selected at 1.6.0.21; `oa2dpsvc` was Running at the latest read. No reboot or physical-host change was made during the most recent sampling.
+- Rollback export is available at `C:\A2DP-Research\rollback-oppo-1.6.0.21-before`; install rollback record is under `C:\ProgramData\OpenA2DP\rollback\BC1-1.6.0-20261217-015924`.
+
+## Latest read-only state
+
+At VM local 02:12:53 (+03), `oa2dpsvc.log` had not changed since 02:02:39.653. `oa2dpctl status` was `connecting`, 0 Hz, 0 channels, 0 bits, 0 kbit/s. PnP showed the paired OPPO device and OpenA2DP MEDIA child present/OK, but no present `AudioEndpoint`. Bluetooth API at 02:07 local returned `Connected=False`, `Remembered=True`, `Authenticated=True`. The user reported that Settings Connect failed, but no click marker was recorded for that attempt.
+
+## New Windows PnP evidence and interpretation
+
+Windows event log reads at 02:01:52 and 02:02:33 show Kernel-PnP Device Management Event 1010: the BTHLE and RFCOMM children and eight BTHBRB children were unexpectedly removed because the Bluetooth bus reported them absent. At 02:02:33, the OpenA2DP per-handle PnP callback stopped the current session; the transport interface was removed at 02:02:33.980 and arrived again at 02:02:37.558. A new service session opened its audio-control interface at 02:02:39.653 with all BtAudio request/queue/action counters zero.
+
+DeviceSetupManager/Admin Event 112 also reports OPPO device servicing near these times (four tasks, 34 properties). Event 112 is generic container servicing; it is not proof that the user re-paired the device or that this service caused the Bluetooth bus removal. The better-supported current observation is a Bluetooth bus/enumerator restart and subsequent OpenA2DP session recreation. The exact initiating action is still unknown (the pending question asked what happened at ~02:02:33).
+
+Source inspection shows `Session::reset_runtime_state()` clears `connect_intent_` on a new session. The new session only attempts L2CAP when a KS Connect action arms intent or Windows reports a live Bluetooth ACL. Earlier synchronized Settings Connect attempts showed no BtAudio property/action delta, but the latest reported click was not captured with a marker. Thus the current evidence localizes the problem to the handoff after PnP/session recreation, while the exact button-to-stack route and the cause of the bus restart remain unresolved. Do not treat a connected icon, PnP `OK`, or a nonzero audio meter as proof of audible audio.
+
+## Next test after resume
+
+1. Read the VM state first; confirm candidate versions, current Bluetooth PnP/radio state, session log tail and `oa2dpctl status`. Do not assume the VM survived shutdown in the same state.
+2. With the owner ready and the earbuds physically awake/in ears, collect a short synchronized sampler of Bluetooth ACL, OPPO/OpenA2DP endpoint presence, service log counters and transport disconnect reason. Ask for exactly one Settings Connect inside that window. Do not toggle the radio or remove/re-pair during this discriminator.
+3. If the VM again loses BTHBRB/BTHLE children, correlate the exact initiating action with Kernel-PnP, Bluetooth event channels, and service callbacks. Keep that separate from DeviceSetupManager Event 112.
+4. Only after Connect reaches KS/service or a live ACL appears, test actual audible output, then playback stop/resume and case close/open. Obtain owner-confirmed sound; endpoint enumeration and visual meters are insufficient.
+5. Implement a 1.6.x fix only after the failed boundary is identified. Build, verify rollback, and install/test only in WIN2022-CODEX. Publish source, sanitized traces, and limitations on PR #7.
+
+## Evidence links
+
+- `REPORT-PAIR-RESET-VS-CONNECT-20261217.md` — source and read-only state comparison; its pairing attribution is superseded by the PnP bus evidence above.
+- `TRACE-OPPO-POST-FAILED-CONNECT-20261217.jsonl` — short sanitized read-only sample.
+- `BUILD-1.6.0.21-DIAGNOSTIC.json`, build logs and VM traces — candidate build/runtime evidence in this directory.

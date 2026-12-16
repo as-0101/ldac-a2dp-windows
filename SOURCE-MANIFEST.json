@@ -4,7 +4,7 @@
   "base": "d51283c (research/oppo-reconnect-intent-1621)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Diagnostic candidate 1.6.0.21: full MSVC+WDK build, six CTest suites and Inf2Cat/test-signature verification passed; both transport/audio drivers and service installed and loaded in WIN2022-CODEX. Settings Connect remains unsuccessful; paired-node/session reset comparison and audible reconnect acceptance remain open.",
+  "status": "Diagnostic candidate 1.6.0.21 built, verified and installed in WIN2022-CODEX; Bluetooth PnP stack/session churn observed and Settings Connect remains unsuccessful. No audible reconnect acceptance yet.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
@@ -678,13 +678,18 @@
     },
     {
       "path": "research/evidence/2026-12-17/REPORT-PAIR-RESET-VS-CONNECT-20261217.md",
-      "sha256": "cb9c759d6159a2e0c1f1976dcf63d790f3270a406a782203221d0dffde437cde",
-      "bytes": 3404
+      "sha256": "0ec85b23178432a26951d8326770178015414e4efb1d5876e22b419d4483f3f5",
+      "bytes": 4155
     },
     {
       "path": "research/evidence/2026-12-17/TRACE-OPPO-POST-FAILED-CONNECT-20261217.jsonl",
       "sha256": "66e13b6c67741d942a2f01eaf8ecd65c75e4d96d4b7cf9e8564b1b7c336d7932",
       "bytes": 1305
+    },
+    {
+      "path": "research/evidence/2026-12-17/CHECKPOINT-OPPO-CONNECT-AUDIO-20261217.md",
+      "sha256": "fe00a68a5bbbaca71057aadae29f6637d10bcab2be66f35dd54365a531144d92",
+      "bytes": 4950
     }
   ]
 }
