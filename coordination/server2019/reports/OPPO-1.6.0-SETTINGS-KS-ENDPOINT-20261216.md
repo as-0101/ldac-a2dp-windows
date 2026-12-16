@@ -25,3 +25,19 @@ After confirming the buds are physically removed from the case and awake, collec
 
 ## Follow-up physical-state window
 A second 90-second synchronized sample completed with 76 periodic rows: Bluetooth `fConnected=0`; OPPO/OpenA2DP AudioEndpoint nodes remained not-present; the OpenA2DP MEDIA node remained present; service stayed running and the log did not change. The owner had been asked to remove and wear the buds during the active capture, but no confirmation was received. Therefore this still cannot be classified as an automatic reconnect failure. No Settings click or adapter action occurred in this window.
+
+## Historical VM run clarifies the audio-loss and resume branches
+
+Read-only service-log cross-check from WIN2022-CODEX, 15 Dec (guest time UTC+03):
+- At 17:31:10 the service consumed one explicit reconnect while radioConnected=0. Signalling opened at 17:31:12, media at 17:31:14, and SBC 48 kHz stereo streaming began at 17:31:20. The corresponding BTHPORT ETL decoded 140 events; the owner reported hearing audio.
+- At 17:33:46 a later streaming SBC event followed the controlled playback replay; the owner confirmed the replay was audible. This is one successful idle/replay pass, not a repeated-cycle acceptance result.
+- At 17:36:17 the service logged teardown: signalling closed and published jack disconnected. The report records ACL false/render state 8 after the case cycle. This is a Bluetooth signalling teardown, distinct from an AVDTP idle SUSPEND/resume failure.
+- After the owner wore the buds again at 16:38 Kyiv, no automatic reconnect was observed by 16:38:29. A subsequent KS reconnect reached the service at 17:38:44 guest time, but L2CAP open failed with Win32 121 while the ACL was down. This localizes that attempt after the KS/service boundary; it does not establish why the Bluetooth stack rejected the link.
+
+The exact 1.6.0.20 service source at commit 3382009b already contains a bounded playback-resume recovery in Session::start_stream(): on fresh playback demand, if the AVDTP SEP remains STREAMING after the local encoder stopped, it sends one SUSPEND and only sends START after the accepted reply moves the SEP to OPEN. This path is in the source but its lost/rejected-SUSPEND branch has not been demonstrated in the successful replay trace. Do not treat the old idle-resume hypothesis as the proven cause of the later case-triggered signalling close.
+
+## Bounded case-to-ear monitor (16 Dec)
+
+A reusable read-only sampler was smoke-tested in the guest, then ran for 90 seconds while awaiting a physical case-to-ear transition. It produced 87 samples from 12:38:32Z through 12:40:01Z: Bluetooth fConnected=false in all rows, no present OPPO/OpenA2DP AudioEndpoint rows, OpenA2DP MEDIA present in all rows, oa2dpsvc Running, and service-log size unchanged. The owner was asked to remove and wear the buds during the window but has not confirmed doing so; classify this as an inconclusive baseline, not an auto-connect failure.
+
+Collector: Capture-OPPO-Transition-20261216.ps1 (SHA-256 0933716E3DFA6A5395A48E1319257BE97E7F8DB0E4E1C0FECD0B56D497B11BB1). Guest trace: TRACE-OPPO-CASE-TO-EAR-20261216-1240.jsonl. The collector writes each redacted sample immediately and does not issue Bluetooth, KS, driver, service, or Settings actions.
