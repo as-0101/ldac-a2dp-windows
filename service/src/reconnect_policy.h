@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+
+namespace oa2dp {
+
+// A successful Connect remains the user's desired profile state across a transient link loss.
+// Only an explicit Windows Disconnect clears that intent and blocks ACL-driven retries.
+class ProfileConnectIntent final {
+public:
+    void reset() noexcept
+    {
+        manually_disconnected_ = false;
+        armed_ = false;
+    }
+
+    void settings_connect() noexcept
+    {
+        manually_disconnected_ = false;
+        armed_ = true;
+    }
+
+    void settings_disconnect() noexcept
+    {
+        manually_disconnected_ = true;
+        armed_ = false;
+    }
+
+    void observe_acl_connected() noexcept
+    {
+        if (!manually_disconnected_)
+            armed_ = true;
+    }
+
+    void observe_peer_signaling() noexcept
+    {
+        if (!manually_disconnected_)
+            armed_ = true;
+    }
+
+    void observe_audio_demand() noexcept
+    {
+        if (!manually_disconnected_)
+            armed_ = true;
+    }
+
+    bool manually_disconnected() const noexcept { return manually_disconnected_; }
+    bool armed() const noexcept { return armed_; }
+
+    bool should_attempt(bool signaling_open, bool acl_connected) const noexcept
+    {
+        return !manually_disconnected_ && !signaling_open && (armed_ || acl_connected);
+    }
+
+private:
+    bool manually_disconnected_ = false;
+    bool armed_ = false;
+};
+
+} // namespace oa2dp

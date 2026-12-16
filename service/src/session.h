@@ -18,6 +18,7 @@
 #include "driver_io.h"
 #include "oa2dp/a2dp_codecs.h"
 #include "oa2dp/avdtp.h"
+#include "reconnect_policy.h"
 #include "settings_store.h"
 
 namespace oa2dp {
@@ -111,8 +112,9 @@ private:
     DWORD next_acl_check_ = 0;
     unsigned acl_disconnected_samples_ = 0;
     bool need_remote_caps_ = false;
-    bool manual_profile_disconnect_ = false;
-    bool reconnect_requested_ = false;
+    // The intent survives remote/link loss, so case-to-ear can recover without another click.
+    // Windows Disconnect is authoritative and disarms it until a later explicit Connect.
+    ProfileConnectIntent connect_intent_;
     bool control_ready_ = false;
     DWORD next_control_open_ = 0;
     // The session thread owns the retry budget for this headset alone.
