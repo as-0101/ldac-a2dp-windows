@@ -125,7 +125,11 @@ This establishes that the Bluetooth API's `fConnected` flag and the OpenA2DP aud
 
 ### Latest owner state marker (2026-12-16)
 
-At `2026-12-16T21:01Z`, the owner reported putting the earbuds back into the charging case. The lid position was not specified. This is a physical-state marker only; no new Bluetooth/API or endpoint measurement was taken from that message, so it must not be treated as a measured disconnect. The existing closed-case trace above remains the most recent instrumented evidence.
+At `2026-12-16T21:01Z`, the owner reported putting the earbuds back into the charging case. The owner later clarified that the case lid is **always closed** when the buds are put away; treat this marker and the following 60-sample capture as a closed-lid case observation. It is a physical-state marker only and must not itself be treated as a measured Bluetooth disconnect.
+
+The 60-sample read-only capture from `2026-12-16T21:03:40.487Z` to `21:04:50.567Z` showed Bluetooth API `fConnected=true` in all 60 samples and the OPPO audio-endpoint PnP node present with `Status=OK` in all 60 samples, while the owner-reported state was closed case. Sanitized evidence: [`TRACE-CASE-STATE-AFTER-OWNER-MARKER-R1.jsonl`](../evidence/2026-12-16/TRACE-CASE-STATE-AFTER-OWNER-MARKER-R1.jsonl), SHA-256 `E4D8567B5505B94524567F6FE6423C80054C7E40C59E7DC6CBE47977619BE336`.
+
+At `2026-12-16T21:12:34Z`, after the owner reported returning to the computer area (physical earbud position at the exact query was not stated), another read-only snapshot found `fConnected=true`, the named OPPO Core Audio render endpoint in `DEVICE_STATE_ACTIVE`, and `oa2dpctl status` as `configured` at SBC 48 kHz stereo—not `streaming`. The service log's last write remained `23:36:01.100` guest local (+03), before this snapshot. This does not show a new service-side channel-open event or prove audible sound. Microsoft defines `DEVICE_STATE_ACTIVE` as an endpoint whose adapter is present and enabled; this is endpoint availability, not proof that audio is currently playing or heard. See [Microsoft DEVICE_STATE_XXX constants](https://learn.microsoft.com/en-us/windows/win32/coreaudio/device-state-xxx-constants). Sanitized snapshot: [`TRACE-WIN2022-RETURN-STATE-R1.json`](../evidence/2026-12-16/TRACE-WIN2022-RETURN-STATE-R1.json).
 
 ### Next code decision
 

@@ -1,0 +1,21 @@
+{
+  "capturedAtUtc": "2026-12-16T21:12:34.3195283Z",
+  "physicalEarbudStateAtExactCapture": "not stated; owner had returned to the computer area",
+  "bluetoothApi": {
+    "fConnected": true,
+    "remembered": true
+  },
+  "coreAudioRenderEndpoint": {
+    "friendlyName": "Наушники (OPPO Enco Buds2)",
+    "deviceState": 1,
+    "deviceStateName": "DEVICE_STATE_ACTIVE"
+  },
+  "audioEndpointPnp": {
+    "status": "OK",
+    "problemCode": 0
+  },
+  "openA2dpServiceStatus": "configured; SBC 48000 Hz, 2 ch, 16 bit; not reported as streaming",
+  "serviceLogLastWriteGuestLocal": "2026-12-16T23:36:01.1007253+03:00",
+  "serviceLogBytes": 159868,
+  "interpretation": "Host-side availability/status only. Does not prove RF connection, playback, or audible sound at the earbuds. No device address included."
+}
