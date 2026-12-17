@@ -8,6 +8,7 @@
 #include <string>
 
 #include "oa2dp/settings.h"
+#include "reconnect_policy.h"
 
 namespace oa2dp {
 
@@ -16,6 +17,11 @@ std::wstring address_key(uint64_t bt_addr);  // "001A7DDA7113"
 // Missing key or invalid text -> defaults (invalid text is logged).
 oa2dp_settings load_settings(uint64_t bt_addr);
 bool save_settings(uint64_t bt_addr, const oa2dp_settings &s);
+
+// Connection intent survives service/PnP Session recreation. Missing value means
+// preserve legacy behavior (do not auto-connect a newly paired idle device).
+ProfileConnectPreference load_connect_preference(uint64_t bt_addr);
+bool save_connect_preference(uint64_t bt_addr, ProfileConnectPreference preference);
 
 struct LiveStatus {
     std::string state;     // "connecting", "configured", "streaming", ...

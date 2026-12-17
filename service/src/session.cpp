@@ -170,6 +170,7 @@ void Session::reset_runtime_state()
     acl_disconnected_samples_ = 0;
     need_remote_caps_ = false;
     connect_intent_.reset();
+    persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
     delay_report_us_ = 0;
     {
         std::lock_guard<std::mutex> lock(mu_);
@@ -180,6 +181,37 @@ void Session::reset_runtime_state()
         std::lock_guard<std::mutex> lock(status_mu_);
         status_ = {};
     }
+}
+
+void Session::persist_connect_preference()
+{
+    const auto preference = connect_intent_.preference();
+    if (preference == persisted_connect_preference_)
+        return;
+    if (save_connect_preference(info_.RemoteAddress, preference)) {
+        persisted_connect_preference_ = preference;
+        LOGI("connection preference saved: %u", static_cast<unsigned>(preference));
+    } else {
+        LOGW("could not persist connection preference");
+    }
+}
+
+void Session::observe_acl_connected()
+{
+    connect_intent_.observe_acl_connected();
+    persist_connect_preference();
+}
+
+void Session::observe_peer_signaling()
+{
+    connect_intent_.observe_peer_signaling();
+    persist_connect_preference();
+}
+
+void Session::observe_audio_demand()
+{
+    connect_intent_.observe_audio_demand();
+    persist_connect_preference();
 }
 
 DWORD CALLBACK Session::device_notify(HCMNOTIFICATION, PVOID context,
@@ -725,7 +757,7 @@ void Session::handle(const Command &c)
         }
         sig_mtu_ = c.channel.OutMtu;
         av_.out_mtu = sig_mtu_ < 48 ? 48 : sig_mtu_;
-        connect_intent_.observe_peer_signaling();
+        observe_peer_signaling();
         sig_open_ = true;
         rx_active_ = true;
         if (control_ready_) {
@@ -786,7 +818,7 @@ void Session::handle(const Command &c)
         if (audio_running_) {
             // Active playback is a user demand to restore the Bluetooth audio profile.
             // A latched Windows Disconnect still blocks this implicit reconnect request.
-            connect_intent_.observe_audio_demand();
+            observe_audio_demand();
             idle_since_ = 0;
             if (settings_.follow_source_rate)
                 reconfigure_rate(c.format.Format.SampleRate);
@@ -850,8 +882,20 @@ void Session::main_loop()
     BLUETOOTH_DEVICE_INFO bdi{};
     bdi.dwSize = sizeof(bdi);
     bdi.Address.ullLong = info_.RemoteAddress;
-    if (BluetoothGetDeviceInfo(nullptr, &bdi) == ERROR_SUCCESS)
+    const bool bt_info_available = BluetoothGetDeviceInfo(nullptr, &bdi) == ERROR_SUCCESS;
+    if (bt_info_available)
         name_ = bdi.szName;
+    // Keep explicit Connect/Disconnect across transport-interface removal and service
+    // restarts. A paired-but-never-connected device remains idle as before.
+    auto preference = load_connect_preference(info_.RemoteAddress);
+    // BluetoothGetDeviceInfo is authoritative only when it succeeds. If the device has
+    // been unpaired, discard stale per-address intent so a later fresh pairing starts idle.
+    if (bt_info_available && !bdi.fRemembered) {
+        preference = ProfileConnectPreference::Unspecified;
+        save_connect_preference(info_.RemoteAddress, preference);
+    }
+    connect_intent_.restore(preference);
+    persisted_connect_preference_ = connect_intent_.preference();
     LOGI("session for %ls (%ls)", address_key(info_.RemoteAddress).c_str(), name_.c_str());
 
     oa2dp_avdtp_callbacks cb{cb_send, cb_now, cb_event, cb_check, nullptr};
@@ -951,12 +995,14 @@ void Session::main_loop()
                  sig_open_ ? 1u : 0u, media_open_ ? 1u : 0u, streaming_ ? 1u : 0u);
             if (bt_action.Type == Oa2dpBtActionDisconnect) {
                 connect_intent_.settings_disconnect();
+                persist_connect_preference();
                 LOGI("Windows KS requested Bluetooth audio disconnect");
                 teardown("Windows one-shot disconnect");
             } else if (bt_action.Type == Oa2dpBtActionReconnect) {
                 // Keep the explicit Connect intent through transient L2CAP failures and link loss.
                 // A later explicit Disconnect clears it before any retry can run.
                 connect_intent_.settings_connect();
+                persist_connect_preference();
                 next_reconnect_ = now;
                 LOGI("Windows KS requested Bluetooth audio reconnect");
             }
@@ -968,7 +1014,7 @@ void Session::main_loop()
             d.Address.ullLong = info_.RemoteAddress;
             bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
             if (connected) {
-                connect_intent_.observe_acl_connected();
+                observe_acl_connected();
                 acl_disconnected_samples_ = 0;
             } else if (++acl_disconnected_samples_ >= kAclDisconnectedConfirmSamples) {
                 acl_disconnected_samples_ = 0;
@@ -985,7 +1031,7 @@ void Session::main_loop()
             d.Address.ullLong = info_.RemoteAddress;
             bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
             if (connected)
-                connect_intent_.observe_acl_connected();
+                observe_acl_connected();
             // Retry only while a profile intent is armed or Windows reports a live ACL.
             // A manual Disconnect disarms intent; a failed Connect keeps its next retry eligible.
             if (connect_intent_.should_attempt(sig_open_, connected)) {
