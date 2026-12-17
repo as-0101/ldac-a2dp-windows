@@ -2,11 +2,11 @@
 
 ## Goal and guardrails
 
-Continue fixing and proving Windows Settings disconnect/connect, auto-connect after OPPO Enco Buds2 wake, and audio recovery after case/idle/playback transitions. Scope is the disposable `WIN2022-CODEX` Windows Server 2022 VM, branch `research/oppo-reconnect-intent-1621`, OpenA2DP 1.6.x. **Do not change physical host AS-KRM-WS.** User is shutting the system down now; do not run another test until the owner resumes.
+Continue fixing and proving Windows Settings disconnect/connect, auto-connect after OPPO Enco Buds2 wake, and audio recovery after case/idle/playback transitions. Scope is the disposable `WIN2022-CODEX` Windows Server 2022 VM, branch `research/oppo-reconnect-intent-1621`, OpenA2DP 1.6.x. **Do not change physical host AS-KRM-WS.** Owner resumed testing; physical host remains out of scope.
 
 ## Current software state
 
-- Branch head: `d98a2af` (`research: document OPPO pair reset versus connect`), pushed to origin/PR #7.
+- PR #7 source branch currently includes the 1.6.0.22 service candidate; this checkpoint is being updated on the PR branch. Verify the live GitHub head before citing a commit.
 - Candidate 1.6.0.21 was built with MSVC/WDK, six CTest suites passed, Inf2Cat and test catalog membership validation passed. This is a test-signed diagnostic candidate, not a production-signed release.
 - In the VM, both OpenA2DP transport and audio drivers are selected at 1.6.0.21; `oa2dpsvc` was Running at the latest read. No reboot or physical-host change was made during the most recent sampling.
 - Rollback export is available at `C:\A2DP-Research\rollback-oppo-1.6.0.21-before`; install rollback record is under `C:\ProgramData\OpenA2DP\rollback\BC1-1.6.0-20261217-015924`.
@@ -41,4 +41,12 @@ Source inspection shows `Session::reset_runtime_state()` clears `connect_intent_
 
 The owner reports both OPPO earbuds are currently in the closed case. Read-only inspection of WIN2022-CODEX confirms `oa2dpsvc` Running; installed OpenA2DP transport and render PnP driver versions are both 1.6.0.21. OPPO Bluetooth, OpenA2DP transport, and OpenA2DP MEDIA nodes are Present/OK, but no OpenA2DP or OPPO node is enumerated under Core Audio class `AudioEndpoint`. The service log remains 200,185 bytes and last changed at 11:43:12.803 (+03). No Bluetooth, service, driver, pairing, or playback action occurred in this snapshot. The endpoint absence means this snapshot cannot validate sound or Settings-to-KS routing.
 
-The isolated service-only 1.6.0.22 candidate is now in PR #7 (`f776055`); it has not been installed. It was built in a separate guest staging directory and does not alter the installed 1.6.0.21 packages. Next meaningful runtime discriminator requires the earbuds awake and a synchronized Settings Connect/Disconnect window; before that, source-only review can continue. Preserve the current rollback point, do not make any change on AS-KRM-WS, and do not interpret present/OK PnP nodes or Settings labels as audible output.
+The isolated service-only 1.6.0.22 candidate is in PR #7; it has not been installed. It was built in a separate guest staging directory and does not alter the installed 1.6.0.21 packages. Preserve the current rollback point, do not make any change on AS-KRM-WS, and do not interpret present/OK PnP nodes or Settings labels as audible output.
+
+## 2026-12-17 12:25–12:27 +02 — reproduced Settings Connect failure with event-log instrumentation
+
+The owner reported the earbuds outside the case and lying next to it, then clicked Settings **Connect** once during a bounded 40-second read-only window. Settings returned to the same paired/retry-error state the owner says occurs routinely. Bluetooth Policy Operational was enabled for this attempt only (its prior state was disabled), started from an empty log, and restored to disabled after the observation. Result: 0 Policy events and 0 Bluetooth/Kernel-PnP/UserPnp System events in the window. Bluetooth API afterward: `fConnected=false`, `remembered=true`, `authenticated=true`; present OPPO/OpenA2DP AudioEndpoint count 0. `oa2dpsvc` remained Running and its log had not changed since 10:43:12 guest local time; last BtAudio snapshot showed no GET reconnect/disconnect, queue, or action. This is consistent with the owner's repeated failure, but still does not identify the pre-KS/Settings/stack boundary. The absence of events is a limit of this channel capture, not proof that the Bluetooth stack emitted none. No pairing, driver, service, adapter, or physical-host state was changed. Details: `TRACE-OPPO-SETTINGS-CONNECT-POLICY-20261217-R2.md`.
+
+Next useful test must collect BTHPORT raw-HCI/L2CAP payload events and a precise click marker in the same active window, with the earbuds confirmed awake. Do not ask for another button press until that capture is fully armed; do not combine it with a direct KS reconnect.
+
+The combined recorder is now ready: a 3-second idle smoke on WIN2022-CODEX using `logman -pf` confirmed the two-provider session active, stopped cleanly, decoded two session headers with 0 lost events, and left no active session. The lack of payload in an idle smoke is expected. See `TRACE-OPPO-ETW-SMOKE-20261217.md` and `ETW-PROVIDERS-OPPO-HCI-POLICY.txt`. The prior Settings click already happened before this recorder was ready, so no second click has been requested yet.
