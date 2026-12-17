@@ -22,3 +22,9 @@ No pairing, Bluetooth toggle, playback, driver/service change, or operation on p
 ## Microsoft reference
 
 Microsoft documents that `IoSetDevicePropertyData` stores an internal copy of device property data and that Windows 8/Server 2012 and later treat the flags as persistent: [IoSetDevicePropertyData](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iosetdevicepropertydata).
+
+## Endpoint state events in the PnP window
+
+A remote-side query of `Microsoft-Windows-Audio/Operational` Event 65 over the same guest PnP setup window returned 12 endpoint-state changes from 18:38:24 to 18:38:25: ten `DEVICE_STATE_NOTPRESENT` (4) and two `DEVICE_STATE_UNPLUGGED` (8), with no Active state. Kernel-PnP 400/410 configured and started the .23 render child in that window, and the service logged query-remove/session teardown. This confirms brief endpoint state churn during PnP setup but does not establish that `PresenceNotForDevice` caused it or identify the initiating action.
+
+A read-only recorder readiness check found no active `DotOPPO`/`DotCase` ETW session. The guest has the synchronized Bluetooth ETW and audio/ACL sampler scripts at the expected hashes; no trace window was started because the buds were last reported closed in the case.
