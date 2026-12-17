@@ -45,6 +45,8 @@ The Microsoft Bluetooth Devices API exposes enumeration, authentication, service
 
 In the current source, `settings_connect()` is only reached after the audio miniport queues a BtAudio action and the service consumes it. The service then arms intent and polls `BluetoothGetDeviceInfo().fConnected`; if the ACL is false, it still attempts the driver L2CAP open while that intent remains armed. A successful new pairing can take a different route because Windows brings up transport/PnP children and a new service session resets intent state. This narrows the code-level investigation: do not search for a missing `BluetoothConnectDevice` call or transplant the pairing wizard. First determine why the native Settings click does not generate a BtAudio action, then separately test whether the L2CAP open succeeds when the buds are awake. No live call or device state was changed for this source audit.
 
+Microsoft's contract for `KSPROPERTY_ONESHOT_RECONNECT` specifies a **filter-targeted GET with a null value**; `STATUS_SUCCESS` means the driver attempted connection, not that the peer or audio channel connected. The current driver registers GET+BASICSUPPORT for both Wave and Topology filters and rejects non-GET requests or a nonzero value size before queueing. Thus the implementation matches the documented request shape at source level. Microsoft specifically describes the legacy Sound Control Panel as exposing Connect/Disconnect when the audio driver supports these properties; the docs do not establish that the Windows Server 2022 Bluetooth Settings card uses this property. The unresolved boundary is therefore whether that Settings click reaches either registered KS filter/property in this VM, especially when the Core Audio endpoint is absent. Sources: [KSPROPERTY_ONESHOT_RECONNECT](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/ksproperty-oneshot-reconnect), [KSPROPSETID_BtAudio](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/kspropsetid-btaudio).
+
 ## Source pointers
 
 - `service/src/reconnect_policy.h`: intent state transitions and `should_attempt()` gate.
@@ -52,6 +54,7 @@ In the current source, `settings_connect()` is only reached after the audio mini
 - `service/src/main.cpp`: `DeviceManager` session removal/recreation on transport-interface events.
 - `service/src/driver_io.cpp`: user-mode `IOCTL_OA2DP_OPEN_CHANNEL` call and timeout.
 - `driver/oa2dp/driver.c` and `driver/oa2dp/l2cap.c`: IOCTL dispatch and `BRB_L2CA_OPEN_CHANNEL` submission.
+- `driver/oa2dpaudio/toptable.h`, `driver/oa2dpaudio/wavtable.h`, `driver/oa2dpaudio/mintopo.cpp`, and `driver/oa2dpaudio/minwavert.cpp`: KS property registration and GET/null request validation.
 - `driver/oa2dpaudio/adapter.cpp`: audio subdevice install on render-child start.
 - `driver/oa2dpaudio/mintopo.cpp`: jack state and BtAudio one-shot property handler.
 - `research/evidence/2026-12-17/AUDIOENDPOINT-STATE-20261217.md`: endpoint and direct-KS probe evidence.
