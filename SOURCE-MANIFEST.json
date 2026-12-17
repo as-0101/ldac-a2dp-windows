@@ -4,7 +4,7 @@
   "base": "04248756d799464fdb5b6f06074a0a0923f77a5b (1.6.0.22 candidate; 1.6.0.21 installed-source baseline)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Source repair: PortCls topology event callback is explicitly nonpaged. Same-toolchain VM build, CTest, object-section verification, signing and PnP restart validation pending; do not install until those gates pass. Physical AS-KRM-WS untouched.",
+  "status": "PortCls topology callback repair built with MSVC/WDK, all 5 CTest cases passed, object symbol verified in .text$mn, ServerFE_X64 catalog signed and verified; audio-only 1.6.0.23 installed in WIN2022-CODEX with PnP Status OK and no new bugcheck observed. Audible Connect/playback validation remains pending. Physical AS-KRM-WS untouched.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
