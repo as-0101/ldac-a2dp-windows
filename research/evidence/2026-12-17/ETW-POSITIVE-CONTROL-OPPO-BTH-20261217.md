@@ -52,6 +52,7 @@ One bounded read-only check tested whether the existing guest ETLs can be compar
 
 - SMB TCP 445 to `WIN2022-CODEX` (`192.168.0.180`) failed; `\\192.168.0.180\C$\A2DP-Research` could not be opened. This establishes that the administrative share is unavailable from this executor, not that the guest files are absent.
 - A host-side search of `C:\A2DP-Research` and both available OPPO worktrees found only two unrelated legacy VM-failure ETLs; neither `DotCase-d3f981d2.etl` nor any current bounded-recorder ETL is present locally.
+- A separate read-only search of the registered VM's host directory `E:\#CODEX\A2DP-Research\TASK-010-evidence` found no `.etl` files alongside the VM. The guest virtual disk was not mounted or inspected, so this does not establish whether the raw traces exist inside Windows Server.
 - Local `tracerpt.exe` is available; `BTETLParse.exe` is not. There were no target ETL inputs for either reader, so an independent old-vs-new decode could not be performed.
 
 The prior guest WinRM read attempt is separately recorded as Access Denied. No credential was imported, no new ETW capture was started, and no Bluetooth, pairing, driver, service, Settings, or host configuration was changed. Resume this comparison only when an already-captured raw ETL can be read through an authorized guest session or copied to the research host.
