@@ -29,6 +29,12 @@ The guest property `DEVPKEY_Device_PresenceNotForDevice=True` is present on the 
 
 When the owner is back and the OPPO is awake/out of the case, capture one timestamped Settings Connect with Bluetooth ACL, OpenA2DP property/queue/action counters, PnP/session transitions, endpoint state, and audible outcome. If the Settings click produces no KS/action delta, issue one explicitly confirmed direct-filter RECONNECT as a separate marked action through the same currently available `TopologyOa2dp` interface. Stop after the first result that distinguishes the boundary. Do not toggle the radio or remove/re-pair during this test. Only then choose whether a 1.6.x code change is warranted.
 
+## Trace-provider validation for the next live click (12:17 local)
+
+Read-only provider metadata inspection on `WIN2022-CODEX` confirmed that the previous GeneralProfile-only strategy would not capture the Bluetooth Policy event provider. The Bluetooth Policy provider is `{0602ECEF-6381-4BC0-AEDA-EB9BB919B276}`; its Operational channel is disabled, and event 9 is successful remote-device connection while event 10 is failed connection. Both event templates contain only `bthAddr` (`UInt64`), so raw ETL and event XML must remain private and the published trace must omit that address. `logman query providers` maps keyword `0x8000000000000000` to the Operational channel and level `0x04` to Informational. The Bthmini provider only exposes events 200–202 for unsupported XDDI/invalid-length packets; it is not the connection-result source. WPR `GeneralProfile` does not list the Bluetooth Policy provider.
+
+No ETW session was started. A tool-policy check rejected a temporary `logman create trace` configuration-validation command before PowerShell launched, so collector-creation syntax is not claimed as validated. No provider channel, driver, service, or pairing setting changed. The next live capture should use a supported short-lived ETW route for the Bluetooth Policy provider and correlate its timestamp with the existing service counter log; sanitize `bthAddr` before any artifact is committed. This is additional setup evidence, not a substitute for the awake-earbud Settings Connect test.
+
 ## Source pointers
 
 - `service/src/reconnect_policy.h`: intent state transitions and `should_attempt()` gate.
