@@ -1,0 +1,25 @@
+{
+  "test": "closed-case-read-only-snapshot",
+  "guest": "WIN2022-CODEX",
+  "windowLocal": "2026-12-17T15:11:10+03:00/2026-12-17T15:12:04+03:00",
+  "ownerReported": "Both OPPO Enco Buds2 earbuds placed in closed case",
+  "bluetoothApi": {
+    "returnCode": 0,
+    "connected": false,
+    "remembered": true,
+    "authenticated": true
+  },
+  "pnp": {
+    "oppoBluetooth": { "present": true, "status": "OK" },
+    "genericBluetoothAdapter": { "present": true, "status": "OK" },
+    "openA2dpTransport": { "present": true, "status": "OK" },
+    "oppoAudioEndpointNode": { "present": false, "status": "Unknown" }
+  },
+  "coreAudioRenderEndpoint": "Absent",
+  "openA2dpService": "Running",
+  "serviceLogLastWriteLocal": "2026-12-17T11:43:12.803+03:00",
+  "activeDotTrace": false,
+  "changesMade": false,
+  "deviceAddressLogged": false,
+  "interpretation": "The paired device and Bluetooth PnP node persist while the ACL link and real Core Audio render endpoint are absent. A stale non-present AudioEndpoint PnP record is not evidence of an active audio channel. This snapshot does not test wake or reconnect behavior."
+}
