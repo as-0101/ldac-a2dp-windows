@@ -55,3 +55,7 @@ One bounded read-only check tested whether the existing guest ETLs can be compar
 - Local `tracerpt.exe` is available; `BTETLParse.exe` is not. There were no target ETL inputs for either reader, so an independent old-vs-new decode could not be performed.
 
 The prior guest WinRM read attempt is separately recorded as Access Denied. No credential was imported, no new ETW capture was started, and no Bluetooth, pairing, driver, service, Settings, or host configuration was changed. Resume this comparison only when an already-captured raw ETL can be read through an authorized guest session or copied to the research host.
+
+## 2026-12-17 — VMware shared-folder route check
+
+The VMware inventory resolves the running test VM to `E:\#CODEX\A2DP-Research\TASK-010-evidence\server2022-test-vm\A2DP-Server2022-20348.vmx`. The active VMX exists, but contains no `sharedFolder` directives. Thus this configuration provides no host-mounted shared-folder route for the guest ETLs. The VMware Workstation `vmrun.exe` binary exists locally; no guest copy operation was attempted because the current executor has no authorized guest credential/context for that path. Combined with SMB 445 being unavailable and the documented WinRM Access Denied, the existing raw ETLs remain inaccessible from this host session.
