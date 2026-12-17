@@ -48,6 +48,30 @@ that preference. Likewise, a received Disconnect persists `UserDisconnected`
 so a case wake or ACL alone will not reconnect until an explicit Connect is
 received.
 
+### Installed runtime differs from this source
+
+A fresh read-only guest check at 2026-12-17 19:25 +03 found the running service
+image SHA-256 `1CA1BB6B307CF231F3628D693EB13F3E221B4C1C01C0A09ACCFFFE5DF34B0BD1`,
+which matches the checked-in 1.6.0.21 diagnostic manifest, not the uninstalled
+1.6.0.22 persistence candidate. The guest's per-device preference registry
+root currently has zero subkeys and therefore no saved `AutoReconnect` or
+`UserDisconnected` preference. Thus the source-audit finding above describes
+the branch/candidate source, not the currently installed 1.6.0.21 service.
+The installed service clears its volatile intent on a new session and has no
+persisted preference to restore. This is a credible contributor to loss of
+case-to-ear reconnect intent across transport PnP recreation, but it does not
+explain a Settings Connect that fails before producing a KS action, nor has it
+yet been proven as the root cause of the user's exact failure.
+
+The existing 1.6.0.22 service candidate hash is
+`D0EC5376797A04AA4ADC5B59E577258AF6CFC51E24292B4290BFD8E7D5336A06` and its
+unit test `tests/reconnect_intent.cpp` passed in the recorded candidate
+validation. It is uninstalled. Its migration behavior is intentionally idle
+for a paired device with no preference; do not seed `AutoReconnect` manually.
+The normal Settings Connect or a successful ACL/profile connection must reach
+the service and persist the preference before an install can test its
+case-to-ear recovery behavior.
+
 The prior captured Settings click had no observed BtAudio property/action
 counter delta, and its ETW recorder did not produce a validated Bluetooth
 payload. Therefore the runtime persistence value and the Settings→KS request
@@ -64,6 +88,10 @@ Read-only WinRM snapshot at 2026-12-17 18:14 +02:
   `0xD1` recovery.
 - OpenA2DP render driver: 1.6.0.23 (`oem14.inf`).
 - OpenA2DP Bluetooth transport: 1.6.0.21 (`oem2.inf`).
+- `oa2dpsvc` is Running, but its image matches the older 1.6.0.21 diagnostic
+  package; the 1.6.0.22 preference-persistence candidate is not installed.
+- The per-device preference key root has zero subkeys; there is no persisted
+  connection preference to restore after PnP/session recreation.
 - Retained endpoint `Наушники (OPPO Enco Buds2)`: `Present=False`,
   `Status=Unknown`.
 - No `DotOPPO` or `DotCase` ETW session active.
@@ -97,6 +125,41 @@ This establishes that existing logs cannot provide the required known-good
 Bluetooth event without a real Bluetooth transition. Enabling a channel or
 starting another trace without that transition would not validate payload
 capture and was not done.
+
+## Audio endpoint transition detail — 2026-12-17 guest time (+03)
+
+The 12 Audio/Operational event 65 records occurred from 18:38:24.744 to
+18:38:25.019, immediately around Kernel-PnP Configuration events 400
+(`oa2dp` render child configured at 18:38:24.705, version 1.6.0.23) and 410
+(started at 18:38:24.774). Reading only the named `DeviceName` and numeric
+`NewState` fields (dropping endpoint IDs) gives ten state 4 notifications and
+two state 8 notifications. For the OpenA2DP endpoint specifically, the order
+was:
+
+```text
+18:38:24.744  state 4
+18:38:24.753  state 4
+18:38:24.817  state 4
+18:38:24.928  state 8
+18:38:24.938  state 4
+18:38:24.945  state 4
+18:38:24.972  state 4
+18:38:25.019  state 8
+```
+
+The four other/unknown device-name notifications were all state 4. Microsoft
+defines endpoint state 4 as `DEVICE_STATE_NOTPRESENT` and 8 as
+`DEVICE_STATE_UNPLUGGED`; these are endpoint-builder state notifications, not
+proof of Bluetooth ACL state or audible output. No `DEVICE_STATE_ACTIVE`
+notification was found in this boot's Audio/Operational event 65 set. The
+later read-only snapshot still found the retained OPPO endpoint absent.
+[Microsoft's DEVICE_STATE_XXX definitions](https://learn.microsoft.com/en-us/windows/win32/coreaudio/device-state-xxx-constants)
+describe 4 as the connecting adapter being removed/disabled and 8 as the
+endpoint being unplugged while its adapter is present. The MEDIA child was
+configured and started during this interval, so this is a short endpoint
+enumeration/liveness sequence correlated with PnP, not enough evidence to
+attribute the cause to `PresenceNotForDevice`, jack reporting, Bluetooth, or
+the audio service. Preserve it as a separate endpoint lifecycle issue.
 
 ## Next discriminator
 
