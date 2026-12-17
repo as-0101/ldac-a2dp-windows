@@ -34,3 +34,11 @@ When the owner is available and the earbuds can be awakened, take a short synchr
 - Microsoft, [DEVICE_STATE_XXX constants](https://learn.microsoft.com/en-us/windows/win32/coreaudio/device-state-xxx-constants)
 - Microsoft, [KSPROPERTY_ONESHOT_RECONNECT](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/ksproperty-oneshot-reconnect)
 - Independent route comparison: [bluetooth-audio-switch `BluetoothAudioService.cs`](https://github.com/chrispoulter/bluetooth-audio-switch/blob/main/src/BluetoothAudioSwitch/Bluetooth/BluetoothAudioService.cs)
+
+## Source history of the render-child presence hint — 2026-12-17
+
+`git log -S PresenceNotForDevice` shows that the flag was introduced in 1.6.0.15 by commit `ac87168efb983af35ae534b8111990644cecaf21` (2026-12-14), with commit subject `1.6.0.15: keep render control available without counting PDO as headset presence`. The new `Oa2dpPrepareRender` callback assigns `DEVPKEY_Device_PresenceNotForDevice=TRUE` on every PDO hardware prepare. Its source comment says the goal is a stable KS target even without ACL while not treating the local PDO as proof the remote headset is physically reachable.
+
+That history makes the hint a plausible variable in the current mismatch: the OpenA2DP media PDO and KS interfaces remain present, yet Core Audio enumerates no present render endpoint and Settings Connect failures have not reached the service counter. It does **not** establish that this property causes the endpoint to be absent; the public Microsoft documentation and SDK declarations located so far expose property assignment/key/type but do not document this property's effect on AudioEndpointBuilder.
+
+Do not remove or invert the property based only on correlation. After a positive Bluetooth payload is obtained, the discriminating A/B should compare endpoint presence and the Settings one-shot reconnect/property counter with the same pairing and known awake peer, changing only this property in an isolated 1.6.x VM build. Preserve the current rollback package and leave AS-KRM-WS untouched.
