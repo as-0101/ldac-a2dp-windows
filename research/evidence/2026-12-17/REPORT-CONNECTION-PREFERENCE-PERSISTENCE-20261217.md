@@ -27,6 +27,13 @@ The live test VM's service/driver were not changed; no service restart, pairing 
 
 A previous Settings Disconnect was not observed reaching the service/KS queue in telemetry, so persistence cannot fix a request that never reaches this handler. The candidate retains the current 5-second retry cadence while auto-reconnect intent is armed; behavior, duration, and resource use while earbuds sleep in the closed case must be measured before release. Whether the PnP removal stop path sees the cleared remembered state during unpair is unverified and must be confirmed in the test VM. The audio endpoint loss/recreation path is not changed by this patch.
 
+## Retry cadence and expected closed-case cost (source-level, not a live measurement)
+
+- `kReconnectPollMs` is 5,000 ms. When `ProfileConnectIntent::should_attempt()` is true, the session advances the next deadline by 5 seconds before synchronously calling `connect_signaling()`.
+- `Transport::open_channel()` waits up to 15,000 ms for the open-channel IOCTL. Therefore an immediately returned error can lead to at most about 12 signaling-open attempts per minute while intent stays armed; if each IOCTL consumes its full timeout, the rate is at most about 4 per minute. Previously observed Win32 121 returned in 4–5 ms, so the fast-failure case is plausible, but the candidate's closed-case rate and actual CPU/radio cost are not measured.
+- After an explicit Disconnect is successfully recorded, `should_attempt()` remains false even when Bluetooth ACL is true. The 5-second loop still samples `BluetoothGetDeviceInfo`; it should issue zero signaling-open IOCTLs until explicit Connect. This distinction must be verified from candidate service log/diagnostics in the guest.
+- These are code-derived bounds, not measurements on 1.6.0.22. The installed VM remains 1.6.0.21 and no new connection attempt was made while the buds were in the case.
+
 A prior static audit said to defer intent persistence until another awake-device trace. This candidate tests that source-level Session/PnP boundary as an isolated, uninstalled experiment; it does not claim the boundary caused the user's observed failure.
 
 ## Next discriminating test
