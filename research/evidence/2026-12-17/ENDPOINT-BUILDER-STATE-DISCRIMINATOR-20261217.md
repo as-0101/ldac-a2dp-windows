@@ -38,6 +38,15 @@ Source cross-check in the current 1.6.x candidate:
 - `driver/oa2dpaudio/adapter.cpp:476-490` initializes the new audio child as
   disconnected.
 
+The topology-table comment saying “no jack” means there is no physical jack
+socket. It does not mean jack-presence reporting is absent: this driver exposes
+a logical jack for the Windows audio endpoint and maps its connected state to
+the A2DP signalling link (`driver/oa2dpaudio/mintopo.cpp:73-93`). That logical
+state is not a sensor for whether the earbuds are in the closed case. In
+particular, the source alone does not establish that the headset's case/sleep
+transition will be reflected in Windows until the Bluetooth signalling link
+actually changes.
+
 Thus, **if** AudioEndpointBuilder is seeing this topology instance and its
 bridge-to-host path, the source advertises jack detection and should let the
 endpoint remain represented as Unplugged while the profile is disconnected.
