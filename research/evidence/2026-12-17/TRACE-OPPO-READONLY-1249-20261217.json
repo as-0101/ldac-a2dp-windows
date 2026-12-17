@@ -1,0 +1,36 @@
+{
+  "captured_at_local": "2026-12-17T12:49:46.5573566+03:00",
+  "machine": "WIN2022-CODEX",
+  "owner_reported_earbuds": "inside closed case",
+  "bluetooth_peer": {
+    "matches": 1,
+    "remembered": true,
+    "authenticated": true,
+    "connected": false,
+    "inquiry_issued": false
+  },
+  "pnp": {
+    "oppo": "OK/problem 0",
+    "open_a2dp_transport": "OK/problem 0",
+    "open_a2dp_render_child": "OK/problem 0"
+  },
+  "audio": {
+    "render_endpoints_enumerated_all_states": 1,
+    "open_a2dp_endpoint_matches": 0,
+    "retained_oppo_audioendpoint": "Unknown/IsPresent=false"
+  },
+  "service": {
+    "state": "Running",
+    "log_last_write": "2026-12-17T11:43:12.8032725+03:00",
+    "latest_counters": {
+      "wave_reconnect_requests": 0,
+      "wave_disconnect_requests": 0,
+      "topology_reconnect_requests": 0,
+      "topology_disconnect_requests": 0,
+      "queue_accepted": 0,
+      "queue_rejected": 0,
+      "actions_taken": 0
+    }
+  },
+  "changes_made": []
+}
