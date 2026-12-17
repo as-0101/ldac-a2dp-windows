@@ -11,6 +11,6 @@ Target: `WIN2022-CODEX` only. No Bluetooth device, radio, pairing, service, driv
 
 ## Current awake-peer capture
 
-A fresh 90-second `DotOPPO-Wake20261217A` session was then started at 2026-12-17 11:48:01.143 UTC (14:48:01.143 +03). `logman query -ets` independently confirmed it active. It is intended to capture the owner taking the earbuds out of the closed case and wearing them, without a Settings click. The capture must be stopped and decoded before interpreting ACL, HCI, or Policy results. If it produces no payload, that is inconclusive; do not repeat Connect or infer absence of a stack event from an empty trace.
+A fresh 90-second `DotOPPO-Wake20261217A` session was then started at 2026-12-17 11:48:01.143 UTC (14:48:01.143 +03). `logman query -ets` independently confirmed it active. The owner had reported the buds were in the case; a request to remove and wear them without a Settings click was sent, but no action confirmation arrived during the window. The trace stopped at 11:49:31.686 UTC with 8 KiB ETL, two EventID 0 session headers, zero payload records, and the session absent afterward. This is an idle/owner-action-unconfirmed result, not a wake test. Do not repeat Connect or infer absence of a stack event from this empty trace.
 
 Raw ETL and decoded XML remain on the guest because their payload may contain device identity. Only sanitized event counts and state snapshots should be published.
