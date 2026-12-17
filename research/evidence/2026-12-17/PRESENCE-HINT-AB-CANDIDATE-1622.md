@@ -78,3 +78,22 @@ physical AS-KRM-WS remains out of scope.
 ## Comparability gate correction — 2026-12-17
 
 The VM's installed 1.6.0.21 transport/audio SYS hashes match the recorded MSVC/WDK diagnostic build (`sourceCommit=d51283c`, MSVC 17.14.60, SDK/WDK 10.0.26100). The first 1.6.0.22 package built locally with Clang is **not** suitable for a strict A/B comparison because its compiler differs from the installed baseline. It has not been installed. The relevant driver source at `d51283c` and the 1.6.0.21 source base differ only in package `DriverVer` metadata; this candidate's intended code delta remains the render-PDO presence property. Rebuild 1.6.0.22 inside WIN2022-CODEX with the same MSVC/WDK toolchain, verify source-to-baseline delta and catalog, then consider installation. Current .21 transport and audio packages have been exported to `C:\ProgramData\OpenA2DP\rollback\presence-ab-1622-baseline` before any candidate installation.
+
+## Same-toolchain VM build and signing — 2026-12-17 update
+
+The candidate source was archived at commit `2bd61ee` and built in WIN2022-CODEX with the same MSVC toolchain as the installed 1.6.0.21 baseline (MSVC 19.44.35230, MSBuild 17.14.60, SDK/WDK 10.0.26100). The initial build exposed a repository build-script omission: `oa2dp_reconnect_intent_tests` and `oa2dp_playback_retry_tests` were registered in CTest but missing from the target list. `BUILD-WINDOWS.ps1` now includes both; the full driver-only build completed and CTest passed 5/5 (`core`, `lifecycle`, `reconnect`, `reconnect_intent`, `playback_retry`). The build emitted one existing signed/unsigned comparison warning in `core/src/media.c`; both drivers compiled and linked.
+
+Inf2Cat passed both ServerFE_X64 packages with zero errors/warnings. Both catalogs were signed inside the VM with the existing test certificate thumbprint `CFDFBA12BD90C9718385B4F226D040B90C60FAB5`; SignTool `/pa /c` verified each SYS and INF. The staged package is at `C:\A2DP-Research\presence-ab-1622-msvc-package` in the guest:
+
+| Artifact | SHA-256 |
+|---|---|
+| `oa2dp.sys` | `BA18BDAB774A920F181D32F932720976E2E2EBC706C18E25B78AD511FEE4768C` |
+| `oa2dp.inf` | `E308F1F1B53BD89B6188D5AD2D5AC5C8CCFAB6F3F17C35C3F104DBA2B0BD292B` |
+| `oa2dp.cat` | `8156F886635DBF5CAA041E88D8D15C5C4B985A1C0731DEAE56131D5DA3FB88AF` |
+| `oa2dpaudio.sys` | `843455DE35C03CDE14A5EB742916658F9D6C6909D447A2E8AD6952FD223D6C51` |
+| `oa2dpaudio.inf` | `2074AB39BC9584DC78FF64FB87950A6A8222E778F5B5CCDF7DD7673B1973759C` |
+| `oa2dpaudio.cat` | `B7D30894DAB47BDF620B133994B4196E137245BFA4BBEAFC1CE185FF0BA40F6E` |
+
+Immediately before installation, the guest readback was driver 1.6.0.21, `PresenceNotForDevice=True`, zero present AudioEndpoints, and `oa2dpsvc=Running`. The old .21 transport/audio packages were exported to `C:\ProgramData\OpenA2DP\rollback\presence-ab-1622-baseline`.
+
+A driver-only install was then launched after stopping `oa2dpsvc`. WinRM dropped during the `pnputil` stage, before the client received per-package exit codes or the post-install readback. Since then TCP 5985 is unreachable; VMware logs show the Tools heartbeat timing out and repeated E1000 receive-ring-full messages. The remote session ended without confirming whether either or both packages were applied, or whether the service restarted. Do not repeat installation or restart the VM until its visible state and package/service readback are recovered. No physical host was touched.

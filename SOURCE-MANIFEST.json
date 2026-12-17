@@ -4,7 +4,7 @@
   "base": "07835ce (1.6.0.21 diagnostic baseline; same driver source as WIN2022-CODEX build d51283c)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Experimental diagnostic candidate 1.6.0.22. PresenceNotForDevice explicitly FALSE. Local compile/Inf2Cat passed; final comparable MSVC build and runtime test in WIN2022-CODEX pending. No physical host changes.",
+  "status": "Same-toolchain MSVC 19.44.35230 VM build passed 5/5 CTest; both ServerFE_X64 packages signed and verified in WIN2022-CODEX. Install command launched but WinRM disconnected before post-install readback; runtime A/B and installation state remain unresolved. No physical host changes.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
