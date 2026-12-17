@@ -27,3 +27,12 @@ This is consistent with the earlier direct-filter BASIC_SUPPORT probe. It contai
 ## Test implication
 
 The next useful physical test still requires the owner present and the earbuds awake. First record the current counter baselines, then use exactly one native Settings Connect. Only if no BtAudio action appears should a separate direct-filter RECONNECT be considered, followed by ACL, endpoint, AVDTP/media, and owner-confirmed audible checks. Do not send a one-shot while the buds remain asleep in the closed case.
+
+## Same-minute endpoint vs KS confirmation (11:35 guest local time)
+
+Two additional read-only probes ran sequentially in the same WIN2022-CODEX session:
+
+- Core Audio/MMDevice probe: `MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1`.
+- Direct KSCATEGORY_AUDIO topology probe: `TOPOLOGY_MATCHES=1 PATH_ENUMERATION=OK`.
+
+This confirms at the current snapshot that Windows does not enumerate the OpenA2DP render endpoint through MMDevice, while the OpenA2DP topology KS interface itself remains present. Neither command issued a BtAudio property action. No Bluetooth ACL sample was taken; no connect/disconnect, playback, pairing, service, or driver action occurred.
