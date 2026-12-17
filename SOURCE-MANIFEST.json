@@ -18,8 +18,8 @@
     },
     {
       "path": "BUILD-WINDOWS.ps1",
-      "sha256": "118430936e45842e73b7d63af1250d9423015859727b63ff304e73abc7d71800",
-      "bytes": 3130
+      "sha256": "e2d833671ea14886196af0220edb6ea8e9945594adbb8719a7c827092aa3a724",
+      "bytes": 3192
     },
     {
       "path": "BUILDING.md",
