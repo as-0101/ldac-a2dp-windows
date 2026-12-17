@@ -56,3 +56,7 @@ The guest also contains historical positive-control ETL `C:\A2DP-Research\DotCas
 ## 2026-12-17 10:44 UTC — owner put the earbuds away
 
 The owner reports the earbuds have been put into the closed case. No new Settings action or VM change was made from this report. Treat the latest Bluetooth/endpoint/service state above as the last measured VM snapshot; do not infer a fresh guest state from the physical case update. Next live discriminator remains one marked Settings Connect during an active, loss-free BTHPORT raw-HCI + Bluetooth Policy capture after the owner confirms the earbuds are awake. The positive-control ETL and interpretation gate are ready; no additional physical action is requested now.
+
+## 2026-12-17 13:45 +03 — read-only VM revalidation
+
+After the owner again reported the earbuds inside the case, a read-only WinRM snapshot of WIN2022-CODEX found `oa2dpsvc` Running; transport and render drivers both 1.6.0.21; OPPO, Generic Bluetooth Adapter, OpenA2DP transport, and MEDIA PnP nodes Present/OK; matching present Core Audio endpoints=0; active DotOPPO/DotCase ETW sessions=0; service-log last write remained 11:43:12 +03. This is consistent with a paired-but-not-connected case-state, but the snapshot did not query a fresh ACL bit and must not be presented as a new ACL measurement. No driver, service, adapter, pairing, or playback changes were made. The failed Settings-click boundary remains unmeasured until the buds are awake and the prepared capture is active.
