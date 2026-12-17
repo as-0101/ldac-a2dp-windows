@@ -996,3 +996,8 @@ Static review of the current service path: `AudioFormat.Running=0` starts the 3 
 
 
 Playback-map provenance clarification: the local worktree includes later .22 connect-preference/ACL and diagnostics changes than the installed .21 service. Diffing pre-persistence parent `77f06a9` against the current worktree showed the PCM idle timer and `start_stream`/resume/SUSPEND decisions unchanged; this is source-diff evidence, not proof of installed binary identity. Clarification recorded in local follow-up commit `3afaac74c0e7c52b4a8cb0cb3b844e4178b0f008`.
+
+
+## WIN2022-CODEX Code Integrity blocker — 17 Dec 2026
+
+Owner-reported VM reboot followed by a read-only WinRM snapshot: installed OpenA2DP Bluetooth Audio Transport is 1.6.0.22 (oem11.inf), PnP ProblemCode 52; Code Integrity Operational Event 3004 says oa2dp.sys hash could not be found. Paired OPPO and base BT stack are healthy, but no present AudioEndpoint exists. Guest BCD testsigning is Yes. Installed INF declares 1.6.0.22 and CatalogFile=oa2dp.cat. CAT Authenticode is Valid (OpenA2DP BC1 VM Test Signing 2026-12); this alone does not prove SYS catalog membership. SYS SHA-256 BA18BDAB774A920F181D32F932720976E2E2EBC706C18E25B78AD511FEE4768C; CAT SHA-256 8156F886635DBF5CAA041E88D8D15C5C4B985A1C0731DEAE56131D5DA3FB88AF. signtool.exe is unavailable in guest, so exact integrity cause remains unresolved. oa2dpsvc Running/Automatic. Local evidence: C:\\A2DP-Research\\REPORT-WIN2022-CODE52-PACKAGE-20261217.md. Audio/reconnect behavior cannot be evaluated until transport loads; next step is read-only catalog membership/provenance verification. No changes to guest, radio, pairing, BCD, or physical host.
