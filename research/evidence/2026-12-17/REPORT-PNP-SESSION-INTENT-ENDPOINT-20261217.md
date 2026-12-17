@@ -39,11 +39,19 @@ No ETW session was started. A tool-policy check rejected a temporary `logman cre
 
 OPPO's official Enco Buds2 product page says “Instant Auto Connection” after a simple setup through a phone pop-up and says the buds connect automatically once the case is opened. Its footnote limits the quick-connection pop-up to supported ColorOS 11.0+ models. This documents a vendor phone feature; it does not specify Windows Server or guarantee that Windows will initiate an A2DP profile reconnect when the earbuds are removed from a closed case. The Windows test therefore remains a product-specific interoperability test, and must distinguish headset wake/advertising, Bluetooth ACL establishment, OpenA2DP profile channels, endpoint availability, and actual sound. Source: [OPPO Enco Buds2](https://www.oppo.com/en/accessories/oppo-enco-buds2/) (sections “Open Up Flash Connect” and footnote 8).
 
+## Where this code initiates a Bluetooth profile connection
+
+The Microsoft Bluetooth Devices API exposes enumeration, authentication, service enablement and device information, but no `BluetoothConnectDevice` function. Microsoft's documented Bluetooth socket connection path is Winsock `connect()` using a `SOCKADDR_BTH`, addressed either to an RFCOMM/L2CAP port or service UUID. OpenA2DP does not use Winsock: its service calls `IOCTL_OA2DP_OPEN_CHANNEL`; the driver submits a `BRB_L2CA_OPEN_CHANNEL` for the AVDTP PSM to the Bluetooth profile stack. This is the profile-channel open attempt, not a separate request to Windows Settings to establish ACL. See [Bluetooth API header](https://learn.microsoft.com/en-us/windows/win32/api/bluetoothapis/) and [Bluetooth and connect](https://learn.microsoft.com/en-us/windows/win32/bluetooth/bluetooth-and-connect).
+
+In the current source, `settings_connect()` is only reached after the audio miniport queues a BtAudio action and the service consumes it. The service then arms intent and polls `BluetoothGetDeviceInfo().fConnected`; if the ACL is false, it still attempts the driver L2CAP open while that intent remains armed. A successful new pairing can take a different route because Windows brings up transport/PnP children and a new service session resets intent state. This narrows the code-level investigation: do not search for a missing `BluetoothConnectDevice` call or transplant the pairing wizard. First determine why the native Settings click does not generate a BtAudio action, then separately test whether the L2CAP open succeeds when the buds are awake. No live call or device state was changed for this source audit.
+
 ## Source pointers
 
 - `service/src/reconnect_policy.h`: intent state transitions and `should_attempt()` gate.
 - `service/src/session.cpp`: `reset_runtime_state()`, KS action handling, ACL/reconnect polling, jack publication, and playback suspend/resume logic.
 - `service/src/main.cpp`: `DeviceManager` session removal/recreation on transport-interface events.
+- `service/src/driver_io.cpp`: user-mode `IOCTL_OA2DP_OPEN_CHANNEL` call and timeout.
+- `driver/oa2dp/driver.c` and `driver/oa2dp/l2cap.c`: IOCTL dispatch and `BRB_L2CA_OPEN_CHANNEL` submission.
 - `driver/oa2dpaudio/adapter.cpp`: audio subdevice install on render-child start.
 - `driver/oa2dpaudio/mintopo.cpp`: jack state and BtAudio one-shot property handler.
 - `research/evidence/2026-12-17/AUDIOENDPOINT-STATE-20261217.md`: endpoint and direct-KS probe evidence.
