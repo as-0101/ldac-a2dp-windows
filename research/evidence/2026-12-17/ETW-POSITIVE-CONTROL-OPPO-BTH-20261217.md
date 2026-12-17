@@ -1,0 +1,28 @@
+# Bluetooth ETW positive control for the OPPO reconnect capture
+
+Date: 2026-12-17. All inspection was read-only on `WIN2022-CODEX`.
+
+## Historical positive control, re-decoded on the current guest
+
+The VM retains the raw, identity-bearing ETL `C:\A2DP-Research\DotCase-d3f981d2.etl` from a controlled failed reconnect on 2026-12-15. It was decoded again with the VM's current `tracerpt`:
+
+- ETL size: 196,608 bytes.
+- 5 decoded records total: 2 ETW session headers (EventID 0), 1 `Microsoft-Windows-BTH-BTHPORT` EventID 244, and 2 `Microsoft-Windows-Bluetooth-Policy` EventID 10 records.
+- Lost events: 0.
+- Earlier analysis of this trace found Event 244 on the OpenA2DP → Bluetooth enumerator → BTHPORT path, and Policy Event 10 records for failed remote connection attempts. This confirms the relevant registered provider/event metadata has produced useful Bluetooth payload records on this exact VM before.
+- The raw ETL and decoded XML remain only on the VM because their payload includes device-identifying data. This report publishes only sanitized provider names, event IDs, counts, and loss count.
+
+## Relation to the current recorder
+
+The newly validated `logman -pf` file enables the same BTHPORT raw-HCI/L2CAP mask (`0xE000000000000000`, level `0xff`) and the same Bluetooth Policy provider (all keywords, level `0xff`). Its 3-second idle smoke started and stopped cleanly with 0 lost events but produced only the expected two session headers. That smoke confirms session lifecycle, not that a Settings action will produce payload.
+
+The historical ETL is the positive control for event generation and decoding; the current `-pf` session is only known to be armed and loss-free so far. Before using another owner click as evidence, start that exact `-pf` capture and confirm it is active. Then issue one Settings Connect with the buds confirmed awake/worn and require a payload event in the resulting ETL before interpreting the trace. Keep user action marker, ACL, PnP endpoint state, BtAudio counters, and ETW in the same time window. Do not issue a direct KS action in that run.
+
+## Interpretation gate
+
+- A logged HCI/Policy attempt with no ACL success points to the Windows Bluetooth/VM transport/peer response path; do not patch the A2DP codec for that result.
+- ACL success without an OpenA2DP BtAudio action or render endpoint points to the Windows Settings/PnP/KS handoff; investigate that boundary before changing the stream engine.
+- A BtAudio action reaching the service followed by an L2CAP/AVDTP failure is the first outcome that justifies a targeted OpenA2DP reconnect/transport patch.
+- A live profile and endpoint with no audible playback belongs to the separate PCM/AVDTP playback-recovery path and requires an owner sound check.
+
+The buds are currently reported inside the closed case. No additional user action is requested until the next trace is fully prepared.
