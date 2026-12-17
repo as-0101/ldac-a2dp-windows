@@ -174,7 +174,9 @@ static NTSTATUS Oa2dpPrepareRender(WDFDEVICE child, WDFCMRESLIST raw, WDFCMRESLI
 {
     static const DEVPROPKEY presenceNotForDevice =
         {{0x80d81ea6,0x7473,0x4b0c,{0x82,0x16,0xef,0xc1,0x1a,0x2c,0x4c,0x8b}},5};
-    DEVPROP_BOOLEAN value = DEVPROP_TRUE;
+    /* A/B candidate: report the audio PDO itself as not proving physical
+     * headset presence, matching the default property semantics. */
+    DEVPROP_BOOLEAN value = DEVPROP_FALSE;
     WDF_DEVICE_PROPERTY_DATA prop;
     UNREFERENCED_PARAMETER(raw);
     UNREFERENCED_PARAMETER(translated);
