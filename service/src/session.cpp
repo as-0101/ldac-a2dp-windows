@@ -1183,14 +1183,26 @@ void Session::stream_loop()
     const bool use_abr = set.adaptive_bitrate && (info.levels > 1 || info.native_abr);
     oa2dp_abr_init(&abr, info.levels, kAbrHighWater, kAbrLowWater, kAbrDownHoldMs, kAbrUpHoldMs);
 
-    uint64_t bytes_sent = 0;
+    uint64_t bytes_submitted = 0;
+    uint64_t submission_failures = 0;
+    DWORD first_submission_error = ERROR_SUCCESS;
     DWORD window_start = GetTickCount(), last_abr = window_start;
+    OA2DP_TX_STATE tx_window_start{};
+    bool have_tx_window_start = tr_.tx_state(tx_window_start, 50);
     LOGI("streaming %s: %u Hz, %u ch, %u samples/call", oa2dp_codec_name(cfg.codec),
          info.sample_rate, ch, spc);
 
     auto send_packet = [&](size_t len) {
-        if (len && tr_.send_media(pkt.data(), len))
-            bytes_sent += len;
+        if (!len)
+            return;
+        DWORD send_error = ERROR_SUCCESS;
+        if (tr_.send_media(pkt.data(), len, &send_error)) {
+            bytes_submitted += len;
+        } else {
+            ++submission_failures;
+            if (first_submission_error == ERROR_SUCCESS)
+                first_submission_error = send_error;
+        }
     };
 
     while (streaming_) {
@@ -1257,11 +1269,38 @@ void Session::stream_loop()
             }
         }
         if (now - window_start >= 1000) {
+            OA2DP_TX_STATE tx_window_end{};
+            if (tr_.tx_state(tx_window_end, 50)) {
+                if (have_tx_window_start) {
+                    LOGI("media TX window: submitted_bytes=%llu submission_failures=%llu first_submit_error=%lu completed_packets=%llu failed_packets=%llu queued_packets=%lu queued_bytes=%lu",
+                         static_cast<unsigned long long>(bytes_submitted),
+                         static_cast<unsigned long long>(submission_failures),
+                         first_submission_error,
+                         static_cast<unsigned long long>(tx_window_end.SentPackets - tx_window_start.SentPackets),
+                         static_cast<unsigned long long>(tx_window_end.FailedPackets - tx_window_start.FailedPackets),
+                         tx_window_end.QueuedPackets, tx_window_end.QueuedBytes);
+                } else {
+                    LOGI("media TX window: submitted_bytes=%llu submission_failures=%llu first_submit_error=%lu completed_packets=baseline-unavailable failed_packets=baseline-unavailable queued_packets=%lu queued_bytes=%lu",
+                         static_cast<unsigned long long>(bytes_submitted),
+                         static_cast<unsigned long long>(submission_failures),
+                         first_submission_error,
+                         tx_window_end.QueuedPackets, tx_window_end.QueuedBytes);
+                }
+                tx_window_start = tx_window_end;
+                have_tx_window_start = true;
+            } else {
+                LOGW("media TX window: TX-state query failed; submitted_bytes=%llu submission_failures=%llu first_submit_error=%lu",
+                     static_cast<unsigned long long>(bytes_submitted),
+                     static_cast<unsigned long long>(submission_failures), first_submission_error);
+                have_tx_window_start = false;
+            }
             std::lock_guard<std::mutex> lock(status_mu_);
-            status_.bitrate = static_cast<uint32_t>(bytes_sent * 8000 / (now - window_start));
+            status_.bitrate = static_cast<uint32_t>(bytes_submitted * 8000 / (now - window_start));
             status_.abr_level = abr.level;
             publish_status(info_.RemoteAddress, status_);
-            bytes_sent = 0;
+            bytes_submitted = 0;
+            submission_failures = 0;
+            first_submission_error = ERROR_SUCCESS;
             window_start = now;
         }
     }

@@ -54,10 +54,10 @@ public:
     int recv(OA2DP_CHANNEL_KIND kind, uint8_t *buf, size_t cap, DWORD timeout_ms,
              HANDLE cancel = nullptr);
     bool wait_event(OA2DP_EVENT &ev, HANDLE cancel);
-    bool tx_state(OA2DP_TX_STATE &out);
+    bool tx_state(OA2DP_TX_STATE &out, DWORD timeout_ms = 1000);
 
     // Media: up to kSlots sends in flight; blocks when all are busy.
-    bool send_media(const uint8_t *data, size_t len);
+    bool send_media(const uint8_t *data, size_t len, DWORD *error = nullptr);
     void drain_media();
 
 private:
