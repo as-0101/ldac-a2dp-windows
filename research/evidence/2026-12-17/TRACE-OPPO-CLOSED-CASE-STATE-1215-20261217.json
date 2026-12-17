@@ -1,0 +1,36 @@
+{
+  "captured_at_local": "2026-12-17T12:15:06.119+03:00",
+  "owner_reported_case": "closed",
+  "scope": "WIN2022-CODEX read-only state; no radio, pairing, service, driver, or host changes",
+  "peer": {
+    "match_count": 1,
+    "connected": false,
+    "remembered": true,
+    "authenticated": true
+  },
+  "present_pnp_devices": [
+    { "class": "Bluetooth", "name": "OPPO Enco Buds2", "status": "OK", "problem": "CM_PROB_NONE" },
+    { "class": "MEDIA", "name": "OpenA2DP Bluetooth Headphones", "status": "OK", "problem": "CM_PROB_NONE" },
+    { "class": "Bluetooth", "name": "OpenA2DP Bluetooth Audio Transport", "status": "OK", "problem": "CM_PROB_NONE" }
+  ],
+  "drivers": [
+    { "device": "OpenA2DP Bluetooth Headphones", "version": "1.6.0.21" },
+    { "device": "OpenA2DP Bluetooth Audio Transport", "version": "1.6.0.21" }
+  ],
+  "core_audio_open_a2dp_endpoint": "not enumerated; 1 other render endpoint enumerated",
+  "service": {
+    "name": "oa2dpsvc",
+    "status": "Running",
+    "log_last_write_local": "2026-12-17T11:43:12.803+03:00",
+    "last_bt_audio_counts": {
+      "topology_property_requests": 2,
+      "wave_property_requests": 0,
+      "reconnect_requests": 0,
+      "disconnect_requests": 0,
+      "queue_accepted": 0,
+      "queue_rejected": 0,
+      "actions_taken": 0
+    }
+  },
+  "interpretation": "The paired peer and OpenA2DP PnP nodes are present, but the Bluetooth ACL and named Core Audio endpoint are absent. PnP presence does not prove that the audio endpoint or physical audio path is ready."
+}
