@@ -86,6 +86,10 @@ private:
     void begin_streaming();
     void end_streaming();
     void publish(const char *state);
+    void persist_connect_preference();
+    void observe_acl_connected();
+    void observe_peer_signaling();
+    void observe_audio_demand();
 
     // AVDTP callbacks
     static int cb_send(void *user, const uint8_t *pdu, size_t len);
@@ -122,6 +126,7 @@ private:
     // The intent survives remote/link loss, so case-to-ear can recover without another click.
     // Windows Disconnect is authoritative and disarms it until a later explicit Connect.
     ProfileConnectIntent connect_intent_;
+    ProfileConnectPreference persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
     bool control_ready_ = false;
     DWORD next_control_open_ = 0;
     // The session thread owns the retry budget for this headset alone.

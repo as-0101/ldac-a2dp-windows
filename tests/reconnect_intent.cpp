@@ -52,5 +52,17 @@ int main()
 
     intent.reset();
     check(!intent.armed() && !intent.manually_disconnected(), "session reuse resets intent");
+
+    // A recreated Session restores persisted policy without conflating pairing with intent.
+    intent.restore(oa2dp::ProfileConnectPreference::AutoReconnect);
+    check(intent.armed() && intent.should_attempt(false, false),
+          "restored auto preference retries after session recreation");
+    intent.restore(oa2dp::ProfileConnectPreference::UserDisconnected);
+    check(intent.manually_disconnected() && !intent.should_attempt(false, true),
+          "restored disconnect latch blocks retries even with ACL");
+    intent.restore(oa2dp::ProfileConnectPreference::Unspecified);
+    check(!intent.armed() && !intent.manually_disconnected() &&
+              !intent.should_attempt(false, false),
+          "unspecified preference preserves paired-idle behavior");
     return failures == 0 ? 0 : 1;
 }

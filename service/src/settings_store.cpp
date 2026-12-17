@@ -85,6 +85,45 @@ bool save_settings(uint64_t bt_addr, const oa2dp_settings &s)
     return true;
 }
 
+ProfileConnectPreference load_connect_preference(uint64_t bt_addr)
+{
+    std::wstring path = kDevicesKey + address_key(bt_addr);
+    DWORD type = 0;
+    DWORD value = 0;
+    DWORD bytes = sizeof(value);
+    LONG status = RegGetValueW(HKEY_LOCAL_MACHINE, path.c_str(), L"ConnectionPreference",
+                               0, &type, &value, &bytes);
+    if (status == ERROR_FILE_NOT_FOUND || status == ERROR_PATH_NOT_FOUND)
+        return ProfileConnectPreference::Unspecified;
+    if (status != ERROR_SUCCESS)
+        return ProfileConnectPreference::UserDisconnected;
+    if (type != REG_DWORD || bytes != sizeof(value))
+        return ProfileConnectPreference::UserDisconnected;
+    switch (value) {
+    case static_cast<DWORD>(ProfileConnectPreference::AutoReconnect):
+        return ProfileConnectPreference::AutoReconnect;
+    case static_cast<DWORD>(ProfileConnectPreference::UserDisconnected):
+        return ProfileConnectPreference::UserDisconnected;
+    default:
+        // Fail closed for an unknown persisted value.
+        return ProfileConnectPreference::UserDisconnected;
+    }
+}
+
+bool save_connect_preference(uint64_t bt_addr, ProfileConnectPreference preference)
+{
+    std::wstring path = kDevicesKey + address_key(bt_addr);
+    HKEY k;
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, path.c_str(), 0, nullptr, 0, KEY_SET_VALUE,
+                        nullptr, &k, nullptr) != ERROR_SUCCESS)
+        return false;
+    DWORD value = static_cast<DWORD>(preference);
+    LONG result = RegSetValueExW(k, L"ConnectionPreference", 0, REG_DWORD,
+                                 reinterpret_cast<const BYTE *>(&value), sizeof(value));
+    RegCloseKey(k);
+    return result == ERROR_SUCCESS;
+}
+
 void publish_status(uint64_t bt_addr, const LiveStatus &st)
 {
     std::wstring path = kStatusKey + address_key(bt_addr);
