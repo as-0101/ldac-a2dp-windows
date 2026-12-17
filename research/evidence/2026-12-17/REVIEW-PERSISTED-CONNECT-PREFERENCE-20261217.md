@@ -34,3 +34,9 @@ References: [BluetoothGetDeviceInfo](https://learn.microsoft.com/en-us/windows/w
 OPPO's current Enco Buds2 product page describes “Instant Auto Connection” only after setup through a pop-up window on a phone. It separately lists pairing mode and compatibility with Bluetooth 5.2-or-lower devices, but does not document the same case-open automatic-connect behavior for Windows Server or for ordinary manual Windows pairing. The owner's case-removal observations remain valuable test evidence, but they do not establish that Windows Server is expected to reproduce OPPO's phone-specific quick-pair flow. Continue to pursue reliable Windows profile reconnection; treat the phone pop-up procedure as a separate pairing path, not an established Windows contract.
 
 Reference: [OPPO Enco Buds2 product page](https://www.oppo.com/in/accessories/oppo-enco-buds2/).
+
+## Portable policy tests on the research host
+
+The existing `tests/reconnect_intent.cpp` and `tests/playback_retry.cpp` were compiled and executed against the current PR worktree source using the available LLVM clang++/lld-link. The host does not have the C++ standard library headers installed, so the test-only build used temporary minimal `cstdio`/`cstdint` headers: the `uint32_t`/`int32_t` aliases were exact 32-bit Windows types, and `fprintf` was a no-op used only for failure labels. Both test programs returned exit code 0 (`reconnect_intent PASS`, `playback_retry PASS`).
+
+This validates only the portable policy state machines and retry deadline arithmetic. It does not compile the Windows service, exercise registry persistence or KS dispatch, test Bluetooth/L2CAP behavior, or verify audible playback in WIN2022-CODEX. Temporary build artifacts are outside the repository under `%TEMP%`; no tracked source or VM state was changed by the test run.
