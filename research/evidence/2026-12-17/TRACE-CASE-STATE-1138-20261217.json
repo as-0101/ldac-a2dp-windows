@@ -1,0 +1,25 @@
+{
+  "capturedLocal": "2026-12-17T11:38:18+03:00",
+  "guest": "WIN2022-CODEX",
+  "ownerReportedEarbuds": "in closed case",
+  "captureType": "single read-only snapshot",
+  "bluetoothGetDeviceInfo": {
+    "apiResult": 0,
+    "connected": false,
+    "remembered": true,
+    "authenticated": true
+  },
+  "pnp": {
+    "oppoBluetooth": "present-ok",
+    "openA2dpTransport": "present-ok",
+    "openA2dpMedia": "present-ok"
+  },
+  "coreAudioRenderStates": [8],
+  "oa2dpService": "running",
+  "serviceLog": {
+    "bytes": 199761,
+    "lastWriteLocal": "2026-12-17T11:18:09+03:00"
+  },
+  "actionsIssued": 0,
+  "interpretation": "At this snapshot the saved OPPO record was not ACL-connected; the retained render endpoint was UNPLUGGED (state 8). The service log had not changed since 11:18:09. This is a single in-case state, not a wake/autoconnect or sound test."
+}

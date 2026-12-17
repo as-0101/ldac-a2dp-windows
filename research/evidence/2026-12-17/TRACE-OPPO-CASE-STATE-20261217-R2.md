@@ -24,6 +24,10 @@ At 11:18:09 the service log recorded:
 
 This is consistent with the earlier direct-filter BASIC_SUPPORT probe. It contains no connect/disconnect action. At the 11:31 snapshot, the endpoint remained absent while the audio miniport's parent PnP device stayed present and OK. The capture does not explain why AudioEndpointBuilder has not enumerated a render endpoint, and it does not test wake or sound.
 
+## Follow-up point sample at 11:38 +03
+
+At 11:38:18 +03, while the owner reported the buds in the closed case, a read-only Bluetooth API query returned `fConnected=false`, `remembered=true`, and `authenticated=true`. The OPPO Bluetooth node, OpenA2DP transport, and OpenA2DP MEDIA child were present and OK. The retained Core Audio render endpoint was `DEVICE_STATE_UNPLUGGED` (8). `oa2dpsvc` was Running, and its log remained at 199,761 bytes with last write 11:18:09. No Bluetooth action was issued. This records a single in-case snapshot only; it is not an auto-connect or playback test. Sanitized JSON: [`TRACE-CASE-STATE-1138-20261217.json`](TRACE-CASE-STATE-1138-20261217.json).
+
 ## Test implication
 
 The next useful physical test still requires the owner present and the earbuds awake. First record the current counter baselines, then use exactly one native Settings Connect. Only if no BtAudio action appears should a separate direct-filter RECONNECT be considered, followed by ACL, endpoint, AVDTP/media, and owner-confirmed audible checks. Do not send a one-shot while the buds remain asleep in the closed case.
