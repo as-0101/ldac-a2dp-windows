@@ -26,3 +26,16 @@ The historical ETL is the positive control for event generation and decoding; th
 - A live profile and endpoint with no audible playback belongs to the separate PCM/AVDTP playback-recovery path and requires an owner sound check.
 
 The buds are currently reported inside the closed case. No additional user action is requested until the next trace is fully prepared.
+
+## Re-check of existing captures from the bounded recorder — 2026-12-17 15:20 +03
+
+Without starting a new ETW window or touching Bluetooth, the existing bounded-recorder candidate files in the guest were decoded with `tracerpt` into a temporary directory. Each decoded successfully but contained only two EventID 0 session headers and zero payload records:
+
+- `DotOPPO-ready-20261217-103257.etl` — 8,192 bytes.
+- `case-to-ear.etl` — 8,192 bytes.
+- `DotOPPO-Smoke20261217A.etl` — 8,192 bytes.
+- `DotOPPO-Wake20261217A.etl` — 8,192 bytes.
+
+Therefore there is no already available non-invasive positive control showing that the current bounded recorder produces a BTHPORT or Bluetooth Policy payload event. The historical `DotCase-d3f981d2.etl` remains a positive control for prior provider/decoder capability only; it does not validate a fresh event from this recorder. No ETW session was started, no Bluetooth action was issued, and no driver, service, settings, or pairing state was changed.
+
+**Blocker / next discriminator:** producing an actual BTHPORT/Policy event requires a real Bluetooth transition (such as waking the peer / attempting its native connection) while a verified capture is active. The earbuds are currently reported in their closed case, and this pass did not create that transition. Do not repeat the empty capture or treat headers as event evidence. When the owner is ready to wake the buds, first verify an existing capture is active, then collect one marked natural wake transition and require a nonzero payload record before any Settings Connect click.
