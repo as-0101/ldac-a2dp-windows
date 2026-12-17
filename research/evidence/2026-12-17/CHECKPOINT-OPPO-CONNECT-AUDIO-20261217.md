@@ -152,3 +152,7 @@ Read-only guest inspection confirmed a restart at 16:57 guest time following Sys
 ## 2026-12-17 — endpoint-state event decode and capture readiness
 
 Decoded the guest Audio/Operational Event 65 records in the PnP setup window: 12 events from 18:38:24–18:38:25, ten state 4 (`DEVICE_STATE_NOTPRESENT`) and two state 8 (`DEVICE_STATE_UNPLUGGED`), with no Active state. This coincides with Kernel-PnP render-child configuration/start and the service PnP query-remove/session teardown. It strengthens the finding of endpoint churn, but does not isolate cause. Read-only preflight found no active DotOPPO/DotCase ETW sessions; synchronized Bluetooth capture and state sampler are staged and hash-checked. No new capture was started while the buds remain reported in the closed case. See `POST-REBOOT-STATE-AND-ENDPOINT-20261217.md`.
+
+## 2026-12-17 — A/B transport package revalidated
+
+Read-only verification recovered the signed 1.6.0.22 transport candidate, intended to set `PresenceNotForDevice` false, plus its .21 transport rollback. SYS membership verifies against the signed CAT. Current audio .23 remains installed; do not use the .22 audio package because it predates the nonpaged topology callback repair. The candidate has not been installed; the previously documented Bluetooth-event capture gate remains before its A/B. Hashes and package path are in `POST-REBOOT-STATE-AND-ENDPOINT-20261217.md` and the original build/signing evidence remains in `PRESENCE-HINT-AB-CANDIDATE-1622.md`.
