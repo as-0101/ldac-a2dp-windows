@@ -74,3 +74,7 @@ The branch is not install-ready until signed with the existing VM-local test
 certificate. No Bluetooth action, service restart, pairing change, or physical
 host operation occurred. Runtime comparison still requires an awake OPPO peer;
 physical AS-KRM-WS remains out of scope.
+
+## Comparability gate correction — 2026-12-17
+
+The VM's installed 1.6.0.21 transport/audio SYS hashes match the recorded MSVC/WDK diagnostic build (`sourceCommit=d51283c`, MSVC 17.14.60, SDK/WDK 10.0.26100). The first 1.6.0.22 package built locally with Clang is **not** suitable for a strict A/B comparison because its compiler differs from the installed baseline. It has not been installed. The relevant driver source at `d51283c` and the 1.6.0.21 source base differ only in package `DriverVer` metadata; this candidate's intended code delta remains the render-PDO presence property. Rebuild 1.6.0.22 inside WIN2022-CODEX with the same MSVC/WDK toolchain, verify source-to-baseline delta and catalog, then consider installation. Current .21 transport and audio packages have been exported to `C:\ProgramData\OpenA2DP\rollback\presence-ab-1622-baseline` before any candidate installation.

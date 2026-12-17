@@ -1,10 +1,10 @@
 {
-  "candidate": "TASK011-BC1",
-  "version": "1.6.0.21",
-  "base": "d51283c (research/oppo-reconnect-intent-1621)",
+  "candidate": "TASK011-BC1 presence-property A/B",
+  "version": "1.6.0.22",
+  "base": "07835ce (1.6.0.21 diagnostic baseline; same driver source as WIN2022-CODEX build d51283c)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Diagnostic candidate 1.6.0.21 built, verified and installed in WIN2022-CODEX; Bluetooth PnP stack/session churn observed and Settings Connect remains unsuccessful. No audible reconnect acceptance yet.",
+  "status": "Experimental diagnostic candidate 1.6.0.22. PresenceNotForDevice explicitly FALSE. Local compile/Inf2Cat passed; final comparable MSVC build and runtime test in WIN2022-CODEX pending. No physical host changes.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
@@ -223,8 +223,8 @@
     },
     {
       "path": "driver/oa2dp/driver.c",
-      "sha256": "3df16262a4ad1b4764a9cfe47b4ff6499b6ef695fd5f8b5f57eaba876f7ef9dd",
-      "bytes": 12775
+      "sha256": "f49c2e00750712dd819c02fadcad8c073f8372aea54116e9dc2819a295bb7d6d",
+      "bytes": 12921
     },
     {
       "path": "driver/oa2dp/l2cap.c",
@@ -238,7 +238,7 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "2f9bcd2d67592aa9f310d34cad8bd5977f33fadd5222b3d6b8bc9f7611f8946f",
+      "sha256": "e308f1f1b53bd89b6188d5ad2d5ac5c8ccfab6f3f17c35c3f104dba2b0bd292b",
       "bytes": 1936
     },
     {
@@ -308,7 +308,7 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "95f9a66e6dd0250a150c901a7ceebff69ded615915f9f1f56ebad4defeb76f5c",
+      "sha256": "2074ab39bc9584dc78ff64fb87950a6a8222e778f5b5ccdf7dd7673b1973759c",
       "bytes": 4687
     },
     {
@@ -398,13 +398,13 @@
     },
     {
       "path": "research/evidence/2026-12-16/TRACE-OPPO-CONTAINER-DISPLAY-HINT-R1.json",
-      "sha256": "69714fedcb2c3fe8f1923ddc910ac42afca11664ee0ac01ea1946394a88ceb87",
-      "bytes": 595
+      "sha256": "c4448356bb60d8600dd0011d5224182b5d8d0bfe0002d28ff0a70e6e2661232b",
+      "bytes": 602
     },
     {
       "path": "research/evidence/2026-12-16/TRACE-OPPO-PLAYBACK-NEAR-CASE-20261216-R1.json",
-      "sha256": "71eafb70f050216408a2b1100fc667fb79ba5be5bc7d3f6b24a538c742c64aa4",
-      "bytes": 1406
+      "sha256": "b02292576c011171ae0a9a0f3d87237a28b4d1a8738f6951f61f6fee3fd8fe6b",
+      "bytes": 1427
     },
     {
       "path": "research/evidence/2026-12-16/TRACE-OPPO-POST-DISCONNECT-20261216-2335.jsonl",
@@ -428,8 +428,8 @@
     },
     {
       "path": "research/evidence/2026-12-16/TRACE-WIN2022-RETURN-STATE-R1.json",
-      "sha256": "10fed7f2e8e4a0bed685b4f323ea4f5815bd8e04f7267aadfe517fb49ad0b5db",
-      "bytes": 808
+      "sha256": "bc21dac88b5c764cfaf3a7b3617f5474ada6b02c52ac14d4473e42ff2591d597",
+      "bytes": 829
     },
     {
       "path": "research/evidence/2026-12-16/oppo-case-cycle-service-events-20261216.log",
@@ -443,13 +443,13 @@
     },
     {
       "path": "research/evidence/2026-12-16/oppo-case-disconnect-autoreconnect-summary-20261216.json",
-      "sha256": "42a28ce96382b6fc720d1ddf844b9485523199262dc379d74cc2c7f67a5fd292",
-      "bytes": 2238
+      "sha256": "60106e49e9407cf69a930163d5237a100a12ac720f006566c7bf464e64744d2f",
+      "bytes": 2280
     },
     {
       "path": "research/evidence/2026-12-16/oppo-case-removal-no-auto-connect-r1.jsonl",
-      "sha256": "deff243ccb2928726e60ddf7caba81987b8dfd510a3706e58017d67c9b1ec5b7",
-      "bytes": 30261
+      "sha256": "dd55646422bd21b235d2563180737ec8025a441a81b0a13970e9e9eea1bdca75",
+      "bytes": 30389
     },
     {
       "path": "research/evidence/2026-12-16/oppo-closed-case-inquiry-r1.json",
@@ -458,13 +458,13 @@
     },
     {
       "path": "research/evidence/2026-12-16/oppo-settings-connect-awake-r1.jsonl",
-      "sha256": "ad0124df7a615b32047124983f8cdf2254e9930194301fcb19e52f3b0c827561",
-      "bytes": 15157
+      "sha256": "b017df8c0da8017fff084ee950fb6e1bc86bbcc6535ea465e88977056507e514",
+      "bytes": 15221
     },
     {
       "path": "research/evidence/2026-12-16/oppo-settings-connect-postupdate-r2.jsonl",
-      "sha256": "ec8f9b8e3c183f15c98e56b675ace0c941792dc40fcf8c9c6768842b63d99036",
-      "bytes": 13451
+      "sha256": "1b00563935e1c2cac55ffd945b9459861f3bc8454c6c18df97f4a312d6a0fbc4",
+      "bytes": 13528
     },
     {
       "path": "research/evidence/2026-12-17/BUILD-1.6.0.21-DIAGNOSTIC.json",
@@ -528,13 +528,13 @@
     },
     {
       "path": "service/src/driver_io.cpp",
-      "sha256": "e3c96b4556d411efeacd467611cb3878aff5a5c35c109de9b3b13a7e2e1cc8d9",
-      "bytes": 10882
+      "sha256": "67953fed15cb1db602270181076ec2574f57999c13454a20e5e86b71a68599b1",
+      "bytes": 11297
     },
     {
       "path": "service/src/driver_io.h",
-      "sha256": "9641b1a35faef5ebc6a596c58fd5c49e0ca53d428b8677b9d40ebdd881c9382d",
-      "bytes": 3413
+      "sha256": "c40e6e225d8c1a94357a2c972ca1b40f5b684262b3e00ad3dbfa1b969e8749fd",
+      "bytes": 3486
     },
     {
       "path": "service/src/log.cpp",
@@ -553,33 +553,33 @@
     },
     {
       "path": "service/src/playback_retry.h",
-      "sha256": "ae603ef1b93c71ccea25e7b87fbf9ab7b98956ee0e206b7ce5013fbc6c13e5b5",
-      "bytes": 807
+      "sha256": "ebf4669cf574648cb19a599a1afdbe1d0c5768964ec9b23f411f56c80bc24aa0",
+      "bytes": 839
     },
     {
       "path": "service/src/reconnect_policy.h",
-      "sha256": "d9970bcc6c6a733e9bbd94e414f7ded6aa17afaa002aa151f22ff01a58614c77",
-      "bytes": 1397
+      "sha256": "78f8bcabbca4cb06c546e050ce12ca0ec297f108fa279f647a787dfcc6c83196",
+      "bytes": 2806
     },
     {
       "path": "service/src/session.cpp",
-      "sha256": "f69b86851ebde97b35f8855f9163b6b99745b93a3c13de1d7ac1b2711ebca33d",
-      "bytes": 47485
+      "sha256": "7355390f14df81f2d8bc7d1caba36b4477ec61a62de659d3e04bdb42df4c40ac",
+      "bytes": 52807
     },
     {
       "path": "service/src/session.h",
-      "sha256": "1ae7e9c013cad9650474056aa13d46426dbf7a700db6f4151a3e39fe8a12f4ad",
-      "bytes": 5419
+      "sha256": "edc327d13ba6b83dd8465e34f616c47a7fa919cc21bfdfed10a516d27e63ad15",
+      "bytes": 5665
     },
     {
       "path": "service/src/settings_store.cpp",
-      "sha256": "2e2c70431bab5c8f0e34d402f668ec008de3aa7184581344fab8088e365c8190",
-      "bytes": 3480
+      "sha256": "b8a879cf7106fb77a011d1f09b386800b9c61f41bfc1ac93fcb3833f64f2ccb2",
+      "bytes": 4847
     },
     {
       "path": "service/src/settings_store.h",
-      "sha256": "66b1edfa40da79bede9ebb0b373323afe5c158587c0c88d417e727d18702fd1b",
-      "bytes": 1070
+      "sha256": "e5ddac97132fc46715a251ab519e1665d7f3cf20d11ec182a48bfd1021b1c1a0",
+      "bytes": 1420
     },
     {
       "path": "tests/build-candidate/avdtp_robustness.c",
@@ -618,8 +618,8 @@
     },
     {
       "path": "tests/playback_retry.cpp",
-      "sha256": "e94d742492ccf60b2af66cddef70e84eaf536687a1582b56b36ac960e498404e",
-      "bytes": 1530
+      "sha256": "d40f6e6c83efad5f90efb8b527430303fd2f49597fa98867dc38daa5562c0cbf",
+      "bytes": 1574
     },
     {
       "path": "tests/reconnect16_poll.cpp",
@@ -628,8 +628,8 @@
     },
     {
       "path": "tests/reconnect_intent.cpp",
-      "sha256": "f4e8f1a0b1b2ce87d01153d529974cb6c635b7da0b88eb6a067ec93e8c1972df",
-      "bytes": 2497
+      "sha256": "9992820802ff97ef2077ba8a0e4ec4dbd6bd337a1e7f7080eaa436751a18f110",
+      "bytes": 4039
     },
     {
       "path": "third_party/FindWDK/LICENSE",
@@ -678,8 +678,8 @@
     },
     {
       "path": "research/evidence/2026-12-17/REPORT-PAIR-RESET-VS-CONNECT-20261217.md",
-      "sha256": "0ec85b23178432a26951d8326770178015414e4efb1d5876e22b419d4483f3f5",
-      "bytes": 4155
+      "sha256": "d5beff1fc2da4e383e63ced288ec77e9e3bb1fd578a800275ac3c9c9a2301045",
+      "bytes": 4186
     },
     {
       "path": "research/evidence/2026-12-17/TRACE-OPPO-POST-FAILED-CONNECT-20261217.jsonl",
@@ -688,8 +688,8 @@
     },
     {
       "path": "research/evidence/2026-12-17/CHECKPOINT-OPPO-CONNECT-AUDIO-20261217.md",
-      "sha256": "fe00a68a5bbbaca71057aadae29f6637d10bcab2be66f35dd54365a531144d92",
-      "bytes": 4950
+      "sha256": "ea40d4338d74e7298eee432b7306570c18e3b27554a006c4fa37b6e1f1e98ec6",
+      "bytes": 27590
     }
   ]
 }
