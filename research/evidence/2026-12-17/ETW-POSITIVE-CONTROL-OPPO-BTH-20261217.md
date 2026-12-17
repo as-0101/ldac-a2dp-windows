@@ -45,3 +45,13 @@ Therefore there is no already available non-invasive positive control showing th
 Read-only inspection of the checked-in `research/tools/Trace-BluetoothEtwBounded.ps1` and its provider list confirms that the recorder uses `logman create trace ... -pf`, checks that the session appears in `logman query -ets`, stops it in a `finally` path, verifies the session is gone, decodes with `tracerpt`, counts event records by provider/EventID, and reports nonzero EventID records separately from session headers. The list matches the two provider GUIDs and masks used by the validated VM smoke. No static mismatch was found that explains the prior header-only ETLs. This audit validates recorder configuration/flow only; it does not prove the providers emit payload for a Bluetooth transition on demand. No capture or Bluetooth action was started.
 
 The blocker is unchanged: a real transition must occur during an already verified active trace. The buds are reported in the closed case, so no transition was initiated in this audit. Next run remains a marked natural wake event with payload required before interpreting a later Settings Connect result.
+
+## 2026-12-17 — host-side ETL retrieval route check
+
+One bounded read-only check tested whether the existing guest ETLs can be compared from the research host without another capture:
+
+- SMB TCP 445 to `WIN2022-CODEX` (`192.168.0.180`) failed; `\\192.168.0.180\C$\A2DP-Research` could not be opened. This establishes that the administrative share is unavailable from this executor, not that the guest files are absent.
+- A host-side search of `C:\A2DP-Research` and both available OPPO worktrees found only two unrelated legacy VM-failure ETLs; neither `DotCase-d3f981d2.etl` nor any current bounded-recorder ETL is present locally.
+- Local `tracerpt.exe` is available; `BTETLParse.exe` is not. There were no target ETL inputs for either reader, so an independent old-vs-new decode could not be performed.
+
+The prior guest WinRM read attempt is separately recorded as Access Denied. No credential was imported, no new ETW capture was started, and no Bluetooth, pairing, driver, service, Settings, or host configuration was changed. Resume this comparison only when an already-captured raw ETL can be read through an authorized guest session or copied to the research host.
