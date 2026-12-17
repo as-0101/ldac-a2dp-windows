@@ -20,4 +20,6 @@ Static map of the installed-baseline 1.6 playback state machine to interpret the
 
 ## Evidence limits
 
-The source contains bounded retry and explicit telemetry, but no current post-reboot listening result has been reported yet. No live trace was taken in this audit. Do not infer that this path fixed the owner’s earlier loss of audio.
+The current worktree includes later ACL/persisted-connect-intent and diagnostic changes than the installed service .21. A source diff against the parent of `e7a273d` (`77f06a9`) shows no changes to the `AudioFormat` idle timer, `start_stream`, `request_stream_resume`, `suspend_stream`, or the 3-second idle / 2-second retry decisions; those playback transitions are present in the pre-persistence baseline source as well. This is a source diff, not a verified binary-to-source identity proof.
+
+No current post-reboot listening result has been reported yet, and no live trace was taken in this audit. Do not infer that this path fixed the owner’s earlier loss of audio.
