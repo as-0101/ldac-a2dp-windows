@@ -988,3 +988,8 @@ Playback evidence tooling checkpoint — 17 Dec: local source commit `425da1b842
 ## PortCls event callback IRQL audit — 17 Dec 2026
 
 Static audit of the current 1.6.x `PCEVENT_ITEM` registrations found the WaveRT `FORMATCHANGE` wrapper and its immediate miniport method, plus the Topology `JACKINFOCHANGE` handler and `AddEvent` callee, all in the default nonpaged code segment. No additional pageable event callback was found. Microsoft requires PortCls `PCPFNEVENT_HANDLER` to be nonpaged. This is source placement evidence only; it does not prove guest registration/delivery or resolve reconnect/audio. Local report committed in existing source worktree as `b2193f1af7cd4a1acb1cb24ad77c0ca27eeac5a3`, file `research/evidence/2026-12-17/REPORT-EVENT-IRQL-AUDIT-20261217.md`. No code, VM, radio, service, pairing, or physical-host changes.
+
+
+## Playback idle/resume source map — 17 Dec 2026
+
+Static review of the current service path: `AudioFormat.Running=0` starts the 3 s idle timer and clears pending resume retry; after 3 s, service ends the encoder and requests AVDTP SUSPEND. On new `Running=1`, resume requires signalling, media and endpoint readiness; if SEP remains STREAMING after a lost SUSPEND, it requests SUSPEND first and sends START only after SEP is observed OPEN. Failed START is retried every 2 s only while PCM demand and prerequisites remain active and manual Disconnect is absent. Source map and sampling interpretation are in local source commit `73b8dd7dcfdc7a1e80c0a1a3097c891d8d6b87c2`, `research/evidence/2026-12-17/REPORT-PLAYBACK-RESUME-PATH-20261217.md`. This does not prove live callback, peer response, media transmission, or audible resume; owner’s post-reboot baseline result is still pending. No runtime changes or capture were made.
