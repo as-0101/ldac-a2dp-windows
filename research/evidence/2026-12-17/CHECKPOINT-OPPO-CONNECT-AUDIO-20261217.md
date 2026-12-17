@@ -36,3 +36,9 @@ Source inspection shows `Session::reset_runtime_state()` clears `connect_intent_
 - `REPORT-PAIR-RESET-VS-CONNECT-20261217.md` — source and read-only state comparison; its pairing attribution is superseded by the PnP bus evidence above.
 - `TRACE-OPPO-POST-FAILED-CONNECT-20261217.jsonl` — short sanitized read-only sample.
 - `BUILD-1.6.0.21-DIAGNOSTIC.json`, build logs and VM traces — candidate build/runtime evidence in this directory.
+
+## 2026-12-17 13:15 +03 — resumed read-only state
+
+The owner reports both OPPO earbuds are currently in the closed case. Read-only inspection of WIN2022-CODEX confirms `oa2dpsvc` Running; installed OpenA2DP transport and render PnP driver versions are both 1.6.0.21. OPPO Bluetooth, OpenA2DP transport, and OpenA2DP MEDIA nodes are Present/OK, but no OpenA2DP or OPPO node is enumerated under Core Audio class `AudioEndpoint`. The service log remains 200,185 bytes and last changed at 11:43:12.803 (+03). No Bluetooth, service, driver, pairing, or playback action occurred in this snapshot. The endpoint absence means this snapshot cannot validate sound or Settings-to-KS routing.
+
+The isolated service-only 1.6.0.22 candidate is now in PR #7 (`f776055`); it has not been installed. It was built in a separate guest staging directory and does not alter the installed 1.6.0.21 packages. Next meaningful runtime discriminator requires the earbuds awake and a synchronized Settings Connect/Disconnect window; before that, source-only review can continue. Preserve the current rollback point, do not make any change on AS-KRM-WS, and do not interpret present/OK PnP nodes or Settings labels as audible output.
