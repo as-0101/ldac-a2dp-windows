@@ -136,6 +136,24 @@ void Session::stop()
     if (main_.joinable())
         main_.join();
     worker_active_ = false;
+    // Windows removes the transport interface when a user deletes/unpairs a device.
+    // Clear per-address intent only when the Bluetooth API positively confirms the
+    // address is no longer remembered; ordinary case/link disconnects retain it.
+    if (info_.RemoteAddress != 0) {
+        BLUETOOTH_DEVICE_INFO bdi{};
+        bdi.dwSize = sizeof(bdi);
+        bdi.Address.ullLong = info_.RemoteAddress;
+        if (BluetoothGetDeviceInfo(nullptr, &bdi) == ERROR_SUCCESS && !bdi.fRemembered) {
+            if (save_connect_preference(info_.RemoteAddress,
+                                        ProfileConnectPreference::Unspecified)) {
+                connect_intent_.reset();
+                persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
+                LOGI("connection preference cleared after confirmed unpair");
+            } else {
+                LOGW("could not clear connection preference after confirmed unpair");
+            }
+        }
+    }
 }
 
 void Session::reset_runtime_state()
