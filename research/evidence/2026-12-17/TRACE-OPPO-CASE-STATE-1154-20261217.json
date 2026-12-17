@@ -1,0 +1,34 @@
+{
+  "schema": "opena2dp.vm.readonly-snapshot.v1",
+  "sampleLocalTime": "2026-12-17T11:54:28+03:00",
+  "guest": "WIN2022-CODEX",
+  "physicalDeviceState": "owner-reported earbuds in closed case",
+  "driverVersions": {
+    "audioMedia": "1.6.0.21",
+    "bluetoothTransport": "1.6.0.21"
+  },
+  "service": "Running",
+  "presentPnpNodes": [
+    {"name": "OPPO Enco Buds2", "class": "Bluetooth", "status": "OK", "problemCode": 0},
+    {"name": "OpenA2DP Bluetooth Headphones", "class": "MEDIA", "status": "OK", "problemCode": 0},
+    {"name": "OpenA2DP Bluetooth Audio Transport", "class": "Bluetooth", "status": "OK", "problemCode": 0}
+  ],
+  "coreAudio": {
+    "renderEndpointsEnumerated": 1,
+    "openA2dpNamedEndpointMatches": 0
+  },
+  "latestServiceTelemetryLocalTime": "2026-12-17T11:43:12.803+03:00",
+  "btAudioTelemetry": {
+    "topologyPropertyRequests": 2,
+    "lastTopologyPropertyId": 0,
+    "lastVerb": "0x00000200",
+    "reconnectRequests": 0,
+    "disconnectRequests": 0,
+    "queueAccepted": 0,
+    "queueRejected": 0,
+    "actionsTaken": 0
+  },
+  "bluetoothAclConnected": "not measured in this snapshot",
+  "actionsSent": [],
+  "interpretation": "PnP presence and OK status do not establish an MMDevice render endpoint or Bluetooth ACL connection. The named OpenA2DP Core Audio endpoint was absent. This passive in-case snapshot does not test wake, Settings Connect, or audio."
+}
