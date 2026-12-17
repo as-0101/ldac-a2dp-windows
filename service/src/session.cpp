@@ -19,7 +19,6 @@ constexpr DWORD kPeerConfigGraceMs = 1500;  // let the headset configure us firs
 constexpr DWORD kIdleSuspendMs = 3000;      // SUSPEND after this much silence
 constexpr DWORD kReconnectPollMs = 5000;
 constexpr DWORD kAclStatePollMs = 1000;
-constexpr unsigned kAclDisconnectedConfirmSamples = 3;
 constexpr uint32_t kAbrHighWater = 6;       // queued media packets
 constexpr uint32_t kAbrLowWater = 2;
 constexpr uint32_t kAbrDownHoldMs = 300;
@@ -184,8 +183,9 @@ void Session::reset_runtime_state()
     have_remote_caps_ = false;
     audio_running_ = false;
     idle_since_ = init_deadline_ = next_reconnect_ = next_acl_check_ = 0;
+    next_acl_query_warning_ = 0;
     playback_retry_.reset();
-    acl_disconnected_samples_ = 0;
+    acl_disconnect_monitor_.reset();
     need_remote_caps_ = false;
     connect_intent_.reset();
     persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
@@ -1018,8 +1018,9 @@ void Session::main_loop()
             before.dwSize = sizeof(before);
             before.Address.ullLong = info_.RemoteAddress;
             const bool radio_query_ok = BluetoothGetDeviceInfo(nullptr, &before) == ERROR_SUCCESS;
-            LOGI("BtAudio action received: type=%lu radioQuery=%u radioConnected=%u signaling=%u media=%u streaming=%u",
-                 bt_action.Type, radio_query_ok ? 1u : 0u, before.fConnected ? 1u : 0u,
+            const int radio_connected = radio_query_ok ? (before.fConnected ? 1 : 0) : -1;
+            LOGI("BtAudio action received: type=%lu radioQuery=%u radioConnected=%d signaling=%u media=%u streaming=%u",
+                 bt_action.Type, radio_query_ok ? 1u : 0u, radio_connected,
                  sig_open_ ? 1u : 0u, media_open_ ? 1u : 0u, streaming_ ? 1u : 0u);
             if (bt_action.Type == Oa2dpBtActionDisconnect) {
                 connect_intent_.settings_disconnect();
@@ -1040,12 +1041,16 @@ void Session::main_loop()
             BLUETOOTH_DEVICE_INFO d{};
             d.dwSize = sizeof(d);
             d.Address.ullLong = info_.RemoteAddress;
-            bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
-            if (connected) {
+            const DWORD acl_query_status = BluetoothGetDeviceInfo(nullptr, &d);
+            const bool acl_query_succeeded = acl_query_status == ERROR_SUCCESS;
+            if (acl_query_succeeded && d.fConnected) {
                 observe_acl_connected();
-                acl_disconnected_samples_ = 0;
-            } else if (++acl_disconnected_samples_ >= kAclDisconnectedConfirmSamples) {
-                acl_disconnected_samples_ = 0;
+            } else if (!acl_query_succeeded && is_after(now, next_acl_query_warning_)) {
+                next_acl_query_warning_ = now + 10000;
+                LOGW("Bluetooth ACL state query unavailable (win32=%lu); treating state as unknown",
+                     acl_query_status);
+            }
+            if (acl_disconnect_monitor_.observe(acl_query_succeeded, d.fConnected)) {
                 teardown("Windows reports Bluetooth device disconnected");
                 continue;
             }
