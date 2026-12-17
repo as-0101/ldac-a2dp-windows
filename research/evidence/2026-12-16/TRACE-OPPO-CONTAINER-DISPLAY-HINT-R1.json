@@ -1,0 +1,7 @@
+{
+  "capturedAtUtc": "2026-12-16T21:16:21.6815712Z",
+  "pairedDevicePresent": true,
+  "DEVPKEY_DeviceContainer_AlwaysShowDeviceAsConnected": true,
+  "BluetoothGetDeviceInfo_fConnected": true,
+  "interpretation": "The container carries an explicit always-show-connected hint while Bluetooth API also reports connected. Prior guest evidence records the Settings card staying Connected while fConnected was false. This property is a strong candidate for the persistent Settings label, but no Settings implementation trace or A/B property change proves causation. No device identifiers included."
+}

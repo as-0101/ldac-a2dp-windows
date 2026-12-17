@@ -18,6 +18,8 @@
 #include "driver_io.h"
 #include "oa2dp/a2dp_codecs.h"
 #include "oa2dp/avdtp.h"
+#include "playback_retry.h"
+#include "reconnect_policy.h"
 #include "settings_store.h"
 
 namespace oa2dp {
@@ -36,7 +38,8 @@ public:
 private:
     enum class Cmd {
         SignalingOpenedByPeer,
-        SignalingClosed,
+        SignalingClosedByReceiveError,
+        SignalingClosedByDriverEvent,
         MediaOpenedByPeer,
         MediaClosed,
         DeviceGone,
@@ -47,6 +50,9 @@ private:
         Cmd cmd;
         OA2DP_FORMAT_CHANGE format{};
         OA2DP_CHANNEL_INFO channel{};
+        // Carry the driver's disconnect reason through the service command queue.
+        // Unknown marks events that were not produced by an L2CAP disconnect callback.
+        ULONG disconnectReason = static_cast<ULONG>(Oa2dpDisconnectReasonUnknown);
     };
 
     // threads
@@ -72,6 +78,7 @@ private:
     bool open_audio_control();
     bool setup_audio_endpoint();
     bool start_stream();
+    bool request_stream_resume();
     void suspend_stream();
     void reconfigure_rate(uint32_t rate);
     void teardown(const char *why);
@@ -79,6 +86,10 @@ private:
     void begin_streaming();
     void end_streaming();
     void publish(const char *state);
+    void persist_connect_preference();
+    void observe_acl_connected();
+    void observe_peer_signaling();
+    void observe_audio_demand();
 
     // AVDTP callbacks
     static int cb_send(void *user, const uint8_t *pdu, size_t len);
@@ -109,10 +120,13 @@ private:
     DWORD init_deadline_ = 0;      // become INT if the peer has not configured us by then
     DWORD next_reconnect_ = 0;
     DWORD next_acl_check_ = 0;
+    PlaybackResumeRetry playback_retry_;
     unsigned acl_disconnected_samples_ = 0;
     bool need_remote_caps_ = false;
-    bool manual_profile_disconnect_ = false;
-    bool reconnect_requested_ = false;
+    // The intent survives remote/link loss, so case-to-ear can recover without another click.
+    // Windows Disconnect is authoritative and disarms it until a later explicit Connect.
+    ProfileConnectIntent connect_intent_;
+    ProfileConnectPreference persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
     bool control_ready_ = false;
     DWORD next_control_open_ = 0;
     // The session thread owns the retry budget for this headset alone.

@@ -57,6 +57,19 @@ oa2dp_avdtp_caps make_config_caps(const oa2dp_codec_caps &cfg, bool delay_report
 
 std::string codec_label(const oa2dp_codec_caps &c) { return oa2dp_codec_name(c.codec); }
 
+/* Decode the public WDK reason while preserving its raw number in the log.
+ * HCI disconnect reports a stack/controller event; it does not identify who initiated it. */
+const char *l2cap_disconnect_reason_label(ULONG reason)
+{
+    switch (reason) {
+    case Oa2dpDisconnectHci: return "HCI-disconnect";
+    case Oa2dpDisconnectRemoteL2capRequest: return "remote-L2CAP-request";
+    case Oa2dpDisconnectRadioPoweredDown: return "radio-powered-down";
+    case Oa2dpDisconnectHardwareRemoval: return "hardware-removal";
+    default: return "unknown";
+    }
+}
+
 }  // namespace
 
 Session::Session(std::wstring transport_path) : path_(std::move(transport_path))
@@ -123,6 +136,24 @@ void Session::stop()
     if (main_.joinable())
         main_.join();
     worker_active_ = false;
+    // Windows removes the transport interface when a user deletes/unpairs a device.
+    // Clear per-address intent only when the Bluetooth API positively confirms the
+    // address is no longer remembered; ordinary case/link disconnects retain it.
+    if (info_.RemoteAddress != 0) {
+        BLUETOOTH_DEVICE_INFO bdi{};
+        bdi.dwSize = sizeof(bdi);
+        bdi.Address.ullLong = info_.RemoteAddress;
+        if (BluetoothGetDeviceInfo(nullptr, &bdi) == ERROR_SUCCESS && !bdi.fRemembered) {
+            if (save_connect_preference(info_.RemoteAddress,
+                                        ProfileConnectPreference::Unspecified)) {
+                connect_intent_.reset();
+                persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
+                LOGI("connection preference cleared after confirmed unpair");
+            } else {
+                LOGW("could not clear connection preference after confirmed unpair");
+            }
+        }
+    }
 }
 
 void Session::reset_runtime_state()
@@ -153,10 +184,11 @@ void Session::reset_runtime_state()
     have_remote_caps_ = false;
     audio_running_ = false;
     idle_since_ = init_deadline_ = next_reconnect_ = next_acl_check_ = 0;
+    playback_retry_.reset();
     acl_disconnected_samples_ = 0;
     need_remote_caps_ = false;
-    manual_profile_disconnect_ = false;
-    reconnect_requested_ = false;
+    connect_intent_.reset();
+    persisted_connect_preference_ = ProfileConnectPreference::Unspecified;
     delay_report_us_ = 0;
     {
         std::lock_guard<std::mutex> lock(mu_);
@@ -167,6 +199,37 @@ void Session::reset_runtime_state()
         std::lock_guard<std::mutex> lock(status_mu_);
         status_ = {};
     }
+}
+
+void Session::persist_connect_preference()
+{
+    const auto preference = connect_intent_.preference();
+    if (preference == persisted_connect_preference_)
+        return;
+    if (save_connect_preference(info_.RemoteAddress, preference)) {
+        persisted_connect_preference_ = preference;
+        LOGI("connection preference saved: %u", static_cast<unsigned>(preference));
+    } else {
+        LOGW("could not persist connection preference");
+    }
+}
+
+void Session::observe_acl_connected()
+{
+    connect_intent_.observe_acl_connected();
+    persist_connect_preference();
+}
+
+void Session::observe_peer_signaling()
+{
+    connect_intent_.observe_peer_signaling();
+    persist_connect_preference();
+}
+
+void Session::observe_audio_demand()
+{
+    connect_intent_.observe_audio_demand();
+    persist_connect_preference();
 }
 
 DWORD CALLBACK Session::device_notify(HCMNOTIFICATION, PVOID context,
@@ -222,7 +285,9 @@ void Session::rx_loop()
             rx_q_.emplace_back(buf.begin(), buf.begin() + n);
             cv_.notify_all();
         } else if (n < 0 && rx_active_.exchange(false) && !stopping_) {
-            post({Cmd::SignalingClosed});
+            // Keep receive-path closure separate from the driver channel-closed event.
+            // Their order against START shows whether an AVDTP response could still arrive.
+            post({Cmd::SignalingClosedByReceiveError});
         }
     }
 }
@@ -237,13 +302,15 @@ void Session::event_loop()
         }
         Command c{};
         c.channel = ev.Channel;
+        c.disconnectReason = ev.DisconnectReason;
         switch (ev.Type) {
         case Oa2dpEventChannelOpened:
             c.cmd = ev.Kind == Oa2dpChannelMedia ? Cmd::MediaOpenedByPeer
                                                  : Cmd::SignalingOpenedByPeer;
             break;
         case Oa2dpEventChannelClosed:
-            c.cmd = ev.Kind == Oa2dpChannelMedia ? Cmd::MediaClosed : Cmd::SignalingClosed;
+            // Preserve the kernel event source separately from a receive-side failure.
+            c.cmd = ev.Kind == Oa2dpChannelMedia ? Cmd::MediaClosed : Cmd::SignalingClosedByDriverEvent;
             break;
         case Oa2dpEventDeviceGone:
             c.cmd = Cmd::DeviceGone;
@@ -558,7 +625,7 @@ bool Session::open_audio_control()
 
 bool Session::start_stream()
 {
-    if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
+    if (stopping_ || connect_intent_.manually_disconnected() || !sig_open_ || !media_open_ || !audio_ready_)
         return false;
     oa2dp_avdtp_sep *sep = oa2dp_avdtp_sep_get(&av_, local_seid_);
     if (!sep)
@@ -580,14 +647,43 @@ bool Session::start_stream()
     if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_ ||
         !sep || sep->state != OA2DP_SEP_OPEN)
         return false;
-    if (!request(oa2dp_avdtp_start(&av_, local_seid_), r)) {
-        LOGW("START rejected (0x%02X)", r.error_code);
+    const int start_label = oa2dp_avdtp_start(&av_, local_seid_);
+    if (start_label < 0) {
+        // A negative label means the core rejected the local START before a request was sent.
+        // Preserve the numeric cause so local SEP/state or transport-send errors are not mislabeled as peer rejects.
+        LOGW("START not sent: local AVDTP error %d", start_label);
+        return false;
+    }
+    if (!request(start_label, r)) {
+        // AVDTP REJECT, GENERAL_REJECT, timeout, and signalling closure are distinct outcomes.
+        // Log the response class and transaction label so a zero error byte cannot hide a lost reply.
+        if (r.timed_out)
+            LOGW("START timed out: label=%u", r.label);
+        else if (r.msg_type == OA2DP_AVDTP_MSG_REJECT)
+            LOGW("START peer REJECT: label=%u category=0x%02X error=0x%02X",
+                 r.label, r.error_category, r.error_code);
+        else if (r.msg_type == OA2DP_AVDTP_MSG_GENERAL_REJECT)
+            LOGW("START peer GENERAL_REJECT: label=%u", r.label);
+        else if (!sig_open_)
+            LOGW("START lost with signalling channel: label=%d", start_label);
+        else
+            LOGW("START failed without AVDTP response: label=%d msg_type=%u error=0x%02X",
+                 start_label, r.msg_type, r.error_code);
         return false;
     }
     if (stopping_ || !sig_open_ || !media_open_ || !audio_ready_)
         return false;
     begin_streaming();
     return streaming_;
+}
+
+bool Session::request_stream_resume()
+{
+    const bool started = start_stream();
+    // Retry a rejected or timed-out resume while Windows still supplies PCM demand.
+    // A successful START clears the deadline; idle or teardown explicitly resets it.
+    playback_retry_.attempted(GetTickCount(), started);
+    return started;
 }
 
 void Session::suspend_stream()
@@ -632,8 +728,11 @@ void Session::reconfigure_rate(uint32_t rate)
     } else {
         LOGW("RECONFIGURE to %u Hz rejected (0x%02X)", rate, r.error_code);
     }
-    if (was_streaming)
-        start_stream();
+    if (was_streaming) {
+        // Reconfiguration runs from the AudioFormat handler, which owns the single restart attempt.
+        // Clear the timer so its request can run now without duplicating START here.
+        playback_retry_.reset();
+    }
 }
 
 void Session::teardown(const char *why)
@@ -661,6 +760,7 @@ void Session::teardown(const char *why)
         rx_q_.clear();
     }
     next_reconnect_ = GetTickCount() + kReconnectPollMs;
+    playback_retry_.reset();
     publish("disconnected");
 }
 
@@ -668,16 +768,14 @@ void Session::handle(const Command &c)
 {
     switch (c.cmd) {
     case Cmd::SignalingOpenedByPeer:
-        if (manual_profile_disconnect_) {
+        if (connect_intent_.manually_disconnected()) {
             LOGI("ignoring stale peer signaling-open during manual disconnect");
             tr_.close_channel(Oa2dpChannelSignaling);
             break;
         }
         sig_mtu_ = c.channel.OutMtu;
         av_.out_mtu = sig_mtu_ < 48 ? 48 : sig_mtu_;
-        // A peer-initiated channel satisfies a pending Windows request.
-        // Do not replay it after a subsequent link loss.
-        reconnect_requested_ = false;
+        observe_peer_signaling();
         sig_open_ = true;
         rx_active_ = true;
         if (control_ready_) {
@@ -687,20 +785,35 @@ void Session::handle(const Command &c)
         init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
         LOGI("headset opened signalling");
         break;
-    case Cmd::MediaOpenedByPeer:
-        if (manual_profile_disconnect_) {
+    case Cmd::MediaOpenedByPeer: {
+        if (connect_intent_.manually_disconnected()) {
             LOGI("ignoring stale peer media-open during manual disconnect");
             tr_.close_channel(Oa2dpChannelMedia);
             break;
         }
+        // Record media-L2CAP arrival separately from Settings/ACL and AVDTP signalling status.
+        // A connected card without this event has not established the data-bearing audio channel.
+        LOGI("media channel opened by peer (MTU %u)", c.channel.OutMtu);
         media_mtu_ = c.channel.OutMtu;
         media_open_ = true;
-        setup_audio_endpoint();
+        const bool endpoint_ready = setup_audio_endpoint();
+        LOGI("media endpoint setup ready=%u", endpoint_ready ? 1u : 0u);
         break;
-    case Cmd::SignalingClosed:
-        teardown("signalling closed");
+    }
+    // START rejection returns to the caller; a separate event or receive error closes the profile.
+    // Log this source before teardown so the runtime trace identifies the actual close path.
+    case Cmd::SignalingClosedByDriverEvent:
+        LOGW("signalling close source: driver L2CAP callback reason=%lu (%s)",
+             c.disconnectReason, l2cap_disconnect_reason_label(c.disconnectReason));
+        teardown("signalling closed (driver event)");
+        break;
+    case Cmd::SignalingClosedByReceiveError:
+        LOGW("signalling close source: receive error");
+        teardown("signalling closed (receive error)");
         break;
     case Cmd::MediaClosed:
+        LOGW("media close source: driver L2CAP callback reason=%lu (%s)",
+             c.disconnectReason, l2cap_disconnect_reason_label(c.disconnectReason));
         if (media_open_) {
             media_open_ = false;
             teardown("media closed; renegotiate both channels");
@@ -712,16 +825,32 @@ void Session::handle(const Command &c)
         break;
     case Cmd::AudioFormat:
         audio_running_ = c.format.Running != 0;
+        // PCM running is local Windows render demand, not proof that Bluetooth media is streaming.
+        // Log prerequisites before attempting START so missing media/endpoint state is explicit.
+        LOGI("PCM format running=%u rate=%lu channels=%u bits=%u signalling=%u media=%u endpoint=%u streaming=%u disconnected=%u",
+             audio_running_ ? 1u : 0u, c.format.Format.SampleRate,
+             static_cast<unsigned>(c.format.Format.Channels),
+             static_cast<unsigned>(c.format.Format.BitsPerSample), sig_open_ ? 1u : 0u, media_open_ ? 1u : 0u,
+             audio_ready_ ? 1u : 0u, streaming_ ? 1u : 0u,
+             connect_intent_.manually_disconnected() ? 1u : 0u);
         if (audio_running_) {
+            // Active playback is a user demand to restore the Bluetooth audio profile.
+            // A latched Windows Disconnect still blocks this implicit reconnect request.
+            observe_audio_demand();
             idle_since_ = 0;
             if (settings_.follow_source_rate)
                 reconfigure_rate(c.format.Format.SampleRate);
             if (!sig_open_)
                 next_reconnect_ = GetTickCount();  // user wants sound: connect now
-            else if (!streaming_)
-                start_stream();
+            else if (!streaming_) {
+                // Preserve one START attempt; report its result without changing retry timing.
+                // This separates local PCM demand from a peer-accepted AVDTP stream start.
+                const bool started = request_stream_resume();
+                LOGI("PCM-triggered START completed=%u", started ? 1u : 0u);
+            }
         } else {
             idle_since_ = GetTickCount();
+            playback_retry_.reset();
         }
         break;
     case Cmd::IdleCheck:
@@ -771,8 +900,20 @@ void Session::main_loop()
     BLUETOOTH_DEVICE_INFO bdi{};
     bdi.dwSize = sizeof(bdi);
     bdi.Address.ullLong = info_.RemoteAddress;
-    if (BluetoothGetDeviceInfo(nullptr, &bdi) == ERROR_SUCCESS)
+    const bool bt_info_available = BluetoothGetDeviceInfo(nullptr, &bdi) == ERROR_SUCCESS;
+    if (bt_info_available)
         name_ = bdi.szName;
+    // Keep explicit Connect/Disconnect across transport-interface removal and service
+    // restarts. A paired-but-never-connected device remains idle as before.
+    auto preference = load_connect_preference(info_.RemoteAddress);
+    // BluetoothGetDeviceInfo is authoritative only when it succeeds. If the device has
+    // been unpaired, discard stale per-address intent so a later fresh pairing starts idle.
+    if (bt_info_available && !bdi.fRemembered) {
+        preference = ProfileConnectPreference::Unspecified;
+        save_connect_preference(info_.RemoteAddress, preference);
+    }
+    connect_intent_.restore(preference);
+    persisted_connect_preference_ = connect_intent_.preference();
     LOGI("session for %ls (%ls)", address_key(info_.RemoteAddress).c_str(), name_.c_str());
 
     oa2dp_avdtp_callbacks cb{cb_send, cb_now, cb_event, cb_check, nullptr};
@@ -871,15 +1012,15 @@ void Session::main_loop()
                  bt_action.Type, radio_query_ok ? 1u : 0u, before.fConnected ? 1u : 0u,
                  sig_open_ ? 1u : 0u, media_open_ ? 1u : 0u, streaming_ ? 1u : 0u);
             if (bt_action.Type == Oa2dpBtActionDisconnect) {
-                manual_profile_disconnect_ = true;
-                reconnect_requested_ = false;
+                connect_intent_.settings_disconnect();
+                persist_connect_preference();
                 LOGI("Windows KS requested Bluetooth audio disconnect");
                 teardown("Windows one-shot disconnect");
             } else if (bt_action.Type == Oa2dpBtActionReconnect) {
-                manual_profile_disconnect_ = false;
-                // A request on an open channel is already satisfied.
-                // Never defer that action until a future disconnect.
-                reconnect_requested_ = !sig_open_;
+                // Keep the explicit Connect intent through transient L2CAP failures and link loss.
+                // A later explicit Disconnect clears it before any retry can run.
+                connect_intent_.settings_connect();
+                persist_connect_preference();
                 next_reconnect_ = now;
                 LOGI("Windows KS requested Bluetooth audio reconnect");
             }
@@ -891,6 +1032,7 @@ void Session::main_loop()
             d.Address.ullLong = info_.RemoteAddress;
             bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
             if (connected) {
+                observe_acl_connected();
                 acl_disconnected_samples_ = 0;
             } else if (++acl_disconnected_samples_ >= kAclDisconnectedConfirmSamples) {
                 acl_disconnected_samples_ = 0;
@@ -900,18 +1042,19 @@ void Session::main_loop()
         }
         // Connect when the headset's ACL link is up (it was switched on) or
         // when Windows starts playing to our endpoint.
-        if (!manual_profile_disconnect_ && !sig_open_ && is_after(GetTickCount(), next_reconnect_)) {
+        if (!sig_open_ && is_after(GetTickCount(), next_reconnect_)) {
             next_reconnect_ = GetTickCount() + kReconnectPollMs;
             BLUETOOTH_DEVICE_INFO d{};
             d.dwSize = sizeof(d);
             d.Address.ullLong = info_.RemoteAddress;
             bool connected = BluetoothGetDeviceInfo(nullptr, &d) == ERROR_SUCCESS && d.fConnected;
-            // Consume the explicit request before opening L2CAP, even on failure.
-            // Independent ACL-driven recovery remains available on a real link.
-            const bool requested = reconnect_requested_;
-            reconnect_requested_ = false;
-            if ((connected || requested) && connect_signaling()) {
-                init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
+            if (connected)
+                observe_acl_connected();
+            // Retry only while a profile intent is armed or Windows reports a live ACL.
+            // A manual Disconnect disarms intent; a failed Connect keeps its next retry eligible.
+            if (connect_intent_.should_attempt(sig_open_, connected)) {
+                if (connect_signaling())
+                    init_deadline_ = GetTickCount() + kPeerConfigGraceMs;
             }
         }
         if (sig_open_ && init_deadline_ && !local_seid_ && is_after(GetTickCount(), init_deadline_)) {
@@ -929,6 +1072,11 @@ void Session::main_loop()
             if (media_open_)
                 setup_audio_endpoint();
         }
+        // Keep recovering a resumed PCM stream when the first AVDTP SUSPEND/START is lost.
+        // The retry is local to active playback and stops immediately on idle or manual Disconnect.
+        if (audio_running_ && sig_open_ && media_open_ && audio_ready_ && !streaming_ &&
+            !connect_intent_.manually_disconnected() && playback_retry_.due(GetTickCount()))
+            request_stream_resume();
         if (streaming_ && !audio_running_ && idle_since_ &&
             is_after(GetTickCount(), idle_since_ + kIdleSuspendMs))
             suspend_stream();
@@ -972,7 +1120,7 @@ void Session::main_loop()
 
 void Session::begin_streaming()
 {
-    if (manual_profile_disconnect_ || streaming_ || !media_open_ || !audio_ready_)
+    if (connect_intent_.manually_disconnected() || streaming_ || !media_open_ || !audio_ready_)
         return;
     if (stream_.joinable())  // previous loop exited on its own (encoder error)
         stream_.join();
@@ -1035,20 +1183,34 @@ void Session::stream_loop()
     const bool use_abr = set.adaptive_bitrate && (info.levels > 1 || info.native_abr);
     oa2dp_abr_init(&abr, info.levels, kAbrHighWater, kAbrLowWater, kAbrDownHoldMs, kAbrUpHoldMs);
 
-    uint64_t bytes_sent = 0;
+    uint64_t bytes_submitted = 0;
+    uint64_t submission_failures = 0;
+    DWORD first_submission_error = ERROR_SUCCESS;
     DWORD window_start = GetTickCount(), last_abr = window_start;
+    OA2DP_TX_STATE tx_window_start{};
+    bool have_tx_window_start = tr_.tx_state(tx_window_start, 50);
     LOGI("streaming %s: %u Hz, %u ch, %u samples/call", oa2dp_codec_name(cfg.codec),
          info.sample_rate, ch, spc);
 
     auto send_packet = [&](size_t len) {
-        if (len && tr_.send_media(pkt.data(), len))
-            bytes_sent += len;
+        if (!len)
+            return;
+        DWORD send_error = ERROR_SUCCESS;
+        if (tr_.send_media(pkt.data(), len, &send_error)) {
+            bytes_submitted += len;
+        } else {
+            ++submission_failures;
+            if (first_submission_error == ERROR_SUCCESS)
+                first_submission_error = send_error;
+        }
     };
 
     while (streaming_) {
-        int got = audio_.read_pcm(fbuf.data(), spc, stop_event_);
+        DWORD pcm_error = ERROR_SUCCESS;
+        int got = audio_.read_pcm(fbuf.data(), spc, stop_event_, &pcm_error);
         if (got < 0) {
-            LOGW("PCM read failed; ending session without using stale memory");
+            LOGW("PCM read failed; ending session without using stale memory (win32=%lu frames=%u)",
+                 pcm_error, spc);
             streaming_ = false;
             post({Cmd::DeviceGone});
             break;
@@ -1107,11 +1269,38 @@ void Session::stream_loop()
             }
         }
         if (now - window_start >= 1000) {
+            OA2DP_TX_STATE tx_window_end{};
+            if (tr_.tx_state(tx_window_end, 50)) {
+                if (have_tx_window_start) {
+                    LOGI("media TX window: submitted_bytes=%llu submission_failures=%llu first_submit_error=%lu completed_packets=%llu failed_packets=%llu queued_packets=%lu queued_bytes=%lu",
+                         static_cast<unsigned long long>(bytes_submitted),
+                         static_cast<unsigned long long>(submission_failures),
+                         first_submission_error,
+                         static_cast<unsigned long long>(tx_window_end.SentPackets - tx_window_start.SentPackets),
+                         static_cast<unsigned long long>(tx_window_end.FailedPackets - tx_window_start.FailedPackets),
+                         tx_window_end.QueuedPackets, tx_window_end.QueuedBytes);
+                } else {
+                    LOGI("media TX window: submitted_bytes=%llu submission_failures=%llu first_submit_error=%lu completed_packets=baseline-unavailable failed_packets=baseline-unavailable queued_packets=%lu queued_bytes=%lu",
+                         static_cast<unsigned long long>(bytes_submitted),
+                         static_cast<unsigned long long>(submission_failures),
+                         first_submission_error,
+                         tx_window_end.QueuedPackets, tx_window_end.QueuedBytes);
+                }
+                tx_window_start = tx_window_end;
+                have_tx_window_start = true;
+            } else {
+                LOGW("media TX window: TX-state query failed; submitted_bytes=%llu submission_failures=%llu first_submit_error=%lu",
+                     static_cast<unsigned long long>(bytes_submitted),
+                     static_cast<unsigned long long>(submission_failures), first_submission_error);
+                have_tx_window_start = false;
+            }
             std::lock_guard<std::mutex> lock(status_mu_);
-            status_.bitrate = static_cast<uint32_t>(bytes_sent * 8000 / (now - window_start));
+            status_.bitrate = static_cast<uint32_t>(bytes_submitted * 8000 / (now - window_start));
             status_.abr_level = abr.level;
             publish_status(info_.RemoteAddress, status_);
-            bytes_sent = 0;
+            bytes_submitted = 0;
+            submission_failures = 0;
+            first_submission_error = ERROR_SUCCESS;
             window_start = now;
         }
     }

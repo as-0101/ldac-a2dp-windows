@@ -77,9 +77,11 @@ NTSTATUS Oa2dpQueryRemoteAddress(_In_ OA2DP_DEVICE_CONTEXT *dev)
 static EVT_WDF_WORKITEM CloseWorkItem;
 static EVT_WDF_REQUEST_COMPLETION_ROUTINE OpenResponseDone;
 static NTSTATUS CloseGeneration(OA2DP_DEVICE_CONTEXT *dev, OA2DP_CHANNEL_KIND kind,
-                                ULONGLONG generation, BOOLEAN notify);
+                                ULONGLONG generation, BOOLEAN notify, ULONG disconnectReason);
 
-static void QueueClose(OA2DP_CHANNEL *ch, ULONGLONG generation)
+/* Copy the callback reason into the deferred work item before Params expires.
+ * The service can then separate remote L2CAP closure from HCI-reported link loss. */
+static void QueueClose(OA2DP_CHANNEL *ch, ULONGLONG generation, ULONG disconnectReason)
 {
     WDF_WORKITEM_CONFIG cfg;
     WDF_OBJECT_ATTRIBUTES attrs;
@@ -91,6 +93,7 @@ static void QueueClose(OA2DP_CHANNEL *ch, ULONGLONG generation)
     if (NT_SUCCESS(WdfWorkItemCreate(&cfg, &attrs, &wi))) {
         Oa2dpGetWorkItem(wi)->Channel = ch;
         Oa2dpGetWorkItem(wi)->Generation = generation;
+        Oa2dpGetWorkItem(wi)->DisconnectReason = disconnectReason;
         WdfWorkItemEnqueue(wi);
     }
     /* Allocation failure keeps ClosePending and the live handle; explicit
@@ -193,9 +196,9 @@ static void OpenResponseDone(_In_ WDFREQUEST Request, _In_ WDFIOTARGET Target,
         abortOpen = (BOOLEAN)Oa2dpLifeOpenDone(&ch->Life, ok, dev->Stopping);
         WdfSpinLockRelease(dev->Lock);
         if (abortOpen)
-            QueueClose(ch, generation);
+            QueueClose(ch, generation, Oa2dpDisconnectReasonUnknown);
         else if (ok)
-            Oa2dpPostEvent(dev, Oa2dpEventChannelOpened, ch);
+            Oa2dpPostEvent(dev, Oa2dpEventChannelOpened, ch, Oa2dpDisconnectReasonUnknown);
     }
     dev->Profile.BthFreeBrb((PBRB)brb);
     WdfObjectDelete(Request);
@@ -218,6 +221,7 @@ static void IndicationCallback(_In_ PVOID Context, _In_ INDICATION_CODE Indicati
         OA2DP_CHANNEL *ch = (OA2DP_CHANNEL *)Context;
         OA2DP_DEVICE_CONTEXT *dev = ch->Dev;
         ULONGLONG generation = 0;
+        ULONG reason = (ULONG)Params->Parameters.Disconnect.Reason;
         WdfSpinLockAcquire(dev->Lock);
         if (ch->Life.State == ChannelOpen && ch->Handle == Params->ConnectionHandle) {
             Oa2dpLifeWantClose(&ch->Life);
@@ -225,7 +229,7 @@ static void IndicationCallback(_In_ PVOID Context, _In_ INDICATION_CODE Indicati
         }
         WdfSpinLockRelease(dev->Lock);
         if (generation)
-            QueueClose(ch, generation);
+            QueueClose(ch, generation, reason);
         break;
     }
     default:
@@ -235,8 +239,9 @@ static void IndicationCallback(_In_ PVOID Context, _In_ INDICATION_CODE Indicati
 
 static VOID CloseWorkItem(_In_ WDFWORKITEM WorkItem)
 {
-    OA2DP_CHANNEL *ch = Oa2dpGetWorkItem(WorkItem)->Channel;
-    (void)CloseGeneration(ch->Dev, ch->Kind, Oa2dpGetWorkItem(WorkItem)->Generation, TRUE);
+    OA2DP_WORKITEM_CONTEXT *ctx = Oa2dpGetWorkItem(WorkItem);
+    OA2DP_CHANNEL *ch = ctx->Channel;
+    (void)CloseGeneration(ch->Dev, ch->Kind, ctx->Generation, TRUE, ctx->DisconnectReason);
     WdfObjectDelete(WorkItem);
 }
 
@@ -396,7 +401,7 @@ static void OpenDone(_In_ WDFREQUEST Request, _In_ WDFIOTARGET Target,
     WdfSpinLockRelease(dev->Lock);
     if (abortOpen) {
         status = STATUS_CANCELLED;
-        QueueClose(ch, generation);
+        QueueClose(ch, generation, Oa2dpDisconnectReasonUnknown);
     }
     if (NT_SUCCESS(status)) {
         out->Kind = ch->Kind;
@@ -411,7 +416,7 @@ static void OpenDone(_In_ WDFREQUEST Request, _In_ WDFIOTARGET Target,
 }
 
 static NTSTATUS CloseGeneration(OA2DP_DEVICE_CONTEXT *dev, OA2DP_CHANNEL_KIND kind,
-                                ULONGLONG generation, BOOLEAN notify)
+                                ULONGLONG generation, BOOLEAN notify, ULONG disconnectReason)
 {
     OA2DP_CHANNEL *ch = &dev->Channels[kind];
     struct _BRB_L2CA_CLOSE_CHANNEL *brb;
@@ -447,7 +452,7 @@ static NTSTATUS CloseGeneration(OA2DP_DEVICE_CONTEXT *dev, OA2DP_CHANNEL_KIND ki
     }
     /* Keep ChannelClosing while publishing: incoming OPEN cannot reuse it. */
     if (NT_SUCCESS(status) && notify)
-        Oa2dpPostEvent(dev, Oa2dpEventChannelClosed, ch);
+        Oa2dpPostEvent(dev, Oa2dpEventChannelClosed, ch, disconnectReason);
     WdfSpinLockAcquire(dev->Lock);
     if (NT_SUCCESS(status))
         ch->Handle = NULL;
@@ -459,7 +464,7 @@ static NTSTATUS CloseGeneration(OA2DP_DEVICE_CONTEXT *dev, OA2DP_CHANNEL_KIND ki
 
 NTSTATUS Oa2dpCloseChannel(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ OA2DP_CHANNEL_KIND kind)
 {
-    return CloseGeneration(dev, kind, 0, FALSE);
+    return CloseGeneration(dev, kind, 0, FALSE, Oa2dpDisconnectReasonUnknown);
 }
 
 VOID Oa2dpCloseAllChannels(_In_ OA2DP_DEVICE_CONTEXT *dev)

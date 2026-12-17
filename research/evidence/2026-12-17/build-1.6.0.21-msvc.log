@@ -1,0 +1,83 @@
+Р’РµСЂСЃРёСЏ MSBuild 17.14.60+43b635718 РґР»СЏ .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  driver.c
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  lifecycle.c
+  sbc.c
+  a2dp_codecs.c
+  playback_retry.cpp
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  l2cap.c
+  avdtp.c
+  sbc_primitives.c
+  media.c
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  pcm_ring.c
+  reconnect_intent.cpp
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  settings.c
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\core\src\media.c(131,52): warning C4018: >: РЅРµСЃРѕРѕС‚РІРµС‚СЃС‚РІРёРµ С‚РёРїРѕРІ СЃРѕ Р·РЅР°РєРѕРј Рё Р±РµР· Р·РЅР°РєР° [C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\oa2dp_core.vcxproj]
+  adapter.cpp
+  oa2dp_playback_retry_tests.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_playback_retry_tests.exe
+  oa2dp_lifecycle_tests.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_lifecycle_tests.exe
+  oa2dp_reconnect_intent_tests.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_reconnect_intent_tests.exe
+  Auto build dll exports
+  oa2dp_core.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_core.lib
+  control.cpp
+  oa2dp.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp.sys
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+     РЎРѕР·РґР°РµС‚СЃСЏ Р±РёР±Р»РёРѕС‚РµРєР° C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/sbc.lib Рё РѕР±СЉРµРєС‚ C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/sbc.exp
+  sbc.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\sbc.dll
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  minwavert.cpp
+  manage.cpp
+  test_main.c
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  test_avdtp.c
+  test_codecs.c
+  test_media.c
+  test_ring.c
+  test_settings.c
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  encoder.c
+  enc_sbc.c
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  minwavertstream.cpp
+  oa2dp_codecs.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_codecs.lib
+  mintopo.cpp
+  reconnect_probe.c
+  newdelete.cpp
+  oa2dp_tests.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_tests.exe
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  oa2dp_reconnect_tests.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_reconnect_tests.exe
+  ring.c
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  oa2dp_manage.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dp_manage.lib
+  pcm_ring.c
+  main.cpp
+  test_encoders.c
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  oa2dpaudio.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dpaudio.sys
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt
+  oa2dpgui.cpp
+  oa2dpctl.cpp
+  test_encoders.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\test_encoders.exe
+  session.cpp
+  oa2dpctl.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dpctl.exe
+  oa2dpgui.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dpgui.exe
+  driver_io.cpp
+  settings_store.cpp
+  log.cpp
+  РЎРѕР·РґР°РЅРёРµ РєРѕРґР°...
+  oa2dpsvc.vcxproj -> C:\A2DP-Research\build-oppo-reconnect-intent-1621-d51283c-src\build-vm-1.6.0.21-diagnostic\RelWithDebInfo\oa2dpsvc.exe
+  Building Custom Rule C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/CMakeLists.txt

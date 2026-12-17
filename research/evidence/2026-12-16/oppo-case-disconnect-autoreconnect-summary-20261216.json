@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-16",
+  "guest": "WIN2022-CODEX",
+  "driverVersion": "1.6.0.15",
+  "serviceSha256": "320EFF2D6E180E3F4038C49263373BF573ABD9C369528FF08B45A38F9375B1B4",
+  "caseRemovalWake": {
+    "ownerConfirmedInsertThenRemove": true,
+    "bluetoothAclConnectedAtUtc": "2026-12-16T20:24:30.918Z",
+    "audioEndpointPresentAtUtc": "2026-12-16T20:24:31.975Z",
+    "signallingOpenedGuestLocal": "2026-12-16 23:24:30.919",
+    "sbcConfiguredGuestLocal": "2026-12-16 23:24:32.593",
+    "mediaChannelOpenedGuestLocal": "2026-12-16 23:24:32.653",
+    "streamingStartedGuestLocal": "2026-12-16 23:26:46.794",
+    "streamingStartedAfterOwnerPressedPlay": true,
+    "ownerHeardAudioAfterPlay": true
+  },
+  "settingsDisconnect": {
+    "confirmedClicks": 2,
+    "teardownGuestLocal": ["2026-12-16 23:29:19.122", "2026-12-16 23:35:53.268"],
+    "signallingReopenedGuestLocal": ["2026-12-16 23:29:25.336", "2026-12-16 23:35:59.460"],
+    "reopenDelaySeconds": [6.214, 6.192],
+    "additionalConnectClickBeforeReopen": false,
+    "btAudioDisconnectActionLogged": false,
+    "postReconnectSamples": 15,
+    "postReconnectBluetoothConnected": true,
+    "postReconnectAudioEndpointPresent": true
+  },
+  "serviceRetry": {
+    "configuredPollIntervalMs": 5000,
+    "observedCaseStateFailures": 12,
+    "observedFailureIntervalSecondsApprox": 5.225,
+    "errorCode": 121
+  },
+  "bthportTrace": {
+    "etlBytes": 8192,
+    "decodedPayloadEvents": 0,
+    "disconnectReasonEstablished": false
+  },
+  "ownerReportedSleepBehavior": "Ordinary-use observation, not a controlled timing result: buds may continue playing beside the case while the audio source remains active; after playback ends or source disconnects they may sleep in roughly 30-60 seconds. If asleep outside the case, software Connect does not wake them. Owner wake sequence: insert into case, then remove; removal is the wake transition.",
+  "ownerUncertainConnectWindow": "Owner is unsure whether Settings Connect is usable only within about 30 seconds after Disconnect; this is unverified and must not be treated as a protocol fact.",
+  "scope": "Read-only guest observations plus owner button actions. No driver/service/adapter changes, no pairing changes, no physical AS-KRM-WS changes."
+}

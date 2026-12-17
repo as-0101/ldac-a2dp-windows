@@ -1,0 +1,25 @@
+{
+  "test": "closed-case-read-only-snapshot",
+  "guest": "WIN2022-CODEX",
+  "windowLocal": "2026-12-17T15:19:44+03:00/2026-12-17T15:20:11+03:00",
+  "ownerReported": "Both earbuds in closed case",
+  "bluetoothApi": { "returnCode": 0, "connected": false, "remembered": true, "authenticated": true },
+  "pnp": {
+    "oppoBluetooth": { "present": true, "status": "OK" },
+    "genericBluetoothAdapter": { "present": true, "status": "OK" },
+    "openA2dpTransport": { "present": true, "status": "OK" },
+    "openA2dpMedia": { "present": true, "status": "OK" },
+    "oppoAudioEndpoint": { "present": false, "status": "Unknown" },
+    "presentAudioEndpointCount": 0
+  },
+  "openA2dp": {
+    "transportDriverVersion": "1.6.0.21",
+    "renderDriverVersion": "1.6.0.21",
+    "service": "Running",
+    "serviceLogLastWriteLocal": "2026-12-17T11:43:12.803+03:00"
+  },
+  "changesMade": false,
+  "deviceAddressLogged": false,
+  "limitations": "Read-only closed-case baseline; no wake, Settings action, playback, or reconnect was tested.",
+  "interpretation": "Bluetooth pairing/PnP records remain present while Bluetooth ACL is false and Core Audio has no present render endpoint. This distinguishes remembered device inventory from a live audio connection; it does not test post-case auto-connect."
+}

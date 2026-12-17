@@ -1,0 +1,121 @@
+{
+  "candidate": "OpenA2DP 1.6.0.21 diagnostic",
+  "sourceCommit": "d51283c",
+  "guest": "WIN2022-CODEX",
+  "os": "Windows Server 2022 build 20348",
+  "sdk": "10.0.26100.0",
+  "wdk": "Microsoft.Windows.WDK.x64 10.0.26100.6584",
+  "wdkPackageSha512": "8E175D6819E1303AADDC656BDF64554ED691D0A1E66438D8D09093327D74390A64E3E01285708AF50034F6F05ACE9F278B5323BBCE2A3394865DF21F9F2389FA",
+  "sbc": "SBC 2.1",
+  "sbcSourceSha256": "42D16642F3EEBF51F7F9E84A03F62A1D722C03414ED3265BA183BDAA0D9DCCC4",
+  "rateHz": 48000,
+  "driverVer": "12/16/2026,1.6.0.21",
+  "compile": "PASS: transport/audio .sys, service, SBC DLL, oa2dpctl, oa2dpgui",
+  "ctest": {
+    "passed": 6,
+    "failed": 0,
+    "suites": [
+      "core",
+      "lifecycle",
+      "reconnect",
+      "reconnect_intent",
+      "playback_retry",
+      "encoders"
+    ]
+  },
+  "inf2cat": {
+    "os": "ServerFE_X64",
+    "transport": "PASS; no warnings/errors",
+    "audio": "PASS; no warnings/errors"
+  },
+  "catalogs": {
+    "testSigned": "PASS",
+    "catalogSysMatch": "PASS",
+    "productionKernelPolicy": "/kp fails as expected: test signer is not chained to Microsoft root",
+    "testSigningSetting": "already Yes; unchanged"
+  },
+  "installed": false,
+  "rebooted": false,
+  "artifacts": [
+    {
+      "path": "audio/oa2dpaudio.cat",
+      "bytes": 2635,
+      "sha256": "43875423d2a9925e66b9dc0c43a82a3296d429129e50f5a6e725643ae0aad78a",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "audio/oa2dpaudio.inf",
+      "bytes": 4687,
+      "sha256": "95f9a66e6dd0250a150c901a7ceebff69ded615915f9f1f56ebad4defeb76f5c",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "audio/oa2dpaudio.sys",
+      "bytes": 37376,
+      "sha256": "0f96c64c870a02dfce2886de8be06780a695e259e46dd7aa98bd7dfa2060e482",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "service/oa2dpctl.exe",
+      "bytes": 298496,
+      "sha256": "b0e86bfd137fb0bbf90dc41776a40438916b04d38903e5107954479bce0a951d",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "service/oa2dpgui.exe",
+      "bytes": 342528,
+      "sha256": "a1de72e498b7284eb988f7954611344b43ebad8c7de01720a524208644323e16",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "service/oa2dpsvc.exe",
+      "bytes": 393728,
+      "sha256": "1ca1bb6b307cf231f3628d693eb13f3e221b4c1c01c0a09accfffe5df34b0bd1",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "service/sbc.dll",
+      "bytes": 66048,
+      "sha256": "3c28116cacfc55ca2bf5c494eb562cf573b8cdf52981e036d3fddac7f42d288f",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "transport/oa2dp.cat",
+      "bytes": 2663,
+      "sha256": "61c613e93e5ab7a61f57be12a62edd1495c07a721aa71b26857c185a1ce5282f",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "transport/oa2dp.inf",
+      "bytes": 1936,
+      "sha256": "2f9bcd2d67592aa9f310d34cad8bd5977f33fadd5222b3d6b8bc9f7611f8946f",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    },
+    {
+      "path": "transport/oa2dp.sys",
+      "bytes": 20992,
+      "sha256": "9e0ef851f18de99c99067489c53cfdc7fc8f806ae5e894cbe8363b01621d42b0",
+      "PSComputerName": "192.168.0.180",
+      "RunspaceId": "f48ee2f6-af32-47c0-976a-ad89cb02409c",
+      "PSShowComputerName": true
+    }
+  ]
+}

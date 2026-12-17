@@ -182,10 +182,10 @@ bool Transport::wait_event(OA2DP_EVENT &ev, HANDLE cancel)
            n == sizeof(ev);
 }
 
-bool Transport::tx_state(OA2DP_TX_STATE &out)
+bool Transport::tx_state(OA2DP_TX_STATE &out, DWORD timeout_ms)
 {
     DWORD n = 0;
-    return dev_.ioctl(IOCTL_OA2DP_GET_TX_STATE, nullptr, 0, &out, sizeof(out), &n, 1000) ==
+    return dev_.ioctl(IOCTL_OA2DP_GET_TX_STATE, nullptr, 0, &out, sizeof(out), &n, timeout_ms) ==
                ERROR_SUCCESS &&
            n == sizeof(out);
 }
@@ -203,8 +203,10 @@ bool Transport::finish_slot(Slot &s, DWORD timeout_ms)
     return ok != FALSE;
 }
 
-bool Transport::send_media(const uint8_t *data, size_t len)
+bool Transport::send_media(const uint8_t *data, size_t len, DWORD *error)
 {
+    if (error)
+        *error = ERROR_SUCCESS;
     Slot &s = slots_[next_slot_];
     next_slot_ = (next_slot_ + 1) % kSlots;
     // Oldest send must finish before its slot is reused; 1 s is far beyond
@@ -220,8 +222,11 @@ bool Transport::send_media(const uint8_t *data, size_t len)
     if (!DeviceIoControl(dev_.get(), IOCTL_OA2DP_SEND, &in, sizeof(in), s.data.data(),
                          static_cast<DWORD>(len), nullptr, &s.ov)) {
         DWORD err = GetLastError();
-        if (err != ERROR_IO_PENDING)
+        if (err != ERROR_IO_PENDING) {
+            if (error)
+                *error = err;
             return false;
+        }
     }
     s.busy = true;
     return true;
@@ -309,13 +314,24 @@ bool AudioEndpoint::start_pcm()
            m.MaxFrames == OA2DP_PCM_MAX_FRAMES;
 }
 
-int AudioEndpoint::read_pcm(float *out, uint32_t frames, HANDLE cancel)
+int AudioEndpoint::read_pcm(float *out, uint32_t frames, HANDLE cancel, DWORD *error)
 {
-    if (!out || !frames || frames > OA2DP_PCM_MAX_FRAMES) return -1;
+    if (error)
+        *error = ERROR_SUCCESS;
+    if (!out || !frames || frames > OA2DP_PCM_MAX_FRAMES) {
+        if (error)
+            *error = ERROR_INVALID_PARAMETER;
+        return -1;
+    }
     const DWORD bytes = frames * OA2DP_PCM_FRAME_BYTES;
     DWORD n = 0;
     DWORD err = dev_.ioctl(IOCTL_OA2DP_AUDIO_PCM_READ, nullptr, 0, out, bytes, &n, 1000, cancel);
-    if (err != ERROR_SUCCESS || (n != 0 && n != bytes)) return -1;
+    if (err == ERROR_SUCCESS && n != 0 && n != bytes)
+        err = ERROR_INVALID_DATA;
+    if (error)
+        *error = err;
+    if (err != ERROR_SUCCESS)
+        return -1;
     return static_cast<int>(n / OA2DP_PCM_FRAME_BYTES);
 }
 

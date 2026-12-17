@@ -54,10 +54,10 @@ public:
     int recv(OA2DP_CHANNEL_KIND kind, uint8_t *buf, size_t cap, DWORD timeout_ms,
              HANDLE cancel = nullptr);
     bool wait_event(OA2DP_EVENT &ev, HANDLE cancel);
-    bool tx_state(OA2DP_TX_STATE &out);
+    bool tx_state(OA2DP_TX_STATE &out, DWORD timeout_ms = 1000);
 
     // Media: up to kSlots sends in flight; blocks when all are busy.
-    bool send_media(const uint8_t *data, size_t len);
+    bool send_media(const uint8_t *data, size_t len, DWORD *error = nullptr);
     void drain_media();
 
 private:
@@ -91,7 +91,7 @@ public:
     bool get_bt_audio_diagnostics(OA2DP_BT_AUDIO_DIAGNOSTICS &out);
     bool start_pcm();
     // >0 exact frame count, 0 insufficient PCM, -1 error.
-    int read_pcm(float *out, uint32_t frames, HANDLE cancel);
+    int read_pcm(float *out, uint32_t frames, HANDLE cancel, DWORD *error = nullptr);
     // true with a new format, false on cancel/error
     bool wait_format(OA2DP_FORMAT_CHANGE &out, HANDLE cancel);
     void cancel_all() { dev_.cancel_all(); }

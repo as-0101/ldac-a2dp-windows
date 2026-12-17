@@ -1,15 +1,20 @@
 {
   "candidate": "TASK011-BC1",
-  "version": "1.6.0.8",
-  "base": "codex/bc1-1.6.0.7-topology-ref-rundown-20261206",
+  "version": "1.6.0.21",
+  "base": "d51283c (research/oppo-reconnect-intent-1621)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Experimental test candidate 1.6.0.8: WaveRT+Topology action coverage and control/media readiness split; compiled, test-signed, partially installed in WIN2022-CODEX; post-reboot/runtime Settings acceptance pending.",
+  "status": "Diagnostic candidate 1.6.0.21 built, verified and installed in WIN2022-CODEX; Bluetooth PnP stack/session churn observed and Settings Connect remains unsuccessful. No audible reconnect acceptance yet.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
-      "sha256": "3cb9a01dc493018225662f9ff9f26d755736468333b81e7b1fc6800e92163fee",
-      "bytes": 2402
+      "sha256": "d78297256b574961fc8a09775c6fd9b87f4c20382fc4b60a0fdad17a450d0f73",
+      "bytes": 2443
+    },
+    {
+      "path": "BUILD-SERVICE-ZIG.ps1",
+      "sha256": "ad50a3a5361bea07517b2a952a70fbbc946a2bd68583429f8cc1a37a012759ca",
+      "bytes": 2860
     },
     {
       "path": "BUILD-WINDOWS.ps1",
@@ -18,28 +23,38 @@
     },
     {
       "path": "BUILDING.md",
-      "sha256": "f2cd8abf8b0d36fcdd33d96fe5080bd8f02e93602bd989cbe9bbb3676de7cceb",
-      "bytes": 5183
+      "sha256": "43bcc884db61d5852583370bd3aa657df501257d1aa49413ea6574282de4271a",
+      "bytes": 5219
+    },
+    {
+      "path": "Build-Audio18.ps1",
+      "sha256": "5c4d3c2c7069f02a61bb0c8aeba84f0120d162e286141dacca35dae46fe3977b",
+      "bytes": 1803
+    },
+    {
+      "path": "Build-Service16.ps1",
+      "sha256": "a3b6704b9e797f9e24775c8522be572434c02b9a1db2ed059a4010ba7ab427e5",
+      "bytes": 1312
     },
     {
       "path": "CMakeLists.txt",
-      "sha256": "2940e0451fe20b507fce229deacd35aab35b763b179f7217351816c5f9ce60c2",
-      "bytes": 6595
+      "sha256": "f114bbc84346bdfef9d69c3c429517983f65915c6d98b3477bb904e55178dd7b",
+      "bytes": 7045
     },
     {
       "path": "LICENSE",
-      "sha256": "0cad719831767aa1d72d2af5ba649f7271351bc23d255356fe80bae3bdb587c4",
-      "bytes": 1078
+      "sha256": "16929dea4b6901d3246b6b53eabb98fce14eaf96754b29a3895f7c46c93e5df3",
+      "bytes": 1099
     },
     {
       "path": "LINK-MANUAL-WDK.ps1",
-      "sha256": "46b467e50a163bcbfb18c542155a90a49204434fb991e74640df2dc9a10ce3f9",
-      "bytes": 2245
+      "sha256": "f7ef050c87d5df32a7d07be6a9ed6db74d6ef9dffa9c43bad3db8bb879dc04f0",
+      "bytes": 2276
     },
     {
       "path": "README.md",
-      "sha256": "0af75ba77da88d3b84c34312d703f383cf4b4a8ef5eba0c6eed07a33afe4676c",
-      "bytes": 4137
+      "sha256": "f349cbbbf7081043bb0ec979e8e1228ad35bd8edf5b627f4c288e9d85b244066",
+      "bytes": 4222
     },
     {
       "path": "RELEASE-1.6.0.md",
@@ -47,244 +62,269 @@
       "bytes": 5106
     },
     {
+      "path": "REPORT-1.6.0.7-TOPOLOGY-MINIPORT-LIFETIME-20261206.md",
+      "sha256": "e76cb45ac82592d0ea33c194b246cb8c5b1cf469a4ab4f108f4e543ae810beb1",
+      "bytes": 3119
+    },
+    {
+      "path": "REPORT-1.6.0.8-SETTINGS-ACTIONS-20261206.md",
+      "sha256": "6137c25ff25a048ee19e258680df22a606f53045fbf466bb84c5c573eccb4a4c",
+      "bytes": 6354
+    },
+    {
+      "path": "REPORT-1.6.0.9-O2-LOAD-FAILURE-20261207.md",
+      "sha256": "76a57f2271fd23b9748889726cac22c0e48b500d30755d9876c902ca7d3c0830",
+      "bytes": 4953
+    },
+    {
+      "path": "Sign-Audio18.ps1",
+      "sha256": "4a2610e4808c85458f6ca59d2e4529eeacbf3eb5e6fa9a2231277c17d14a0f60",
+      "bytes": 1329
+    },
+    {
+      "path": "Sign19.ps1",
+      "sha256": "0234f838259eede7ad7a69c667e2c081441655d4e9cac4006646795586f24a66",
+      "bytes": 1387
+    },
+    {
       "path": "THIRD_PARTY.md",
-      "sha256": "749e4f81ab4b2471ccf3524d785d15ece21bbf560fe97de3a4a2c1eaa53675bb",
-      "bytes": 1834
+      "sha256": "8c371207543f9c6f69e831ce0dc15b2200c6e576935935c9426bcf71d2ada518",
+      "bytes": 1855
     },
     {
       "path": "codecs/include/oa2dp/encoder.h",
-      "sha256": "0f8c63aac7509d04b97d62e3db609f3e09106c4198d766ff31ee0c0272373c1d",
-      "bytes": 3423
+      "sha256": "2499c49e7628fd33512e59eaa8b9d1034dbbfffd62bfa3a9b71efa0385bad39f",
+      "bytes": 3510
     },
     {
       "path": "codecs/src/enc_sbc.c",
-      "sha256": "b764a5f39069712e37ef9c27686cf6b72215862030ec517d3ec9186fab5d0085",
-      "bytes": 4327
+      "sha256": "7ddb1c11732305576cdce74a037983df3812a5cf498a89ef36c707fb2d04113f",
+      "bytes": 4456
     },
     {
       "path": "codecs/src/encoder.c",
-      "sha256": "8cc0a911e4314143e21be969268904658b356531846f3a45f2afca42517e3538",
-      "bytes": 2430
+      "sha256": "32450fd73c520d7cc155bde152f612625d59cace752865e4a86e862303a16a3f",
+      "bytes": 2526
     },
     {
       "path": "codecs/tests/test_encoders.c",
-      "sha256": "0ed98a58cd0537fcb60a8836cbaec98796db994d1bc77d54f873ddc5250dbd4f",
-      "bytes": 3885
+      "sha256": "fc788c99661dfc49bbc40a0e0032f10b0ed9f0e8cce3f786ebfed4574df16477",
+      "bytes": 3982
     },
     {
       "path": "core/include/oa2dp/a2dp_codecs.h",
-      "sha256": "6e9648130cdb0c0241381724bd716df1fd72a2a692f9be5d5e9b8afeb762a0c1",
-      "bytes": 8831
+      "sha256": "72f4dafc45ccd43cc399dd767a4a9bb4b97be08c94bc9765c6ca1c908cf66e0a",
+      "bytes": 9072
     },
     {
       "path": "core/include/oa2dp/avdtp.h",
-      "sha256": "6dcd825c5cee1cc4761493379169ced8eb704c9227a27650f1982067cce71cc5",
-      "bytes": 9505
+      "sha256": "2210debaf92b5ff7eaa850776b411d6e2cfd0b73d007b584d89065ee627c9fa6",
+      "bytes": 9761
     },
     {
       "path": "core/include/oa2dp/common.h",
-      "sha256": "6906675c58803d549b7c89871f43a1dad4f57024d7cec0b3a3ec754f3dbdecaf",
-      "bytes": 880
+      "sha256": "8524fae91192abebdc77131f2565134263a67bcda41076369fd2d9ac56270a56",
+      "bytes": 912
     },
     {
       "path": "core/include/oa2dp/media.h",
-      "sha256": "5f1dda6810afc1c33ac6f6c680b760b072f2fffc0325a8cccec7ebaac4ba40c0",
-      "bytes": 4560
+      "sha256": "426a1cbf31a97916092338896396cc81617942f32671966c57ee198d972ffbf9",
+      "bytes": 4674
     },
     {
       "path": "core/include/oa2dp/pcm_ring.h",
-      "sha256": "0b1935e92faab4fa2872451dd7693cdc91d1483abc45f8213d8b1f87d66f7369",
-      "bytes": 3874
+      "sha256": "08bddabe953acf99f5b406886720f6b0bada596489b9697b1347c48d21c1541d",
+      "bytes": 3975
     },
     {
       "path": "core/include/oa2dp/settings.h",
-      "sha256": "54bb80785ca6ed0defdde3752412995be5f46712d0da9470a882edf1a20cde6b",
-      "bytes": 2643
+      "sha256": "3fd730cc916e028c11fd84d1b0d78ee7f49c34825a3533191d8bbccb0793053a",
+      "bytes": 2736
     },
     {
       "path": "core/src/a2dp_codecs.c",
-      "sha256": "2827b61fad1c0a8877e80af6f6d4921860dc0722e2de6d4276f69f2ee55b6dbd",
-      "bytes": 33095
+      "sha256": "2e383c7b0a70b2144cea1c1cd94fe1689c889664b7ff2e2017aa68042c430c44",
+      "bytes": 33914
     },
     {
       "path": "core/src/avdtp.c",
-      "sha256": "6cb8b7c82f62315b979c5e58113a513b320a1445a475b0c1f526658c9c2d6c3d",
-      "bytes": 36203
+      "sha256": "7393a68f2daab532f413c759adb57df2734aaae493351b1a37d6a680ff174a19",
+      "bytes": 37213
     },
     {
       "path": "core/src/media.c",
-      "sha256": "d38c34b99a69b632c247cc47e9bc30a7109421d192c7d190adb3b07523e425f4",
-      "bytes": 10554
+      "sha256": "2df366f0a91a48b5cba67c5aba6acec484930b6cf70d1427c59353a738758525",
+      "bytes": 10879
     },
     {
       "path": "core/src/pcm_ring.c",
-      "sha256": "2e81a86856cd922103436d44d9c72d1af95b1bd52baf7b38e852b70efa80b7b3",
-      "bytes": 7343
+      "sha256": "8a200b92e8205c974339a3ea531378bbf5270d95b98c0a43d53a85d38e62c7b7",
+      "bytes": 7575
     },
     {
       "path": "core/src/settings.c",
-      "sha256": "c4d296db81b404852f43992cb43ccd5deb873b86bd5dafd371cdd92bf0f68779",
-      "bytes": 9628
-    },
-    {
-      "path": "core/tests/test_avdtp.c",
-      "sha256": "2c9e8720acc58a3e86e0724102a611b213b4ee613e4bf8dbcdded7a17e4f88b7",
-      "bytes": 15653
-    },
-    {
-      "path": "core/tests/test_codecs.c",
-      "sha256": "ab906b958be4e3d06fd7923bd1500e4283abb50723dd20e4408f8f8aa644b3ea",
-      "bytes": 10013
-    },
-    {
-      "path": "core/tests/test_main.c",
-      "sha256": "e2077f5da7e025f3171abe7becc87c5e44b2230094a98d96b9673dc5eaa3cb20",
-      "bytes": 290
-    },
-    {
-      "path": "core/tests/test_media.c",
-      "sha256": "26345aa0a1e50181652475f23554a724e2bb87b644adfeb278efaeba669c0451",
-      "bytes": 7448
-    },
-    {
-      "path": "core/tests/test_ring.c",
-      "sha256": "2a060f10a6dd5bebedcffed706d973ffbe964ee723dfc69286a17171a95dabcd",
-      "bytes": 3569
-    },
-    {
-      "path": "core/tests/test_settings.c",
-      "sha256": "005a31d09b02d16b926fb26081a42d5d6c17067ac7d3ce8967b4e57f8ffdd314",
-      "bytes": 2462
+      "sha256": "f4fae7ac8a2502e14ee2e7f978d61396d744783600f150e4c1205705a30fd938",
+      "bytes": 9928
     },
     {
       "path": "core/tests/test.h",
-      "sha256": "ace0ad6d9333653572e5fa759a6fbac853a1d2301b93aa80ecf31432030589d5",
-      "bytes": 1764
+      "sha256": "a3df78659621bef74b9605c8fc958c8fc470a93dc77269f9c0400ed6c4fe0285",
+      "bytes": 1804
+    },
+    {
+      "path": "core/tests/test_avdtp.c",
+      "sha256": "03e249bdad2e426e9b40155dc84939fdee4638dceade043bc06ae8549d9039d7",
+      "bytes": 16040
+    },
+    {
+      "path": "core/tests/test_codecs.c",
+      "sha256": "a7ff6375bf3e4974bdf7828c4ec8152a625f089d0ae37127df5542eac979cb3b",
+      "bytes": 10256
+    },
+    {
+      "path": "core/tests/test_main.c",
+      "sha256": "d98834564643b70cf903bb2d74259f5e1f3b567f1095e06dd84acd9d02be9824",
+      "bytes": 306
+    },
+    {
+      "path": "core/tests/test_media.c",
+      "sha256": "b5854bc9f1236b4e6e77c43341c666c0c03b9fd9533ee76380add2f288452aef",
+      "bytes": 7654
+    },
+    {
+      "path": "core/tests/test_ring.c",
+      "sha256": "1148331a21177cc97d0b84380fb304bc60366a0ca1de54a193c5e26c0b3269c9",
+      "bytes": 3658
+    },
+    {
+      "path": "core/tests/test_settings.c",
+      "sha256": "dfaceefbaaa3a76d5a76caa423eb9cea9b58a509e38b9bc89f65f467ec03d2b4",
+      "bytes": 2524
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "sha256": "d7dc6dc15b6a78ff04d7f1235544deee420c68c551fbb57bd4b3f8497e5fe8b1",
-      "bytes": 6376
+      "sha256": "bdd440921c8c6b83766c05aa0e855c0ecd7fcafc461fff51b123b9b7bb6826f3",
+      "bytes": 6476
     },
     {
       "path": "docs/CLEAN_ROOM.md",
-      "sha256": "05604bc1f32e73e71ff453d9c3542b0573fb73a0079ff4c427e4aafb42442696",
-      "bytes": 2170
+      "sha256": "15fa6f4b28c58acb92f98c3976155b54fcf0f480f85ee6c33b064841d8e37e9e",
+      "bytes": 2211
     },
     {
       "path": "driver/common/oa2dp_ioctl.h",
-      "sha256": "c6411d509d99a45a6ff957b3f8f302f35a059982c45e7688f28d5e9c42814f2b",
-      "bytes": 6158
+      "sha256": "1fe9b935fa130ca68e769b182c6e5cc46562e6534ec18036e7b0bb4b06e9e4c7",
+      "bytes": 7736
     },
     {
       "path": "driver/oa2dp/channel_lifecycle.h",
-      "sha256": "0ef290b4da73e1eaa4ba872a9643bf61d4d5ad88c65e4c53143e2b45dac1e9e1",
-      "bytes": 2430
+      "sha256": "e692d8d17d9659f487cd5fef9622521c200d47d3cae8b5a24e6576bde5a38a47",
+      "bytes": 2522
     },
     {
       "path": "driver/oa2dp/driver.c",
-      "sha256": "90ca5206783be3682c8918e946be47a0ece358ad6d8e571d00e3ec1bfa6413ee",
-      "bytes": 11269
+      "sha256": "3df16262a4ad1b4764a9cfe47b4ff6499b6ef695fd5f8b5f57eaba876f7ef9dd",
+      "bytes": 12775
     },
     {
       "path": "driver/oa2dp/l2cap.c",
-      "sha256": "2ecbe059e5ae8ac1bacbf4a8a18cc5485dbec8edf69f716eaff82131794b1ba4",
-      "bytes": 23452
+      "sha256": "e495f15d591ed555a5e7e4a90742e6e2408a3cb74cfe5e5f1684cca580ecf819",
+      "bytes": 24014
     },
     {
       "path": "driver/oa2dp/oa2dp.h",
-      "sha256": "2bf93f24366b36c8ed58239f4e0a659fc35552c0288d8ad7a4807fa98b51aabb",
-      "bytes": 3718
+      "sha256": "63093f67e40499afd4edcfb5468b41af8c3dc1cb39da50c15ba397f642b59ff7",
+      "bytes": 4095
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "7d38862a558ce8b90b9113fe1bf5daf6d93645550756160abea32ca97129f076",
-      "bytes": 1864
-    },
-    {
-      "path": "driver/oa2dpaudio/adapter.cpp",
-      "sha256": "ffe5416ff65032de871cbdb39c0ff109ca97ce68f1778dd3b0af81edaef6e0de",
-      "bytes": 18590
-    },
-    {
-      "path": "driver/oa2dpaudio/control.cpp",
-      "sha256": "137763242bdca303bf7d95af161949d342ca3d7f0c4d1a179617d4089ad5f457",
-      "bytes": 25303
-    },
-    {
-      "path": "driver/oa2dpaudio/driver.h",
-      "sha256": "cbacc5d2b5ceb8a238872c28cffb51cc85e49ac5a7aa7c2bc7f66fb3cdcf3fc5",
-      "bytes": 994
+      "sha256": "2f9bcd2d67592aa9f310d34cad8bd5977f33fadd5222b3d6b8bc9f7611f8946f",
+      "bytes": 1936
     },
     {
       "path": "driver/oa2dpaudio/LICENSE.MS-PL",
-      "sha256": "07639618c7b94ab9953cc61715f6325877e1854dca611ed9b1bd54497cf5e93a",
-      "bytes": 2665
-    },
-    {
-      "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "a3cc784363e91ef83b055eee78c9005a6d865e770663a5b38d4974ddb992b3b1",
-      "bytes": 10395
-    },
-    {
-      "path": "driver/oa2dpaudio/minwavert.cpp",
-      "sha256": "9f6749a5140c461d7da9dbadcf69c8859fee894bbb47811ebcd8149b6eccbb9e",
-      "bytes": 26364
-    },
-    {
-      "path": "driver/oa2dpaudio/minwavert.h",
-      "sha256": "3ab01af46db82d1e5a7a1bdfd2fda4460afa3175e849d8dd6138db94d917f17f",
-      "bytes": 1710
-    },
-    {
-      "path": "driver/oa2dpaudio/minwavertstream.cpp",
-      "sha256": "be5d84e438963c165302c7c680282da1ffd60c6362dbddd247ab3b3fc9163e89",
-      "bytes": 24025
-    },
-    {
-      "path": "driver/oa2dpaudio/minwavertstream.h",
-      "sha256": "3247e0e51f8a5bf0a9ed8162291687abc5d3a9b9c4b977ff943fb7f66f2293ea",
-      "bytes": 2871
-    },
-    {
-      "path": "driver/oa2dpaudio/newdelete.cpp",
-      "sha256": "6c6116d470746e012a6a0777b36d2ff458479bfc26e818846702f146bb981139",
-      "bytes": 1782
-    },
-    {
-      "path": "driver/oa2dpaudio/newdelete.h",
-      "sha256": "9395f20b3e7b2d5cc854ddfe310bd231c3123c24922bb200afb8a293680abffb",
-      "bytes": 979
-    },
-    {
-      "path": "driver/oa2dpaudio/oa2dpaudio.h",
-      "sha256": "0938d23914d8fa3fe8d31747061a66612eba68a6b57eab5ace0d2e5380946d11",
-      "bytes": 6807
-    },
-    {
-      "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "93e4bd45570ba394b9122fa7e198b84b18afb857aed4709ecb429e0fccfcd983",
-      "bytes": 4141
+      "sha256": "507cee67cffb838349ee0e6209debd40686f81d5d1073088ab80c5fd8a17c5eb",
+      "bytes": 2688
     },
     {
       "path": "driver/oa2dpaudio/README.md",
-      "sha256": "074516cf6b8a0dc2e609dfb3e806962521dd2c634acd1859cc39394375b5f830",
-      "bytes": 7088
+      "sha256": "9523d88203d99eaa1d1cd2ea7e247c422c7d2113783150f172e1c0665c2729fc",
+      "bytes": 7203
+    },
+    {
+      "path": "driver/oa2dpaudio/adapter.cpp",
+      "sha256": "cb32f1e2fe259eb7d6401bf9240b7415f87c7363f4583d0aa2c7b54296f82d31",
+      "bytes": 19273
+    },
+    {
+      "path": "driver/oa2dpaudio/control.cpp",
+      "sha256": "37a19b42573acc1bae90dfca583e91c7541e4dcde101b4685388631c8000cba7",
+      "bytes": 31475
+    },
+    {
+      "path": "driver/oa2dpaudio/driver.h",
+      "sha256": "6814c7b9967be750a591063601d25b7564863a868090a12a07b4461feced6366",
+      "bytes": 1028
+    },
+    {
+      "path": "driver/oa2dpaudio/mintopo.cpp",
+      "sha256": "2f65c13340deedcebb832e410d7e6c384865c452d7fffaa0bb9bdba8b41e60c6",
+      "bytes": 11747
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavert.cpp",
+      "sha256": "3917e463c41e6975d2829bf211598b5a8578150cad822a89bfcfcf3ac1246ee7",
+      "bytes": 27503
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavert.h",
+      "sha256": "02dadd9734d2901aba65c91f3d40e7247cef791b297567547864a86d2ee6066c",
+      "bytes": 1766
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavertstream.cpp",
+      "sha256": "5822d51bab606265e8dc4ed1fa9405fb38fa277abb34b01caf098fa058a1fcae",
+      "bytes": 24930
+    },
+    {
+      "path": "driver/oa2dpaudio/minwavertstream.h",
+      "sha256": "a6123563449b63b9300cce631a2ecb133bcd965c93ac1740772b5e85e0ca251c",
+      "bytes": 2960
+    },
+    {
+      "path": "driver/oa2dpaudio/newdelete.cpp",
+      "sha256": "3b183696b941a8eb664e59a475da05bda5e4598c3003d8b9384ba7b4ffeb95d3",
+      "bytes": 1846
+    },
+    {
+      "path": "driver/oa2dpaudio/newdelete.h",
+      "sha256": "7ad857b6b1ff03dda4f863b75e6c0da31970b139b14ba19f5e0287233f2fc480",
+      "bytes": 1006
+    },
+    {
+      "path": "driver/oa2dpaudio/oa2dpaudio.h",
+      "sha256": "1b5208514871efefea3bf6dc2743fb697eb8bfb29bb99067f76e917276634ed3",
+      "bytes": 8104
+    },
+    {
+      "path": "driver/oa2dpaudio/oa2dpaudio.inf",
+      "sha256": "95f9a66e6dd0250a150c901a7ceebff69ded615915f9f1f56ebad4defeb76f5c",
+      "bytes": 4687
     },
     {
       "path": "driver/oa2dpaudio/ring.c",
-      "sha256": "6c31583aeca55f01d94783a250fa42f7953cd023c840e8a1a2d6fb6c74ee1d58",
-      "bytes": 5517
+      "sha256": "d2ffe3845dd487b9028d7a95c498a929128610ebffa76234176f1cafc1b3754d",
+      "bytes": 5668
     },
     {
       "path": "driver/oa2dpaudio/toptable.h",
-      "sha256": "6d6136004988cbbc5f0581ce7a5e5744d062873e48c45f7956bdbf6917fd4a58",
-      "bytes": 5073
+      "sha256": "e47bc18f3a2b3c1a3964b3230fc464fa1964bc72587c23e2dbf3d6a1beb11fc2",
+      "bytes": 5196
     },
     {
       "path": "driver/oa2dpaudio/wavtable.h",
-      "sha256": "1d92d64002dd59a4165619d7dbdd887c3cbb878cd7cdaf420e65d8f27f416189",
-      "bytes": 5984
+      "sha256": "72ebe3833d8b888e3f22a8d180a3b91f631c9f6f18cafc9c7dcf17f26f6544f9",
+      "bytes": 6192
     },
     {
       "path": "package/Install-TestVM.ps1",
@@ -293,148 +333,363 @@
     },
     {
       "path": "package/Rollback-TestVM.ps1",
-      "sha256": "f02e84cbd1b39b71000ec3315646503818ec55fda4fba526aed122dfaaccf107",
-      "bytes": 1654
+      "sha256": "c63d5487c098d59068451778134733b26eb33700a489c54561c366b80e5ccd9c",
+      "bytes": 1676
+    },
+    {
+      "path": "research/bc1-1.6.0.3/REPORT-1.6.0.3-SETTINGS-DISCONNECT-20261206.md",
+      "sha256": "9e02e0c2e09493811036c073469b8365d69ed34b699b6bb7082f7f900e8f8135",
+      "bytes": 2625
+    },
+    {
+      "path": "research/bc1-1.6.0.4/BUILD-MANUAL-WDK.ps1",
+      "sha256": "d78297256b574961fc8a09775c6fd9b87f4c20382fc4b60a0fdad17a450d0f73",
+      "bytes": 2443
+    },
+    {
+      "path": "research/bc1-1.6.0.4/LINK-MANUAL-WDK.ps1",
+      "sha256": "f7ef050c87d5df32a7d07be6a9ed6db74d6ef9dffa9c43bad3db8bb879dc04f0",
+      "bytes": 2276
+    },
+    {
+      "path": "research/bc1-1.6.0.4/REPORT-1.6.0.4-BTAUDIO-ONESHOT.md",
+      "sha256": "13f51cc44694619c84d41d02e61880b65409713900b9bcab851e65c8592814f3",
+      "bytes": 9859
+    },
+    {
+      "path": "research/bc1-1.6.0.5/REPORT-1.6.0.5-JACK-INSTANCE-20261206.md",
+      "sha256": "db468608b5ecc69576d0860a10808bc8b055614f2ccd5309a66511d57a90ee46",
+      "bytes": 3895
+    },
+    {
+      "path": "research/bc1-1.6.0.5/REPORT-1.6.0.5-JACK-INSTANCE.md",
+      "sha256": "bf4d0e194193d1878b13426309738d31392fb8ce394dee44cbf9aec40cf89e07",
+      "bytes": 5259
+    },
+    {
+      "path": "research/bc1-1.6.0.6/REPORT-1.6.0.6-BASICSUPPORT-20261206.md",
+      "sha256": "1d415b1cb1165dad3d3f5fe35e9f23e4697d3d7f04150d1924c2614da8915511",
+      "bytes": 3878
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-CASE-CLOSED-ACL-20261216-R2.jsonl",
+      "sha256": "a775503a2fc936ecd42db7d0431a221f2f106d2ec8bcbe392dc15db02150fa88",
+      "bytes": 12533
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-CASE-STATE-AFTER-OWNER-MARKER-R1.jsonl",
+      "sha256": "e4d8567b5505b94524567f6fe6423c80054c7e40c59e7dc6cbe47977619be336",
+      "bytes": 8571
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-AFTER-CASE-20261216-2316.jsonl",
+      "sha256": "06fe824c845bdbba8e093a563dc72c91d66812f7ec0293efd8493632f06b2b9e",
+      "bytes": 4824
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-CASE-CYCLE-20261216-2321.jsonl",
+      "sha256": "bee1a47517d7a6dac5251b850510204d821d98b9f6e0579a22ae5e22e15379fe",
+      "bytes": 16797
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-CASE-TO-EAR-20261216-2323.jsonl",
+      "sha256": "93e281aaa9d191a767fff23e7f8adac25377ff0d653c38e15d0fd4f745700a4c",
+      "bytes": 10799
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-CONTAINER-DISPLAY-HINT-R1.json",
+      "sha256": "69714fedcb2c3fe8f1923ddc910ac42afca11664ee0ac01ea1946394a88ceb87",
+      "bytes": 595
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-PLAYBACK-NEAR-CASE-20261216-R1.json",
+      "sha256": "71eafb70f050216408a2b1100fc667fb79ba5be5bc7d3f6b24a538c742c64aa4",
+      "bytes": 1406
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-POST-DISCONNECT-20261216-2335.jsonl",
+      "sha256": "b62e4a57667fc7910809e9486f47157063ce05c9fbaf2ff39987f0edea155f65",
+      "bytes": 3790
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-POST-DISCONNECT-STATE-20261216-2330.jsonl",
+      "sha256": "5a50a169a4c98acfc2075f263cf3489ba09c283b3c4840ced3d6ad8733fa694c",
+      "bytes": 1300
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-REMOVE-TO-EAR-20261217-R2.jsonl",
+      "sha256": "990ec0e174d6d1d9932812f0d2a1d7ee1f4c8beadad4f814b1ce21166aa3e4da",
+      "bytes": 21892
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-OPPO-SETTINGS-DISCONNECT-20261216-2327.jsonl",
+      "sha256": "03725eb2d9f02a7fd5dd75b92fb52f3443989b7ffd44a0d49972e894eee6c81c",
+      "bytes": 8533
+    },
+    {
+      "path": "research/evidence/2026-12-16/TRACE-WIN2022-RETURN-STATE-R1.json",
+      "sha256": "10fed7f2e8e4a0bed685b4f323ea4f5815bd8e04f7267aadfe517fb49ad0b5db",
+      "bytes": 808
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-case-cycle-service-events-20261216.log",
+      "sha256": "858fe97b6690020d11263bf76956eeef024d6eadc4b742bc052895dfe925b640",
+      "bytes": 6488
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-case-disconnect-autoreconnect-20261216.log",
+      "sha256": "9d2374116b54c8e1ad630038a74d43ddb0815840ee1d23a7f85621b6589bb76c",
+      "bytes": 2718
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-case-disconnect-autoreconnect-summary-20261216.json",
+      "sha256": "42a28ce96382b6fc720d1ddf844b9485523199262dc379d74cc2c7f67a5fd292",
+      "bytes": 2238
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-case-removal-no-auto-connect-r1.jsonl",
+      "sha256": "deff243ccb2928726e60ddf7caba81987b8dfd510a3706e58017d67c9b1ec5b7",
+      "bytes": 30261
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-closed-case-inquiry-r1.json",
+      "sha256": "256ba14697a4283e980e22d21079a86e81ef030f15d4482580f47d9433f29844",
+      "bytes": 558
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-settings-connect-awake-r1.jsonl",
+      "sha256": "ad0124df7a615b32047124983f8cdf2254e9930194301fcb19e52f3b0c827561",
+      "bytes": 15157
+    },
+    {
+      "path": "research/evidence/2026-12-16/oppo-settings-connect-postupdate-r2.jsonl",
+      "sha256": "ec8f9b8e3c183f15c98e56b675ace0c941792dc40fcf8c9c6768842b63d99036",
+      "bytes": 13451
+    },
+    {
+      "path": "research/evidence/2026-12-17/BUILD-1.6.0.21-DIAGNOSTIC.json",
+      "sha256": "996f6c90b974b567e52331a0c115217592f14800a0e4ad295c4a2ff13c61e864",
+      "bytes": 4268
+    },
+    {
+      "path": "research/evidence/2026-12-17/TRACE-OPPO-DISCONNECT-CASE-TILE-20261217-R1.jsonl",
+      "sha256": "b9e958042e5b66490cfcea637f1cc00e90bf4eb7c5865876b54cf0072933af95",
+      "bytes": 23796
+    },
+    {
+      "path": "research/evidence/2026-12-17/TRACE-OPPO-SETTINGS-CONNECT-AWAKE-20261217-R1.jsonl",
+      "sha256": "84a63326cc2566e9a6f77683026a5c995272beffced008badc5ba3bad0f780ae",
+      "bytes": 8840
+    },
+    {
+      "path": "research/evidence/2026-12-17/TRACE-OPPO-TILE-POST-20261217-R1.jsonl",
+      "sha256": "2d4e4c413ea33309dbefa09dcf9a5802528ed8af66270e730c0b309ac7490aff",
+      "bytes": 306
+    },
+    {
+      "path": "research/evidence/2026-12-17/TRACE-OPPO-TILE-WAKE-20261217-R1.jsonl",
+      "sha256": "55587d67224e5e62bcfc2ef146d239bfb89063f08ff18eeaf5ceac43d6906615",
+      "bytes": 6079
+    },
+    {
+      "path": "research/evidence/2026-12-17/build-1.6.0.21-cmake-configure.log",
+      "sha256": "f31a77104ff7caf8b97e4d4e1cb7fd71c193365ef5903f55137f59fdcc7bb027",
+      "bytes": 424
+    },
+    {
+      "path": "research/evidence/2026-12-17/build-1.6.0.21-ctest-costs.txt",
+      "sha256": "a7bb9e5fad5447fbe07c6787e259da46c674f7897d7bda346028c3196d57459d",
+      "bytes": 148
+    },
+    {
+      "path": "research/evidence/2026-12-17/build-1.6.0.21-ctest.log",
+      "sha256": "f62bed1f22abc27c3824dc912392f74707930ef3d05c7866a788f47559773c3e",
+      "bytes": 5219
+    },
+    {
+      "path": "research/evidence/2026-12-17/build-1.6.0.21-msvc.log",
+      "sha256": "436be94e7d90bebd62c2b2e0b7ddd1714183e2777b997da086391af7b0e0a224",
+      "bytes": 5795
+    },
+    {
+      "path": "research/reports/OPPO-1.6.0-RECONNECT-INTENT-CANDIDATE-20261216.md",
+      "sha256": "637d810dbf743744730de71e2bb41e76c57de5d1b6bba35d73923ae6a244cf13",
+      "bytes": 45930
+    },
+    {
+      "path": "research/reports/TRACE-OPPO-RECONNECT-INTENT-20261216-CASE-TO-EAR-R2.jsonl",
+      "sha256": "bd6be152b7d1aff7206a645f71d2ccb402289bd502632b6695964d7573cf59b4",
+      "bytes": 21555
     },
     {
       "path": "service/PNP-LIFECYCLE-TEST.md",
-      "sha256": "11bd2a05765d1b11a32eb97c72e90b788e8d91cde5305faaacdb27cb4c64ac2a",
-      "bytes": 1749
+      "sha256": "d7b612e4a7517e410f41af7246bb9ad474026cf46f83daf6a3915c0c7a4277d1",
+      "bytes": 1770
     },
     {
       "path": "service/src/driver_io.cpp",
-      "sha256": "25a19da58ad3d612d1c4d6a8902157e334dea8ae331442f17b206b58a2eaae2e",
-      "bytes": 10441
+      "sha256": "e3c96b4556d411efeacd467611cb3878aff5a5c35c109de9b3b13a7e2e1cc8d9",
+      "bytes": 10882
     },
     {
       "path": "service/src/driver_io.h",
-      "sha256": "7baa0781948d4e5c2ede41d16d910cd0882abe3334075d8f8619ac1273b8e854",
-      "bytes": 3079
+      "sha256": "9641b1a35faef5ebc6a596c58fd5c49e0ca53d428b8677b9d40ebdd881c9382d",
+      "bytes": 3413
     },
     {
       "path": "service/src/log.cpp",
-      "sha256": "29f56d08b648371d0b59278ce993bb2564a97dd9d4f1b1251c67debccf297ee0",
-      "bytes": 2097
+      "sha256": "c93dd87bdf9644ff72b0dc26ce52d952fcc5b501130185dfe3edeb5b15df9119",
+      "bytes": 2180
     },
     {
       "path": "service/src/log.h",
-      "sha256": "9b683c1d513eb339e6113e86f528449ad224850a829780352206829f843d1d7a",
-      "bytes": 621
+      "sha256": "20206aef15d032b8184a98d3106c27fd930784630c18ff1281b92d1790f3d18a",
+      "bytes": 643
     },
     {
       "path": "service/src/main.cpp",
-      "sha256": "2331fda3226a20a0f4cb7d35f93071c9598b9bbeeaf6b72c3c63c6b455200e84",
-      "bytes": 5884
+      "sha256": "a42171fe7427c712d1203f1bead24081159f5ae970238d03058b782a87a46630",
+      "bytes": 6076
+    },
+    {
+      "path": "service/src/playback_retry.h",
+      "sha256": "ae603ef1b93c71ccea25e7b87fbf9ab7b98956ee0e206b7ce5013fbc6c13e5b5",
+      "bytes": 807
+    },
+    {
+      "path": "service/src/reconnect_policy.h",
+      "sha256": "d9970bcc6c6a733e9bbd94e414f7ded6aa17afaa002aa151f22ff01a58614c77",
+      "bytes": 1397
     },
     {
       "path": "service/src/session.cpp",
-      "sha256": "37801d1708e63c3f06e222a981c0b28af6379b038a304d6af33a369dddfed8c4",
-      "bytes": 35139
+      "sha256": "f69b86851ebde97b35f8855f9163b6b99745b93a3c13de1d7ac1b2711ebca33d",
+      "bytes": 47485
     },
     {
       "path": "service/src/session.h",
-      "sha256": "a2b6da497454d803bc0f941e118c854b4ca404ffa6db6e7261cf2e396c43a9c6",
-      "bytes": 4447
+      "sha256": "1ae7e9c013cad9650474056aa13d46426dbf7a700db6f4151a3e39fe8a12f4ad",
+      "bytes": 5419
     },
     {
       "path": "service/src/settings_store.cpp",
-      "sha256": "8dc0461dac844d73f82c2ccf18ab1c5966497730b08ebd40bf25c24fd8ecfa8e",
-      "bytes": 3368
+      "sha256": "2e2c70431bab5c8f0e34d402f668ec008de3aa7184581344fab8088e365c8190",
+      "bytes": 3480
     },
     {
       "path": "service/src/settings_store.h",
-      "sha256": "b545c1b0fd405a729311d189751246d759d3f36744a060044319e090c5499ffc",
-      "bytes": 1036
+      "sha256": "66b1edfa40da79bede9ebb0b373323afe5c158587c0c88d417e727d18702fd1b",
+      "bytes": 1070
     },
     {
       "path": "tests/build-candidate/avdtp_robustness.c",
-      "sha256": "5353bee1d40e69ce2e454c61abf34d08681f20b944c629ea2d279cdecb0d050d",
-      "bytes": 3200
+      "sha256": "2739d158edafad7f2e854a15c3d791b64565a9f8be39903da715e778e3b324aa",
+      "bytes": 3250
     },
     {
       "path": "tests/build-candidate/fixed_writer_stress.c",
-      "sha256": "11fcefa4cb1919c0ec1e9724303bbcaccdb347ca5585c56fb36203edf1d4fa67",
-      "bytes": 1941
+      "sha256": "2d7f055f49dddf44b48e29c33022717fe74458d6addf86af05ddacd6bec965d6",
+      "bytes": 1986
     },
     {
       "path": "tests/build-candidate/host-test.log",
-      "sha256": "9324d93eca30a8b4c405988743b9b045d4284794965c5341f5595d037da32199",
-      "bytes": 3096
+      "sha256": "a229f21be0b0e013f0d1ca2723d7feb8650112313d8563227f84c46f3d56ce93",
+      "bytes": 3169
     },
     {
       "path": "tests/build-candidate/lifecycle.c",
-      "sha256": "9d252711597e0ae6e978faddfa2cc1b2b2d366fa283c9a983add8c4f0b9cdee5",
-      "bytes": 2468
+      "sha256": "0b5df5cf83adc47c50519b95ffdf7a9ac5e2a8fb6a0e20f34b92f36e39af2d9d",
+      "bytes": 2504
     },
     {
       "path": "tests/build-candidate/pcm_bridge_probe.c",
-      "sha256": "f6ffb9e407e29a9a620152785d3185e4a1a1d3cc90aee20d528b8bf518416030",
-      "bytes": 4998
+      "sha256": "b06e11218cded89a2a024013aa64ed19ffe0d6cc0967063f869249e764f38aca",
+      "bytes": 5055
     },
     {
       "path": "tests/build-candidate/reconnect_probe.c",
-      "sha256": "5b617655eae7be021399a35f9a04630fc60544fa78e8e896471ef82d68f40d4e",
-      "bytes": 2863
+      "sha256": "3efff6d0a0e38656f830ea690aba8d2c36c0f48a9fd6d9c7d60112b640cbfa8d",
+      "bytes": 2906
+    },
+    {
+      "path": "tests/jack_retry17.cpp",
+      "sha256": "a1e7e7b4964ceca099d36cbd69c0d7c7eae51aa3b48a1e097180a1e67664fd78",
+      "bytes": 2183
+    },
+    {
+      "path": "tests/playback_retry.cpp",
+      "sha256": "e94d742492ccf60b2af66cddef70e84eaf536687a1582b56b36ac960e498404e",
+      "bytes": 1530
+    },
+    {
+      "path": "tests/reconnect16_poll.cpp",
+      "sha256": "60a7626a81ef71e601ebc9f3c8b19e818feb432eed0a5921fb4f1133145b59e0",
+      "bytes": 2337
+    },
+    {
+      "path": "tests/reconnect_intent.cpp",
+      "sha256": "f4e8f1a0b1b2ce87d01153d529974cb6c635b7da0b88eb6a067ec93e8c1972df",
+      "bytes": 2497
     },
     {
       "path": "third_party/FindWDK/LICENSE",
-      "sha256": "f10494149aec4f5222d696ae3325ea2aa582349bd6573203a8e5cfba48eefb9c",
-      "bytes": 1519
+      "sha256": "38277b56394baa2125f2a944f952290e92a1732a24a94983e522b0069e024002",
+      "bytes": 1544
     },
     {
       "path": "third_party/FindWDK/SOURCE.txt",
-      "sha256": "de34bf033e93ca223396b908a39a6353005b57fb8fe619e7321cc5ace59d7152",
-      "bytes": 147
+      "sha256": "82ca70e1fb7007ba887df1473a9d6a446f4d97d37f35c35ab4475d8cb62fc0d1",
+      "bytes": 148
     },
     {
       "path": "third_party/FindWDK/cmake/FindWdk.cmake",
-      "sha256": "2db7d6bd123d809f8a9b9f0c639e5df62f418209fd49696dfc3f0fe95af60965",
-      "bytes": 8583
+      "sha256": "efdc0324bf1cb105b9cfba7cf335f690907140b5a3b83d620f7daf2472de1a64",
+      "bytes": 8806
     },
     {
       "path": "tools/common/manage.cpp",
-      "sha256": "7b52a99d8f1c5df55de600615bb29a5dce4e508c744bede32ce3c86222d86a39",
-      "bytes": 10955
+      "sha256": "a68adf4ca260dda672067a83138bc9b5c368fac9a3db05efea19b60492806480",
+      "bytes": 11267
     },
     {
       "path": "tools/common/manage.h",
-      "sha256": "7949db478c874943c869886550e1c8c5cb97183699f3cecff59924a08a427922",
-      "bytes": 3081
+      "sha256": "649ccdb70cf34e6029845dc98f861d7dbc8a2b1203ac3ef097bf2865badf2923",
+      "bytes": 3178
     },
     {
       "path": "tools/oa2dpctl/oa2dpctl.cpp",
-      "sha256": "044074b3a879d093a07c435a624faa9a50599504296dc41e3bcbfee65db92ae8",
-      "bytes": 6373
+      "sha256": "3e47b99db898eec6412ab3810a81bfb53f5a3191bb70bfc63e3c2a27ce38da77",
+      "bytes": 6549
     },
     {
       "path": "tools/oa2dpgui/oa2dpgui.cpp",
-      "sha256": "cd3b9cc9cd86288d422526b47cf4e3c2c988f849b7d32d458125c9f813a44e52",
-      "bytes": 31362
+      "sha256": "a8a41e9678d67ab277b5c060ce23ec189a7d2b10f43d905c0699734c3b9a25d0",
+      "bytes": 32282
     },
     {
       "path": "tools/oa2dpgui/oa2dpgui.manifest",
-      "sha256": "2e0fcd71a5e167b6d8c61cfdc8b18718f02e556d93352bd7f885f78cd27882a5",
-      "bytes": 1332
+      "sha256": "f04941aa88566ce18ea280461f9c0bb07b26807c01847469fc4bd5069d46054c",
+      "bytes": 1363
     },
     {
       "path": "tools/oa2dpgui/oa2dpgui.rc",
-      "sha256": "9004444a2835fc88ea96f540c92eb99278b5fe7b319ae51cce8eea42024a0327",
-      "bytes": 117
+      "sha256": "273ef760c557e5c98ad245b5d7c4c45b16a900fc6f53b75d32157bbdbd5b3ca6",
+      "bytes": 120
     },
     {
-      "path": "REPORT-1.6.0.7-TOPOLOGY-MINIPORT-LIFETIME-20261206.md",
-      "sha256": "830bb62089caf30a7cfbbd1097e6cefbc2fb9d4fe66c0bb0998c86dd2a571324",
-      "bytes": 3077
+      "path": "research/evidence/2026-12-17/REPORT-PAIR-RESET-VS-CONNECT-20261217.md",
+      "sha256": "0ec85b23178432a26951d8326770178015414e4efb1d5876e22b419d4483f3f5",
+      "bytes": 4155
     },
     {
-      "path": "BUILD-SERVICE-ZIG.ps1",
-      "sha256": "9c82fd929599ff6dc6fc3efeb855ec326ebb40dabc3b0d7433e4fdc5bc88452d",
-      "bytes": 2809
+      "path": "research/evidence/2026-12-17/TRACE-OPPO-POST-FAILED-CONNECT-20261217.jsonl",
+      "sha256": "66e13b6c67741d942a2f01eaf8ecd65c75e4d96d4b7cf9e8564b1b7c336d7932",
+      "bytes": 1305
     },
     {
-      "path": "REPORT-1.6.0.8-SETTINGS-ACTIONS-20261206.md",
-      "sha256": "f3ea62ac5c1a427779c5f1fdf5aefcb30e1876653fe11cbaf4412d91ea67f7b4",
-      "bytes": 4697
+      "path": "research/evidence/2026-12-17/CHECKPOINT-OPPO-CONNECT-AUDIO-20261217.md",
+      "sha256": "fe00a68a5bbbaca71057aadae29f6637d10bcab2be66f35dd54365a531144d92",
+      "bytes": 4950
     }
   ]
 }

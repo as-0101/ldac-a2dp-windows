@@ -1,0 +1,111 @@
+Start testing: Dec 17 01:47 RTZ 2 (����)
+----------------------------------------------------------
+1/6 Testing: core
+1/6 Test: core
+Command: "C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/oa2dp_tests.exe"
+Directory: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
+"core" start time: Dec 17 01:47 RTZ 2 (����)
+Output:
+----------------------------------------------------------
+398 checks, 0 failures
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"core" end time: Dec 17 01:47 RTZ 2 (����)
+"core" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/6 Testing: lifecycle
+2/6 Test: lifecycle
+Command: "C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/oa2dp_lifecycle_tests.exe"
+Directory: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
+"lifecycle" start time: Dec 17 01:47 RTZ 2 (����)
+Output:
+----------------------------------------------------------
+actual integrated lifecycle header: 24248 state-changing transitions PASS
+<end of output>
+Test time =   0.09 sec
+----------------------------------------------------------
+Test Passed.
+"lifecycle" end time: Dec 17 01:47 RTZ 2 (����)
+"lifecycle" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/6 Testing: reconnect
+3/6 Test: reconnect
+Command: "C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/oa2dp_reconnect_tests.exe"
+Directory: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
+"reconnect" start time: Dec 17 01:47 RTZ 2 (����)
+Output:
+----------------------------------------------------------
+SET_CONFIGURATION: late response rc=-3 state=IDLE canceled=1 PASS
+OPEN: late response rc=-3 state=IDLE canceled=1 PASS
+START: late response rc=-3 state=IDLE canceled=1 PASS
+SUSPEND: late response rc=-3 state=IDLE canceled=1 PASS
+RECONFIGURE: late response rc=-3 state=IDLE canceled=1 PASS
+CLOSE: late response rc=-3 state=IDLE canceled=1 PASS
+ABORT: late response rc=-3 state=IDLE canceled=1 PASS
+DELAYREPORT: late response rc=-3 state=IDLE canceled=1 PASS
+8 cases, 0 failures
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"reconnect" end time: Dec 17 01:47 RTZ 2 (����)
+"reconnect" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/6 Testing: reconnect_intent
+4/6 Test: reconnect_intent
+Command: "C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/oa2dp_reconnect_intent_tests.exe"
+Directory: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
+"reconnect_intent" start time: Dec 17 01:47 RTZ 2 (����)
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"reconnect_intent" end time: Dec 17 01:47 RTZ 2 (����)
+"reconnect_intent" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/6 Testing: playback_retry
+5/6 Test: playback_retry
+Command: "C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/oa2dp_playback_retry_tests.exe"
+Directory: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
+"playback_retry" start time: Dec 17 01:47 RTZ 2 (����)
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"playback_retry" end time: Dec 17 01:47 RTZ 2 (����)
+"playback_retry" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/6 Testing: encoders
+6/6 Test: encoders
+Command: "C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic/RelWithDebInfo/test_encoders.exe"
+Directory: C:/A2DP-Research/build-oppo-reconnect-intent-1621-d51283c-src/build-vm-1.6.0.21-diagnostic
+"encoders" start time: Dec 17 01:47 RTZ 2 (����)
+Output:
+----------------------------------------------------------
+SBC                48000 Hz 2 ch: 375 frames, 345 kbit/s
+AAC                skipped (not compiled in)
+aptX               skipped (not compiled in)
+aptX HD            skipped (not compiled in)
+LDAC               skipped (not compiled in)
+FastStream         48000 Hz 2 ch: 375 frames, 213 kbit/s
+0 failures
+<end of output>
+Test time =   0.08 sec
+----------------------------------------------------------
+Test Passed.
+"encoders" end time: Dec 17 01:47 RTZ 2 (����)
+"encoders" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 17 01:47 RTZ 2 (����)

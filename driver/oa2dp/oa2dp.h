@@ -82,6 +82,9 @@ WDF_DECLARE_CONTEXT_TYPE_WITH_NAME(OA2DP_REQUEST_CONTEXT, Oa2dpGetRequest)
 typedef struct _OA2DP_WORKITEM_CONTEXT {
     OA2DP_CHANNEL *Channel;
     ULONGLONG Generation;
+    /* Keep the transient Bluetooth callback reason until PASSIVE-level close work runs.
+     * Use UNKNOWN for work items triggered by cancelled opens rather than a peer disconnect. */
+    ULONG DisconnectReason;
 } OA2DP_WORKITEM_CONTEXT;
 
 WDF_DECLARE_CONTEXT_TYPE_WITH_NAME(OA2DP_WORKITEM_CONTEXT, Oa2dpGetWorkItem)
@@ -106,5 +109,6 @@ VOID Oa2dpTransfer(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ WDFREQUEST request,
                    _In_ OA2DP_CHANNEL_KIND kind, _In_ BOOLEAN send);
 
 /* driver.c */
-VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_CHANNEL *ch);
+VOID Oa2dpPostEvent(_In_ OA2DP_DEVICE_CONTEXT *dev, _In_ ULONG type, _In_ OA2DP_CHANNEL *ch,
+                    _In_ ULONG disconnectReason);
 NTSTATUS Oa2dpCreateAudioChild(_In_ OA2DP_DEVICE_CONTEXT *dev);
