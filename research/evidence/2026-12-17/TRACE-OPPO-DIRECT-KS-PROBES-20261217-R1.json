@@ -8,6 +8,11 @@
     "result": "MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1",
     "interpretation": "No OpenA2DP MMDevice render endpoint enumerated in any device state during this read."
   },
+  "system_power_events": [
+    {"time_local":"2026-12-17T02:19:24.0779495+03:00","provider":"User32","event_id":1074},
+    {"time_local":"2026-12-17T02:19:30.4644563+03:00","provider":"EventLog","event_id":6006},
+    {"time_local":"2026-12-17T10:30:30.8543742+03:00","provider":"EventLog","event_id":6005}
+  ],
   "direct_ks_probe": {
     "interface_class": "KSCATEGORY_AUDIO",
     "target_filter_matches": 1,
