@@ -17,6 +17,14 @@ This is a credible code boundary to test against the user's case/wake and manual
 - A failed resume is retried every 2 seconds only while PCM is still running and signaling/media/audio endpoint are all ready.
 - If either Bluetooth signaling or media has already closed, this is no longer a playback-resume path; it depends on the separate profile reconnect state and ACL.
 
+### PCM underrun versus session teardown
+
+The driver-side `Oa2dpRingRead` returns `STATUS_SUCCESS` with zero copied bytes when fewer than the requested PCM frames are buffered. `AudioEndpoint::read_pcm` maps that to `0`, and `stream_loop` sleeps briefly and retries while `streaming_` remains set. A normal empty-ring interval therefore does not, by itself, tear down the Bluetooth session.
+
+The distinct failure path is an IOCTL error or an unexpected partial frame count: `read_pcm` returns `-1`, `stream_loop` logs `PCM read failed; ending session without using stale memory`, posts `DeviceGone`, and the session worker stops. On the next trace, this exact log/event ordering separates a ring underrun from a PCM endpoint/control failure that destroys the profile session. A silent but still-running session should instead be localized through the AVDTP START result, `streaming <codec>` entry, and media TX evidence; the Windows meter alone remains insufficient.
+
+This is source-derived behavior, not evidence that the user's reported silence followed either path. No source behavior or driver was changed in this audit.
+
 The code therefore separates a silent-but-present endpoint from a lost Bluetooth profile. User-confirmed audio is still required after each transition; endpoint state and the Windows meter alone do not establish sound from the physical earbuds.
 
 ## Windows KS contract and existing discriminator

@@ -134,3 +134,7 @@ Reused and normalized the existing read-only Audio Operational Event 65 summary 
 ## 2026-12-17 — code-derived reconnect retry envelope
 
 Static review of exact 1.6.0.21 source commit `d51283c` found a 5-second reconnect poll and 15-second overlapped L2CAP-open timeout. Fast failures could produce about 12 tries/minute; full timeout waits could lead to about 4/minute plus cancellation latency, because the poll deadline expires during the blocking open. There is no max attempt count or backoff after accepted Connect intent. A consumed manual Disconnect suppresses retries. This is a source-derived envelope, not a VM rate/load measurement; the 1.6.0.22 persisted-intent candidate is uninstalled. Details and limits: `REPORT-RECONNECT-RETRY-ENVELOPE-20261217.md`. No service/driver/Bluetooth operation occurred.
+
+## 2026-12-17 — PCM underrun does not itself end the profile session
+
+Reviewed the current published candidate's PCM data path. `Oa2dpRingRead` returns success with zero bytes when the ring has fewer frames than requested; service `read_pcm` maps that to `0` and `stream_loop` retries after a short sleep. An IOCTL failure/partial frame instead logs `PCM read failed; ending session without using stale memory`, posts `DeviceGone`, and stops the worker. This source-derived distinction is now in `STATIC-RECONNECT-PLAYBACK-AUDIT-20261217.md`; it narrows how the next awake audio trace should interpret silence versus session loss, but does not identify the user's runtime failure. No code, driver, service, VM state, Bluetooth state, or pairing was changed.
