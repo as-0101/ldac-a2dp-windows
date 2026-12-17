@@ -25,6 +25,14 @@ Microsoft documents `KSPROPERTY_ONESHOT_RECONNECT` as a filter-targeted GET with
 
 Consequently the next useful live discriminator is one marked Settings Connect while the earbuds are awake: compare the KS request/queue/action counter deltas, Bluetooth ACL state, L2CAP open result, PnP/session transitions, and actual endpoint/audio result. A screenshot of the resulting Settings label is not enough. No such request was made in today's closed-case passive sample.
 
+## Capture readiness and interpretation of prior trials
+
+Read-only metadata from the current WIN2022-CODEX guest at 10:41 (+03) confirms transport and audio drivers 1.6.0.21 and `oa2dpsvc` Running. The `Microsoft-Windows-Bluetooth-Policy/Operational`, `Microsoft-Windows-BTH-BTHPORT/HCI`, and `Microsoft-Windows-BTH-BTHPORT/L2CAP` event channels are all disabled. The Bluetooth Policy manifest defines Event 9 for successful remote-device connection and Event 10 for failed connection attempts. This explains why channel-based Event Log review can be empty; a separate ETW provider session also previously produced headers only, so those headers are not evidence of no Bluetooth activity.
+
+Prior evidence in `research/reports/OPPO-1.6.0-RECONNECT-INTENT-CANDIDATE-20261216.md` distinguishes two control paths. The direct KS reconnect GET reached the handler/service, retried L2CAP opens about every 5.1–5.3 seconds for 51 seconds with Bluetooth ACL false, and a KS Disconnect then stopped new opens after the one in-flight attempt completed. By contrast, the prior native Settings clicks did not produce a service log/counter change or ACL transition. These are not equivalent tests: the direct KS test validates the driver-to-service retry/latch path, but the Settings route remains outside that proven boundary. The retry-frequency evidence came from an in-case test with lid position unconfirmed and did not retain CPU load during retries.
+
+For the next awake-peer Settings test, the guest capture must temporarily enable those three event channels, save their prior enabled states, record Bluetooth Policy Events 9/10 and relevant Kernel-PnP events, and restore the original channel states at the end. Preserve only sanitized fields: Policy event payloads can include a remote-device identity. In parallel, record the OpenA2DP BtAudio counter/action deltas and the user's exact click time. Do not issue a direct KS reconnect in that window.
+
 ## References
 
 - [KSPROPERTY_ONESHOT_RECONNECT](https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/ksproperty-oneshot-reconnect)
