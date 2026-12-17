@@ -34,6 +34,10 @@ A previous Settings Disconnect was not observed reaching the service/KS queue in
 - After an explicit Disconnect is successfully recorded, `should_attempt()` remains false even when Bluetooth ACL is true. The 5-second loop still samples `BluetoothGetDeviceInfo`; it should issue zero signaling-open IOCTLs until explicit Connect. This distinction must be verified from candidate service log/diagnostics in the guest.
 - These are code-derived bounds, not measurements on 1.6.0.22. The installed VM remains 1.6.0.21 and no new connection attempt was made while the buds were in the case.
 
+## Existing paired-device migration precondition — 2026-12-17 10:53 UTC
+
+A read-only query of the guest's `HKLM\SOFTWARE\OpenA2DP\Devices` key found zero device subkeys and therefore no persisted `ConnectionPreference` for the already-paired OPPO. The installed 1.6.0.21 service predates this candidate preference. On first startup, 1.6.0.22 will interpret the missing value as `Unspecified`; it will not proactively open signaling solely because the device remains paired. Before using this candidate to judge case-to-ear recovery, the candidate must first observe an explicit Connect action or a real successful ACL/profile connection and persist `AutoReconnect`. If neither occurs, a lack of reconnect after removing the buds from the case would be expected from this migration state and would not test the intended retry policy. Do not seed `AutoReconnect` manually for the owner's normal-flow test because that would bypass the user connection path under investigation.
+
 A prior static audit said to defer intent persistence until another awake-device trace. This candidate tests that source-level Session/PnP boundary as an isolated, uninstalled experiment; it does not claim the boundary caused the user's observed failure.
 
 ## Next discriminating test
