@@ -70,6 +70,30 @@ function Convert-CoreAudioStateCode([uint32]$State) {
     }
 }
 
+function New-ServicePlaybackCounters {
+    return [ordered]@{
+        pcmFormatRunning=0
+        pcmFormatStopped=0
+        pcmTriggeredStartSucceeded=0
+        pcmTriggeredStartFailed=0
+        pcmStartFailures=0
+        pcmStartWin32Last=$null
+        pcmStartResponseBytesLast=$null
+        pcmReadFailures=0
+        pcmReadWin32Last=$null
+        pcmReadFramesLast=$null
+        mediaTxWindows=0
+        mediaTxSubmittedBytes=0
+        mediaTxSubmissionFailures=0
+        mediaTxCompletedPackets=0
+        mediaTxFailedPackets=0
+        mediaTxCompletionWindowsKnown=0
+        mediaTxQueuedPacketsLast=$null
+        mediaTxQueuedBytesLast=$null
+        mediaTxFirstSubmitErrorLast=$null
+    }
+}
+
 function Update-ServiceActionCounters([System.Collections.IDictionary]$Counters,[string[]]$Lines) {
     foreach($line in $Lines) {
         if($line -match 'BtAudio action received: type=(\d+)') {
@@ -82,6 +106,41 @@ function Update-ServiceActionCounters([System.Collections.IDictionary]$Counters,
         }
         if($line -match 'signalling channel open \(MTU'){$Counters.signallingOpenSuccesses++}
         if($line -match 'open signalling channel failed: \d+'){$Counters.signallingOpenFailures++}
+    }
+}
+
+function Update-ServicePlaybackCounters([System.Collections.IDictionary]$Counters,[string[]]$Lines) {
+    foreach($line in $Lines) {
+        if($line -match 'PCM format running=(\d+)') {
+            if([int]$matches[1] -eq 1){$Counters.pcmFormatRunning++}else{$Counters.pcmFormatStopped++}
+        }
+        if($line -match 'PCM-triggered START completed=([01])') {
+            if([int]$matches[1] -eq 1){$Counters.pcmTriggeredStartSucceeded++}else{$Counters.pcmTriggeredStartFailed++}
+        }
+        if($line -match 'PCM start failed(?: during endpoint setup)?: win32=(\d+) bytes=(\d+) version=(\d+) rate=(\d+) frame_bytes=(\d+) max_frames=(\d+)') {
+            $Counters.pcmStartFailures++
+            $Counters.pcmStartWin32Last=[uint32]$matches[1]
+            $Counters.pcmStartResponseBytesLast=[uint32]$matches[2]
+        }
+        if($line -match 'PCM read failed; ending session without using stale memory \(win32=(\d+) frames=(\d+)\)') {
+            $Counters.pcmReadFailures++
+            $Counters.pcmReadWin32Last=[uint32]$matches[1]
+            $Counters.pcmReadFramesLast=[uint32]$matches[2]
+        }
+        $tx=[regex]::Match($line,'media TX window: submitted_bytes=(\d+) submission_failures=(\d+) first_submit_error=(\d+) completed_packets=(\d+|baseline-unavailable) failed_packets=(\d+|baseline-unavailable) queued_packets=(\d+) queued_bytes=(\d+)')
+        if($tx.Success) {
+            $Counters.mediaTxWindows++
+            $Counters.mediaTxSubmittedBytes += [uint64]$tx.Groups[1].Value
+            $Counters.mediaTxSubmissionFailures += [uint64]$tx.Groups[2].Value
+            $Counters.mediaTxFirstSubmitErrorLast=[uint32]$tx.Groups[3].Value
+            $Counters.mediaTxQueuedPacketsLast=[uint32]$tx.Groups[6].Value
+            $Counters.mediaTxQueuedBytesLast=[uint32]$tx.Groups[7].Value
+            if($tx.Groups[4].Value -ne 'baseline-unavailable' -and $tx.Groups[5].Value -ne 'baseline-unavailable') {
+                $Counters.mediaTxCompletedPackets += [uint64]$tx.Groups[4].Value
+                $Counters.mediaTxFailedPackets += [uint64]$tx.Groups[5].Value
+                $Counters.mediaTxCompletionWindowsKnown++
+            }
+        }
     }
 }
 
@@ -108,7 +167,10 @@ function Read-NewServiceLogLines([string]$Path) {
             $script:serviceLogPartialLine=$parts[-1]
             if($parts.Count -gt 1){$complete=$parts[0..($parts.Count-2)]}else{$complete=@()}
         }
-        if($complete.Count -gt 0){Update-ServiceActionCounters -Counters $script:serviceLogActionCounters -Lines $complete}
+        if($complete.Count -gt 0){
+            Update-ServiceActionCounters -Counters $script:serviceLogActionCounters -Lines $complete
+            Update-ServicePlaybackCounters -Counters $script:serviceLogPlaybackCounters -Lines $complete
+        }
         return @($complete.Count)
     } finally {
         if($reader){$reader.Dispose()}
@@ -168,15 +230,26 @@ if ($Synthetic) {
     [void](Read-NewServiceLogLines -Path $testLog)
     if($script:serviceLogActionCounters.settingsDisconnectActions -ne 1 -or $script:serviceLogActionCounters.userDisconnectedPreferenceSaves -ne 1){throw 'Synthetic second incremental service-log read assertions failed.'}
     $testCounts=$script:serviceLogActionCounters
+    $script:serviceLogPlaybackCounters=New-ServicePlaybackCounters
+    Update-ServicePlaybackCounters -Counters $script:serviceLogPlaybackCounters -Lines @(
+      'PCM format running=1 rate=48000 channels=2 bits=32 signalling=1 media=1 endpoint=1 streaming=0 disconnected=0',
+      'PCM-triggered START completed=1',
+      'PCM start failed: win32=21 bytes=0 version=0 rate=0 frame_bytes=0 max_frames=0',
+      'PCM read failed; ending session without using stale memory (win32=121 frames=256)',
+      'media TX window: submitted_bytes=512 submission_failures=1 first_submit_error=5 completed_packets=2 failed_packets=1 queued_packets=3 queued_bytes=72',
+      'media TX window: submitted_bytes=0 submission_failures=0 first_submit_error=0 completed_packets=baseline-unavailable failed_packets=baseline-unavailable queued_packets=0 queued_bytes=0'
+    )
+    $playbackCounts=$script:serviceLogPlaybackCounters
+    if($playbackCounts.pcmFormatRunning -ne 1 -or $playbackCounts.pcmTriggeredStartSucceeded -ne 1 -or $playbackCounts.pcmStartFailures -ne 1 -or $playbackCounts.pcmStartWin32Last -ne 21 -or $playbackCounts.pcmReadFailures -ne 1 -or $playbackCounts.pcmReadWin32Last -ne 121 -or $playbackCounts.mediaTxWindows -ne 2 -or $playbackCounts.mediaTxSubmittedBytes -ne 512 -or $playbackCounts.mediaTxFailedPackets -ne 1 -or $playbackCounts.mediaTxCompletionWindowsKnown -ne 1 -or $playbackCounts.mediaTxQueuedBytesLast -ne 0){throw 'Synthetic playback-counter assertions failed.'}
     if((Convert-CoreAudioStateCode 1) -ne 'Active' -or (Convert-CoreAudioStateCode 4) -ne 'NotPresent' -or (Convert-CoreAudioStateCode 8) -ne 'Unplugged'){throw 'Synthetic Core Audio state-code assertions failed.'}
     $rows=@(
-      [ordered]@{eventType='Sample';timestampUtc=$base.UtcDateTime.ToString('o');timestampLocal=$base.ToString('o');requestedState='None';settingsDisplayedState='Connected';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=(New-ServiceActionCounters);openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointEnumerated=$false;renderEndpointActive=$false;renderEndpointState='AbsentFromMmdevice';renderEndpoints=@();source='Synthetic'},
+      [ordered]@{eventType='Sample';timestampUtc=$base.UtcDateTime.ToString('o');timestampLocal=$base.ToString('o');requestedState='None';settingsDisplayedState='Connected';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=(New-ServiceActionCounters);serviceLogPlaybackCounts=$playbackCounts;openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointEnumerated=$false;renderEndpointActive=$false;renderEndpointState='AbsentFromMmdevice';renderEndpoints=@();source='Synthetic'},
       [ordered]@{eventType='SettingsAction';timestampUtc=$base.AddMilliseconds(510).UtcDateTime.ToString('o');timestampLocal=$base.AddMilliseconds(510).ToString('o');requestedState='Disconnect';settingsDisplayedState='Connected';markerSource='synthetic';note='Synthetic marker only; no UI input'},
-      [ordered]@{eventType='Sample';timestampUtc=$base.AddMilliseconds(520).UtcDateTime.ToString('o');timestampLocal=$base.AddMilliseconds(520).ToString('o');requestedState='Disconnect';settingsDisplayedState='DisconnectError';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=$testCounts;openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointEnumerated=$false;renderEndpointActive=$false;renderEndpointState='AbsentFromMmdevice';renderEndpoints=@();source='Synthetic'}
+      [ordered]@{eventType='Sample';timestampUtc=$base.AddMilliseconds(520).UtcDateTime.ToString('o');timestampLocal=$base.AddMilliseconds(520).ToString('o');requestedState='Disconnect';settingsDisplayedState='DisconnectError';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=$testCounts;serviceLogPlaybackCounts=$playbackCounts;openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointEnumerated=$false;renderEndpointActive=$false;renderEndpointState='AbsentFromMmdevice';renderEndpoints=@();source='Synthetic'}
     )
     foreach($row in $rows){Write-JsonLine $events $row}
     $read=@(Get-Content -LiteralPath $events | ForEach-Object { $_ | ConvertFrom-Json })
-    if ($read.Count -ne 3 -or $read[0].settingsDisplayedState -ne 'Connected' -or $read[2].bluetoothConnected -ne $false -or $read[2].serviceState -ne 'Stopped' -or $read[2].renderEndpointPresent -ne $false -or $read[2].renderEndpointEnumerated -ne $false -or $read[2].renderEndpointActive -ne $false -or $read[2].renderEndpointState -ne 'AbsentFromMmdevice' -or $read[1].requestedState -ne 'Disconnect' -or $read[2].settingsDisplayedState -ne 'DisconnectError' -or $read[2].serviceLogActionCounts.settingsReconnectActions -ne 1 -or $read[2].serviceLogActionCounts.settingsDisconnectActions -ne 1 -or $read[2].serviceLogActionCounts.signallingOpenFailures -ne 1) { throw 'Synthetic trace assertions failed.' }
+    if ($read.Count -ne 3 -or $read[0].settingsDisplayedState -ne 'Connected' -or $read[2].bluetoothConnected -ne $false -or $read[2].serviceState -ne 'Stopped' -or $read[2].renderEndpointPresent -ne $false -or $read[2].renderEndpointEnumerated -ne $false -or $read[2].renderEndpointActive -ne $false -or $read[2].renderEndpointState -ne 'AbsentFromMmdevice' -or $read[1].requestedState -ne 'Disconnect' -or $read[2].settingsDisplayedState -ne 'DisconnectError' -or $read[2].serviceLogActionCounts.settingsReconnectActions -ne 1 -or $read[2].serviceLogActionCounts.settingsDisconnectActions -ne 1 -or $read[2].serviceLogActionCounts.signallingOpenFailures -ne 1 -or $read[2].serviceLogPlaybackCounts.pcmStartWin32Last -ne 21 -or $read[2].serviceLogPlaybackCounts.mediaTxFailedPackets -ne 1) { throw 'Synthetic trace assertions failed.' }
     Write-Output "SYNTHETIC_TEST=PASS rows=$($read.Count) output=$events"
     exit 0
 }
@@ -191,6 +264,7 @@ $logPath=Join-Path $env:ProgramData 'OpenA2DP\oa2dpsvc.log'
 $script:serviceLogByteOffset=if(Test-Path -LiteralPath $logPath -PathType Leaf){(Get-Item -LiteralPath $logPath).Length}else{0L}
 $script:serviceLogPartialLine=''
 $script:serviceLogActionCounters=New-ServiceActionCounters
+$script:serviceLogPlaybackCounters=New-ServicePlaybackCounters
 
 if (-not ('TraceHostOppo' -as [type])) {
     Add-Type -TypeDefinition @"
@@ -262,7 +336,7 @@ while([DateTime]::UtcNow -lt $deadline) {
     $state=if($apiRc -eq 0){[bool]$bt.connected}else{$null}
     # Each record captures independent OS views under one timestamp so a stale
     # Settings label can be compared with ACL, service, endpoint and log timestamp.
-    $row=[ordered]@{eventType='Sample';timestampUtc=$utc.ToString('o');timestampLocal=[DateTimeOffset]::Now.ToString('o');requestedState=$latestRequest;settingsDisplayedState=$latestSettingsState;bluetoothApiSuccess=($apiRc -eq 0);bluetoothApiResult=$apiRc;bluetoothConnected=$state;remembered=([bool]$bt.remembered);authenticated=([bool]$bt.authenticated);serviceState=if($svc){$svc.State}else{'Missing'};servicePid=if($svc){$svc.ProcessId}else{0};serviceProcessState=if($svcProcess){'Running'}else{'NotRunning'};serviceProcessStartUtc=if($svcProcess){$svcProcess.StartTime.ToUniversalTime().ToString('o')}else{$null};serviceLogLastWriteUtc=$logWrite;serviceLogActionCounts=$script:serviceLogActionCounters;openA2dpStatus=$ctlStatus;renderEndpointPresent=($targetEndpoints.Count -gt 0);renderEndpointEnumerated=($targetEndpoints.Count -gt 0);renderEndpointActive=$endpointActive;renderEndpointState=$endpointState;renderEndpoints=$renderEndpoints;source='ReadOnlyHostSampler'}
+    $row=[ordered]@{eventType='Sample';timestampUtc=$utc.ToString('o');timestampLocal=[DateTimeOffset]::Now.ToString('o');requestedState=$latestRequest;settingsDisplayedState=$latestSettingsState;bluetoothApiSuccess=($apiRc -eq 0);bluetoothApiResult=$apiRc;bluetoothConnected=$state;remembered=([bool]$bt.remembered);authenticated=([bool]$bt.authenticated);serviceState=if($svc){$svc.State}else{'Missing'};servicePid=if($svc){$svc.ProcessId}else{0};serviceProcessState=if($svcProcess){'Running'}else{'NotRunning'};serviceProcessStartUtc=if($svcProcess){$svcProcess.StartTime.ToUniversalTime().ToString('o')}else{$null};serviceLogLastWriteUtc=$logWrite;serviceLogActionCounts=$script:serviceLogActionCounters;serviceLogPlaybackCounts=$script:serviceLogPlaybackCounters;openA2dpStatus=$ctlStatus;renderEndpointPresent=($targetEndpoints.Count -gt 0);renderEndpointEnumerated=($targetEndpoints.Count -gt 0);renderEndpointActive=$endpointActive;renderEndpointState=$endpointState;renderEndpoints=$renderEndpoints;source='ReadOnlyHostSampler'}
     Write-JsonLine $eventsPath $row
     Start-Sleep -Milliseconds $IntervalMilliseconds
 }
