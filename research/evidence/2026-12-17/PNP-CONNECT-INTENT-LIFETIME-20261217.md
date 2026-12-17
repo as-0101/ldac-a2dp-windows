@@ -72,6 +72,32 @@ No private address, endpoint GUID, credential, or registry data value is
 included. This snapshot does not prove the value currently stored for
 `ConnectionPreference`.
 
+## Trace-channel readiness check — 2026-12-17 18:18 +02
+
+Read-only provider/log inspection found:
+
+- The bounded recorder's first provider GUID resolves on the guest to
+  `Microsoft-Windows-BTH-BTHPORT`; its registered keywords include the HCI and
+  HCI/HCIRAW paths. The second GUID resolves to
+  `Microsoft-Windows-Bluetooth-Policy`.
+- The built-in `Microsoft-Windows-Bluetooth-Policy/Operational` channel exists
+  but is disabled. The `Microsoft-Windows-BTH-BTHPORT/HCI` channel also exists
+  but is disabled. The separate HCIRAW *channel* is absent; HCIRAW remains a
+  keyword on the BTHPORT provider, so it is not itself evidence that the ETW
+  provider is missing.
+- Since this boot, the available event-log query returned two
+  Kernel-PnP/Configuration records and 12 Audio/Operational event 65 records;
+  no Bluetooth event-log channel supplied a positive control.
+- No target ETW session is active. The previous BTHPORT trace decoded only
+  session-header records, so it remains an unvalidated capture for payload
+  purposes. Provider registration and correct GUID selection are confirmed;
+  successful event delivery is not.
+
+This establishes that existing logs cannot provide the required known-good
+Bluetooth event without a real Bluetooth transition. Enabling a channel or
+starting another trace without that transition would not validate payload
+capture and was not done.
+
 ## Next discriminator
 
 When a live test is authorized and the earbuds are awake, capture one Settings
