@@ -304,14 +304,29 @@ bool AudioEndpoint::get_bt_audio_diagnostics(OA2DP_BT_AUDIO_DIAGNOSTICS &out)
                       1000) == ERROR_SUCCESS && n == sizeof(out) && out.Version == 2;
 }
 
-bool AudioEndpoint::start_pcm()
+bool AudioEndpoint::start_pcm(DWORD *error, DWORD *bytes, OA2DP_PCM_INFO *actual)
 {
+    if (error)
+        *error = ERROR_SUCCESS;
+    if (bytes)
+        *bytes = 0;
+    if (actual)
+        *actual = {};
     OA2DP_PCM_INFO m{};
     DWORD n = 0;
-    return dev_.ioctl(IOCTL_OA2DP_AUDIO_PCM_START, nullptr, 0, &m, sizeof(m), &n, 5000) == ERROR_SUCCESS &&
-           n == sizeof(m) && m.Version == OA2DP_IOCTL_VERSION &&
-           m.SampleRate == OA2DP_MVP_RATE && m.FrameBytes == OA2DP_PCM_FRAME_BYTES &&
-           m.MaxFrames == OA2DP_PCM_MAX_FRAMES;
+    DWORD err = dev_.ioctl(IOCTL_OA2DP_AUDIO_PCM_START, nullptr, 0, &m, sizeof(m), &n, 5000);
+    if (bytes)
+        *bytes = n;
+    if (actual)
+        *actual = m;
+    if (err == ERROR_SUCCESS &&
+        (n != sizeof(m) || m.Version != OA2DP_IOCTL_VERSION ||
+         m.SampleRate != OA2DP_MVP_RATE || m.FrameBytes != OA2DP_PCM_FRAME_BYTES ||
+         m.MaxFrames != OA2DP_PCM_MAX_FRAMES))
+        err = ERROR_INVALID_DATA;
+    if (error)
+        *error = err;
+    return err == ERROR_SUCCESS;
 }
 
 int AudioEndpoint::read_pcm(float *out, uint32_t frames, HANDLE cancel, DWORD *error)

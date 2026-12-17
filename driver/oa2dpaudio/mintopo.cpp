@@ -256,6 +256,7 @@ static NTSTATUS PropertyHandler_Topology(_In_ PPCPROPERTY_REQUEST Request)
     return STATUS_SUCCESS;
 }
 
+#pragma code_seg()
 static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request)
 {
     // Support queries do not supply a subscription entry. PortCls owns
@@ -276,6 +277,7 @@ static NTSTATUS EventHandler_Topology(_In_ PPCEVENT_REQUEST Request)
     }
 }
 
+#pragma code_seg("PAGE")
 extern "C" VOID Oa2dpTopoSetConnected(_In_opt_ PVOID Miniport, _In_ BOOLEAN Connected)
 {
     if (Miniport)

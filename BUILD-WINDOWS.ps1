@@ -4,6 +4,8 @@ param([ValidateSet(44100,48000)][int]$Rate=48000,[switch]$WithService,[switch]$C
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $manifest = Get-Content -LiteralPath (Join-Path $root 'SOURCE-MANIFEST.json') -Raw | ConvertFrom-Json
+$sectionTest = Join-Path $root 'tests\build-candidate\Test-TopologyEventHandlerSection.ps1'
+& $sectionTest
 foreach ($entry in $manifest.files) {
     $p = Join-Path $root $entry.path
     if (!(Test-Path -LiteralPath $p -PathType Leaf)) { throw "Missing source: $($entry.path)" }

@@ -89,7 +89,9 @@ public:
     DWORD set_connected(bool connected);
     bool take_bt_action(OA2DP_BT_AUDIO_ACTION &out);
     bool get_bt_audio_diagnostics(OA2DP_BT_AUDIO_DIAGNOSTICS &out);
-    bool start_pcm();
+    // Preserve the IOCTL or response-validation error when PCM startup fails.
+    bool start_pcm(DWORD *error = nullptr, DWORD *bytes = nullptr,
+                   OA2DP_PCM_INFO *actual = nullptr);
     // >0 exact frame count, 0 insufficient PCM, -1 error.
     int read_pcm(float *out, uint32_t frames, HANDLE cancel, DWORD *error = nullptr);
     // true with a new format, false on cancel/error
