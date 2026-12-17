@@ -1,0 +1,40 @@
+{
+  "schema": "opena2dp.vm.readonly-snapshot.v1",
+  "sampleLocalTime": "2026-12-17T12:04:54+03:00",
+  "guest": "WIN2022-CODEX",
+  "physicalDeviceState": "owner-reported earbuds in closed case",
+  "bluetoothApi": {
+    "matchingRememberedDevices": 1,
+    "connected": false,
+    "remembered": true,
+    "authenticated": true,
+    "inquiryIssued": false
+  },
+  "driverVersions": {
+    "audioMedia": "1.6.0.21",
+    "bluetoothTransport": "1.6.0.21"
+  },
+  "service": "Running",
+  "presentPnpNodes": [
+    {"name": "OPPO Enco Buds2", "class": "Bluetooth", "status": "OK", "problem": "CM_PROB_NONE"},
+    {"name": "OpenA2DP Bluetooth Headphones", "class": "MEDIA", "status": "OK", "problem": "CM_PROB_NONE"},
+    {"name": "OpenA2DP Bluetooth Audio Transport", "class": "Bluetooth", "status": "OK", "problem": "CM_PROB_NONE"}
+  ],
+  "coreAudio": {
+    "renderEndpointsEnumerated": 1,
+    "openA2dpNamedEndpointMatches": 0
+  },
+  "latestServiceTelemetryLocalTime": "2026-12-17T11:43:12.803+03:00",
+  "btAudioTelemetry": {
+    "topologyPropertyRequests": 2,
+    "lastTopologyPropertyId": 0,
+    "lastVerb": "0x00000200",
+    "reconnectRequests": 0,
+    "disconnectRequests": 0,
+    "queueAccepted": 0,
+    "queueRejected": 0,
+    "actionsTaken": 0
+  },
+  "actionsSent": [],
+  "interpretation": "Pairing/authentication and PnP presence are intact, but the Bluetooth ACL is disconnected and no named OpenA2DP Core Audio render endpoint is enumerated. The passive in-case snapshot does not test wake, Settings Connect, or audio."
+}
