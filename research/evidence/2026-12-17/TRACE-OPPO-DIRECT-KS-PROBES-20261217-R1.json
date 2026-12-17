@@ -1,0 +1,39 @@
+{
+  "guest": "WIN2022-CODEX",
+  "captured_local_date": "2026-12-17",
+  "owner_reported_earbuds_state": "inside closed case",
+  "core_audio_probe": {
+    "time_local": "2026-12-17T11:14:28.3609452+03:00",
+    "action": "Status",
+    "result": "MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1",
+    "interpretation": "No OpenA2DP MMDevice render endpoint enumerated in any device state during this read."
+  },
+  "direct_ks_probe": {
+    "interface_class": "KSCATEGORY_AUDIO",
+    "target_filter_matches": 1,
+    "action": "KSPROPSETID_BtAudio BASIC_SUPPORT, property id 0",
+    "ioctl_success": true,
+    "win32_error": 0,
+    "bytes_returned": 40,
+    "service_observation_local": "2026-12-17 11:18:09.744",
+    "topology_property_count": 1,
+    "property_id": 0,
+    "verb": "0x00000200",
+    "instance_size": 0,
+    "value_size": 64,
+    "status": "0x00000000",
+    "action_queue_accepted": 0,
+    "actions_taken": 0
+  },
+  "bluetooth_acl_sampled": false,
+  "connect_or_disconnect_one_shot_sent": false,
+  "reconnect_whatif_test": {
+    "what_if_output_observed": true,
+    "ioctl_sent": false,
+    "service_counter_unchanged": true
+  },
+  "playback_tested": false,
+  "driver_service_adapter_pairing_mutated": false,
+  "physical_host_accessed": false,
+  "privacy": "No Bluetooth address, device-interface path, or endpoint ID was written to the evidence."
+}
