@@ -1194,9 +1194,11 @@ void Session::stream_loop()
     };
 
     while (streaming_) {
-        int got = audio_.read_pcm(fbuf.data(), spc, stop_event_);
+        DWORD pcm_error = ERROR_SUCCESS;
+        int got = audio_.read_pcm(fbuf.data(), spc, stop_event_, &pcm_error);
         if (got < 0) {
-            LOGW("PCM read failed; ending session without using stale memory");
+            LOGW("PCM read failed; ending session without using stale memory (win32=%lu frames=%u)",
+                 pcm_error, spc);
             streaming_ = false;
             post({Cmd::DeviceGone});
             break;

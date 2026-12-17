@@ -91,7 +91,7 @@ public:
     bool get_bt_audio_diagnostics(OA2DP_BT_AUDIO_DIAGNOSTICS &out);
     bool start_pcm();
     // >0 exact frame count, 0 insufficient PCM, -1 error.
-    int read_pcm(float *out, uint32_t frames, HANDLE cancel);
+    int read_pcm(float *out, uint32_t frames, HANDLE cancel, DWORD *error = nullptr);
     // true with a new format, false on cancel/error
     bool wait_format(OA2DP_FORMAT_CHANGE &out, HANDLE cancel);
     void cancel_all() { dev_.cancel_all(); }

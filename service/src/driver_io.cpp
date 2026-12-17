@@ -309,13 +309,24 @@ bool AudioEndpoint::start_pcm()
            m.MaxFrames == OA2DP_PCM_MAX_FRAMES;
 }
 
-int AudioEndpoint::read_pcm(float *out, uint32_t frames, HANDLE cancel)
+int AudioEndpoint::read_pcm(float *out, uint32_t frames, HANDLE cancel, DWORD *error)
 {
-    if (!out || !frames || frames > OA2DP_PCM_MAX_FRAMES) return -1;
+    if (error)
+        *error = ERROR_SUCCESS;
+    if (!out || !frames || frames > OA2DP_PCM_MAX_FRAMES) {
+        if (error)
+            *error = ERROR_INVALID_PARAMETER;
+        return -1;
+    }
     const DWORD bytes = frames * OA2DP_PCM_FRAME_BYTES;
     DWORD n = 0;
     DWORD err = dev_.ioctl(IOCTL_OA2DP_AUDIO_PCM_READ, nullptr, 0, out, bytes, &n, 1000, cancel);
-    if (err != ERROR_SUCCESS || (n != 0 && n != bytes)) return -1;
+    if (err == ERROR_SUCCESS && n != 0 && n != bytes)
+        err = ERROR_INVALID_DATA;
+    if (error)
+        *error = err;
+    if (err != ERROR_SUCCESS)
+        return -1;
     return static_cast<int>(n / OA2DP_PCM_FRAME_BYTES);
 }
 
