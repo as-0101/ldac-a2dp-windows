@@ -1,0 +1,16 @@
+{
+  "captured_local": "2026-12-17T11:07:11.8298413+03:00",
+  "guest": "WIN2022-CODEX",
+  "scope": "read-only snapshot; owner reported OPPO Enco Buds2 inside closed case",
+  "service_running": true,
+  "present_nodes": [
+    {"class":"Bluetooth","name":"OPPO Enco Buds2","status":"OK","problem":0},
+    {"class":"MEDIA","name":"OpenA2DP Bluetooth Headphones","status":"OK","problem":0},
+    {"class":"Bluetooth","name":"OpenA2DP Bluetooth Audio Transport","status":"OK","problem":0}
+  ],
+  "present_audio_endpoint_count": 0,
+  "bluetooth_acl_sampled": false,
+  "mutations": false,
+  "physical_host_accessed": false,
+  "note": "A prior COM MMDevice enumeration found the retained Core Audio endpoint as DEVICE_STATE_UNPLUGGED and topology connector 0 resolved to TopologyOa2dp; this snapshot did not repeat that COM query."
+}
