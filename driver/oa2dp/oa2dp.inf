@@ -14,7 +14,7 @@ Class       = Bluetooth
 ClassGuid   = {e0cbf06c-cd8b-4647-bb8a-263b43f0f974}
 Provider    = %ProviderName%
 CatalogFile = oa2dp.cat
-DriverVer   = 12/17/2026,1.6.0.22
+DriverVer   = 12/17/2026,1.6.0.23
 PnpLockdown = 1
 
 [DestinationDirs]

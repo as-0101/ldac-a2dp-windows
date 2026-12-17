@@ -1,10 +1,10 @@
 {
-  "candidate": "TASK011-BC1 presence-property A/B",
-  "version": "1.6.0.22",
-  "base": "07835ce (1.6.0.21 diagnostic baseline; same driver source as WIN2022-CODEX build d51283c)",
+  "candidate": "TASK011 topology callback nonpaged repair",
+  "version": "1.6.0.23",
+  "base": "04248756d799464fdb5b6f06074a0a0923f77a5b (1.6.0.22 candidate; 1.6.0.21 installed-source baseline)",
   "abi": 2,
   "default_rate": 48000,
-  "status": "Same-toolchain MSVC 19.44.35230 VM build passed 5/5 CTest; both ServerFE_X64 packages signed and verified in WIN2022-CODEX. Install command launched but WinRM disconnected before post-install readback; runtime A/B and installation state remain unresolved. No physical host changes.",
+  "status": "Source repair: PortCls topology event callback is explicitly nonpaged. Same-toolchain VM build, CTest, object-section verification, signing and PnP restart validation pending; do not install until those gates pass. Physical AS-KRM-WS untouched.",
   "files": [
     {
       "path": "BUILD-MANUAL-WDK.ps1",
@@ -18,8 +18,8 @@
     },
     {
       "path": "BUILD-WINDOWS.ps1",
-      "sha256": "e2d833671ea14886196af0220edb6ea8e9945594adbb8719a7c827092aa3a724",
-      "bytes": 3192
+      "sha256": "e58e50056837224303bc4ee6e07fd919237a7b0c42c7dfd17258a56533b73dd2",
+      "bytes": 3299
     },
     {
       "path": "BUILDING.md",
@@ -238,7 +238,7 @@
     },
     {
       "path": "driver/oa2dp/oa2dp.inf",
-      "sha256": "e308f1f1b53bd89b6188d5ad2d5ac5c8ccfab6f3f17c35c3f104dba2b0bd292b",
+      "sha256": "c8584cc154cf408c22283ba48ff09337a237e8bd2a7f1c50c63115c35e83e2cd",
       "bytes": 1936
     },
     {
@@ -268,8 +268,8 @@
     },
     {
       "path": "driver/oa2dpaudio/mintopo.cpp",
-      "sha256": "2f65c13340deedcebb832e410d7e6c384865c452d7fffaa0bb9bdba8b41e60c6",
-      "bytes": 11747
+      "sha256": "e3d068c391f7ed4fc8bfab70f1e42a64110a9db4097fd4e7ab3d255c1013c5c4",
+      "bytes": 11793
     },
     {
       "path": "driver/oa2dpaudio/minwavert.cpp",
@@ -308,7 +308,7 @@
     },
     {
       "path": "driver/oa2dpaudio/oa2dpaudio.inf",
-      "sha256": "2074ab39bc9584dc78ff64fb87950a6a8222e778f5b5ccdf7dd7673b1973759c",
+      "sha256": "9da12b5b509571aefe59da6dcccf7ae411ff2dbe6ac5173591c53dc6f9ed063e",
       "bytes": 4687
     },
     {
@@ -610,6 +610,11 @@
       "path": "tests/build-candidate/reconnect_probe.c",
       "sha256": "3efff6d0a0e38656f830ea690aba8d2c36c0f48a9fd6d9c7d60112b640cbfa8d",
       "bytes": 2906
+    },
+    {
+      "path": "tests/build-candidate/Test-TopologyEventHandlerSection.ps1",
+      "sha256": "e3e44f3685e604b0064054274f0df742878817c458fd16a41be1ed7c49880ea1",
+      "bytes": 886
     },
     {
       "path": "tests/jack_retry17.cpp",
