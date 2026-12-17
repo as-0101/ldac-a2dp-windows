@@ -32,6 +32,10 @@ At 11:38:18 +03, while the owner reported the buds in the closed case, a read-on
 
 The first note inferred an OpenA2DP `UNPLUGGED` endpoint from a registry `DeviceState=8` value. A direct Core Audio MMDevice enumeration in the immediate follow-up returned `MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1`; the generic registry entry could not be mapped to OPPO. The endpoint claim is withdrawn. Current evidence is that no OpenA2DP render endpoint was enumerated by MMDevice after the VM restart.
 
+## Direct KS reachability after correction
+
+At 11:44:57 +03 the read-only Bluetooth API still returned `fConnected=false`, `remembered=true`, and `authenticated=true`; Core Audio again returned `MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1`. A single `BASIC_SUPPORT` query to the one present `TopologyOa2dp` KSCATEGORY_AUDIO interface returned Win32 0 and 40 bytes. The service's subsequent diagnostics snapshot at 11:43:12 recorded topology property count increasing from 1 to 2, with id 0, verb `0x00000200`, value size 64, and status success. Reconnect/disconnect request counts, accepted/rejected queue counts, and actions taken all remained 0. Thus direct KS filter reachability is proven without a Core Audio endpoint; the native Settings route remains unproven. No Bluetooth action was sent. The corrected sanitized JSON has been extended with this follow-up.
+
 ## Test implication
 
 The next useful physical test still requires the owner present and the earbuds awake. First record the current counter baselines, then use exactly one native Settings Connect. Only if no BtAudio action appears should a separate direct-filter RECONNECT be considered, followed by ACL, endpoint, AVDTP/media, and owner-confirmed audible checks. Do not send a one-shot while the buds remain asleep in the closed case.

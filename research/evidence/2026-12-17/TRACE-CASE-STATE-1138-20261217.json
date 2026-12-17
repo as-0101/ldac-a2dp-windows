@@ -1,5 +1,5 @@
 {
-  "capturedLocal": "2026-12-17T11:38:18+03:00",
+  "capturedLocal": "2026-12-17T11:38:18+03:00; follow-up through 11:44:57+03:00",
   "guest": "WIN2022-CODEX",
   "ownerReportedEarbuds": "in closed case",
   "captureType": "single read-only snapshot",
@@ -16,11 +16,25 @@
   },
   "coreAudioMmDeviceEnumeration": "OpenA2DP MATCH_COUNT=0; total render endpoints enumerated=1",
   "registryRenderDeviceState8Entries": 1,
+  "directFilterBasicSupport": {
+    "ioctlOk": true,
+    "win32": 0,
+    "bytesReturned": 40,
+    "topologyPropertyRequestCount": 2,
+    "lastPropertyId": 0,
+    "lastVerb": "0x00000200",
+    "lastValueSize": 64,
+    "reconnectRequests": 0,
+    "disconnectRequests": 0,
+    "queueAccepted": 0,
+    "queueRejected": 0,
+    "actionsTaken": 0
+  },
   "oa2dpService": "running",
   "serviceLog": {
-    "bytes": 199761,
-    "lastWriteLocal": "2026-12-17T11:18:09+03:00"
+    "bytes": 200185,
+    "lastWriteLocal": "2026-12-17T11:43:12+03:00"
   },
   "actionsIssued": 0,
-  "interpretation": "At this snapshot the saved OPPO record was not ACL-connected, and the Core Audio MMDevice API did not enumerate an OpenA2DP endpoint. A generic registry scan found one render DeviceState=8 entry, but it was not correlated with OPPO and is not evidence of a retained OpenA2DP endpoint. The service log had not changed since 11:18:09. This is a single in-case state, not a wake/autoconnect or sound test."
+  "interpretation": "The saved OPPO record remained remembered/authenticated but ACL-disconnected, and the Core Audio MMDevice API did not enumerate an OpenA2DP endpoint. A direct no-action BASIC_SUPPORT query reached the present TopologyOa2dp filter and was reflected in the service's property counter (count advanced from 1 to 2); no reconnect/disconnect request was queued or taken. This proves direct filter reachability independently of MMDevice endpoint enumeration, but does not prove what Windows Settings calls. No pairing, radio, service, driver, or audio state was changed."
 }
