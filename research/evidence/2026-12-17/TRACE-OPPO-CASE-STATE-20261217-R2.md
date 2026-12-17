@@ -26,7 +26,11 @@ This is consistent with the earlier direct-filter BASIC_SUPPORT probe. It contai
 
 ## Follow-up point sample at 11:38 +03
 
-At 11:38:18 +03, while the owner reported the buds in the closed case, a read-only Bluetooth API query returned `fConnected=false`, `remembered=true`, and `authenticated=true`. The OPPO Bluetooth node, OpenA2DP transport, and OpenA2DP MEDIA child were present and OK. The retained Core Audio render endpoint was `DEVICE_STATE_UNPLUGGED` (8). `oa2dpsvc` was Running, and its log remained at 199,761 bytes with last write 11:18:09. No Bluetooth action was issued. This records a single in-case snapshot only; it is not an auto-connect or playback test. Sanitized JSON: [`TRACE-CASE-STATE-1138-20261217.json`](TRACE-CASE-STATE-1138-20261217.json).
+At 11:38:18 +03, while the owner reported the buds in the closed case, a read-only Bluetooth API query returned `fConnected=false`, `remembered=true`, and `authenticated=true`. The OPPO Bluetooth node, OpenA2DP transport, and OpenA2DP MEDIA child were present and OK. The Core Audio MMDevice API enumerated one render endpoint total and returned `MATCH_COUNT=0` for OpenA2DP. A generic registry scan found one render `DeviceState=8` entry, but it was not correlated with OPPO and is not evidence of a retained OpenA2DP endpoint. `oa2dpsvc` was Running, and its log remained at 199,761 bytes with last write 11:18:09. No Bluetooth action was issued. This records a single in-case snapshot only; it is not an auto-connect or playback test. Sanitized JSON: [`TRACE-CASE-STATE-1138-20261217.json`](TRACE-CASE-STATE-1138-20261217.json).
+
+### Correction to the initial 11:38 summary
+
+The first note inferred an OpenA2DP `UNPLUGGED` endpoint from a registry `DeviceState=8` value. A direct Core Audio MMDevice enumeration in the immediate follow-up returned `MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1`; the generic registry entry could not be mapped to OPPO. The endpoint claim is withdrawn. Current evidence is that no OpenA2DP render endpoint was enumerated by MMDevice after the VM restart.
 
 ## Test implication
 

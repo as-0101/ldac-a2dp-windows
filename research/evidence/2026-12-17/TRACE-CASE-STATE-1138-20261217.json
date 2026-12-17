@@ -14,12 +14,13 @@
     "openA2dpTransport": "present-ok",
     "openA2dpMedia": "present-ok"
   },
-  "coreAudioRenderStates": [8],
+  "coreAudioMmDeviceEnumeration": "OpenA2DP MATCH_COUNT=0; total render endpoints enumerated=1",
+  "registryRenderDeviceState8Entries": 1,
   "oa2dpService": "running",
   "serviceLog": {
     "bytes": 199761,
     "lastWriteLocal": "2026-12-17T11:18:09+03:00"
   },
   "actionsIssued": 0,
-  "interpretation": "At this snapshot the saved OPPO record was not ACL-connected; the retained render endpoint was UNPLUGGED (state 8). The service log had not changed since 11:18:09. This is a single in-case state, not a wake/autoconnect or sound test."
+  "interpretation": "At this snapshot the saved OPPO record was not ACL-connected, and the Core Audio MMDevice API did not enumerate an OpenA2DP endpoint. A generic registry scan found one render DeviceState=8 entry, but it was not correlated with OPPO and is not evidence of a retained OpenA2DP endpoint. The service log had not changed since 11:18:09. This is a single in-case state, not a wake/autoconnect or sound test."
 }
