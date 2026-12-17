@@ -1,0 +1,58 @@
+{
+  "captured_at_local": "2026-12-17T12:42:51.1923689+03:00",
+  "machine": "WIN2022-CODEX",
+  "method": "Read-only Microsoft-Windows-Audio/Operational Event 65 XML extraction; no endpoint or Bluetooth action sent",
+  "guest_clock": "2026-12-17T12:42:51.1923689+03:00",
+  "earbuds_reported_by_owner": "in closed case",
+  "event_window_start_guest_local": "2026-12-17T00:00:00+03:00",
+  "event_count": 51,
+  "state_counts": {
+    "1_ACTIVE": 5,
+    "4_NOTPRESENT": 24,
+    "8_UNPLUGGED": 22
+  },
+  "device_name_counts": {
+    "OPPO Enco Buds2": 37,
+    "OpenA2DP Bluetooth Headphones": 10,
+    "UNKNOWN": 4
+  },
+  "oldest_event": {
+    "time_local": "2026-12-17T00:21:55.5216606+03:00",
+    "device_name": "OPPO Enco Buds2",
+    "new_state": 8
+  },
+  "latest_event": {
+    "time_local": "2026-12-17T02:02:37.6176699+03:00",
+    "device_name": "OpenA2DP Bluetooth Headphones",
+    "new_state": 8
+  },
+  "correlated_pnp_window": {
+    "window_local": "2026-12-17T01:59:47+03:00/2026-12-17T01:59:48+03:00",
+    "kernel_pnp_events": [
+      {
+        "time_local": "2026-12-17T01:59:47+03:00",
+        "event_ids": [400, 411],
+        "node_class": "Bluetooth profile PnP",
+        "reported_driver_version": "1.6.0.21"
+      },
+      {
+        "time_local": "2026-12-17T01:59:48+03:00",
+        "event_ids": [400, 410],
+        "node_class": "OpenA2DP render PnP",
+        "reported_driver_version": "1.6.0.21"
+      }
+    ],
+    "audio_event65_records_in_same_two_seconds": 14,
+    "interpretation": "The endpoint-state burst is time-correlated with Bluetooth-profile and OpenA2DP render PnP configuration/start events. The initiating user action and causal direction are unknown."
+  },
+  "current_state_check": {
+    "time_local": "2026-12-17T12:42:51.1923689+03:00",
+    "audioendpoint_friendly_name": "Наушники (OPPO Enco Buds2)",
+    "pnp_status": "Unknown",
+    "is_present": false,
+    "open_a2dp_endpoint_match_count": 0,
+    "render_endpoints_enumerated": 1
+  },
+  "interpretation": "Endpoint-state churn is observed in event data, but individual transitions cannot be attributed to specific user actions because the earlier clicks, case transitions, playback actions, and event windows were not timestamp-correlated.",
+  "changes_made": []
+}

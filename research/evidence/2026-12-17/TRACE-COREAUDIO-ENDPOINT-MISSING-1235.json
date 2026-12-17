@@ -1,0 +1,47 @@
+{
+  "captured_at_local": "2026-12-17T12:35:14.6422159+03:00",
+  "machine": "WIN2022-CODEX",
+  "method": "read-only WinRM PnP/CIM snapshot plus BtAudioEndpointProbe.ps1 -Action Status",
+  "earbud_state_reported_by_owner": "closed case",
+  "installed_versions": {
+    "audio_driver": "1.6.0.21",
+    "transport_driver": "1.6.0.21"
+  },
+  "service": {
+    "name": "oa2dpsvc",
+    "state": "Running"
+  },
+  "open_a2dp_render_child": {
+    "present": true,
+    "pnp_status": "OK",
+    "problem_code": 0,
+    "devnode_status_hex": "0x0180200A",
+    "started_bit_set": true,
+    "instance_id": "OA2DP\\RENDER\\<redacted>"
+  },
+  "core_audio_probe": {
+    "render_endpoints_enumerated_all_states": 1,
+    "open_a2dp_named_endpoint_match_count": 0,
+    "action": "Status",
+    "ks_property_sent": false
+  },
+  "pnp_audioendpoint_ghost": {
+    "friendly_name": "Наушники (OPPO Enco Buds2)",
+    "pnp_status": "Unknown",
+    "is_present": false,
+    "parent": "OA2DP\\Render\\<redacted>",
+    "instance_id": "SWD\\MMDEVAPI\\<redacted>"
+  },
+  "refreshed_read_only_snapshot": {
+    "captured_at_local": "2026-12-17T12:40:49.0135263+03:00",
+    "owner_reported_earbuds": "closed case",
+    "open_a2dp_audio_and_transport_pnp": "OK, problem code 0",
+    "oppo_bluetooth_pnp": "OK, problem code 0",
+    "service": "Running",
+    "core_audio_status_probe": "MATCH_COUNT=0 RENDER_ENDPOINTS_ENUMERATED=1",
+    "retained_audioendpoint": "Наушники (OPPO Enco Buds2), Unknown, IsPresent=false",
+    "audio_operational_log_enabled": true,
+    "changes_made": []
+  },
+  "changes_made": []
+}
