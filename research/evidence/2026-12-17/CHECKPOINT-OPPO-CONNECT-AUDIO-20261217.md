@@ -4,6 +4,12 @@
 
 Continue fixing and proving Windows Settings disconnect/connect, auto-connect after OPPO Enco Buds2 wake, and audio recovery after case/idle/playback transitions. Scope is the disposable `WIN2022-CODEX` Windows Server 2022 VM, branch `research/oppo-reconnect-intent-1621`, OpenA2DP 1.6.x. **Do not change physical host AS-KRM-WS.** Owner resumed testing; physical host remains out of scope.
 
+## Authoritative continuation snapshot — 2026-12-17 18:14 +02
+
+The current evidence branch is `research/oppo-topology-event-nonpaged-1623`, latest commit before this checkpoint update `7cadcd1` (PR #9). This replaces the older branch/version summary immediately below; later dated entries remain historical evidence. Read-only WinRM confirms the VM's last boot was 16:57:05 +02, OpenA2DP render 1.6.0.23 (`oem14.inf`), transport 1.6.0.21 (`oem2.inf`), retained OPPO render endpoint absent (`Present=False`, `Status=Unknown`), and no DotOPPO/DotCase ETW session active. No further reboot occurred after the recorded 0xD1 recovery.
+
+Static source audit `PNP-CONNECT-INTENT-LIFETIME-20261217.md` corrects the earlier inference below: although `reset_runtime_state()` clears volatile intent, each new session reloads the per-device `ConnectionPreference`; transport PnP arrival restarts or recreates a session. Thus PnP/session recreation alone is not evidence that Connect intent was lost. Runtime delivery of the KS action and persistence success remain unproven because the prior capture had no BtAudio action-counter delta and the Bluetooth ETW recorder lacked a validated payload record. Do not adjust reconnect policy or install the 1.6.0.22 transport A/B candidate until there is a valid Bluetooth payload control and a synchronized test.
+
 ## Current software state
 
 - PR #7 source branch currently includes the 1.6.0.22 service candidate; this checkpoint is being updated on the PR branch. Verify the live GitHub head before citing a commit.
