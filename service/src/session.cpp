@@ -597,7 +597,17 @@ bool Session::setup_audio_endpoint()
         list.Formats[0].SampleRate = OA2DP_MVP_RATE;
         list.Formats[0].Channels = OA2DP_MVP_CHANNELS;
         list.Formats[0].BitsPerSample = 32;
-        if (!audio_.set_formats(list) || !audio_.start_pcm()) {
+        if (!audio_.set_formats(list)) {
+            LOGE("PCM format request failed during endpoint setup");
+            return false;
+        }
+        DWORD pcm_start_error = ERROR_SUCCESS;
+        DWORD pcm_start_bytes = 0;
+        OA2DP_PCM_INFO pcm_info{};
+        if (!audio_.start_pcm(&pcm_start_error, &pcm_start_bytes, &pcm_info)) {
+            LOGE("PCM start failed during endpoint setup: win32=%lu bytes=%lu version=%lu rate=%lu frame_bytes=%lu max_frames=%lu",
+                 pcm_start_error, pcm_start_bytes, pcm_info.Version, pcm_info.SampleRate,
+                 pcm_info.FrameBytes, pcm_info.MaxFrames);
             return false;
         }
         audio_ready_ = true;
@@ -1144,8 +1154,19 @@ void Session::stream_loop()
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
     const oa2dp_codec_caps cfg = config_;
     const oa2dp_settings set = settings_;
-    if (!fixed_sbc(cfg) || !audio_.start_pcm()) {
-        LOGE("MVP PCM/codec format mismatch or endpoint unavailable");
+    if (!fixed_sbc(cfg)) {
+        LOGE("MVP codec configuration is not supported for the PCM endpoint");
+        streaming_ = false;
+        post({Cmd::DeviceGone});
+        return;
+    }
+    DWORD pcm_start_error = ERROR_SUCCESS;
+    DWORD pcm_start_bytes = 0;
+    OA2DP_PCM_INFO pcm_info{};
+    if (!audio_.start_pcm(&pcm_start_error, &pcm_start_bytes, &pcm_info)) {
+        LOGE("PCM start failed: win32=%lu bytes=%lu version=%lu rate=%lu frame_bytes=%lu max_frames=%lu",
+             pcm_start_error, pcm_start_bytes, pcm_info.Version, pcm_info.SampleRate,
+             pcm_info.FrameBytes, pcm_info.MaxFrames);
         streaming_ = false;
         post({Cmd::DeviceGone});
         return;
