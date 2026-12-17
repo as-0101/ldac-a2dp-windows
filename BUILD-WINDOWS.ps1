@@ -20,7 +20,7 @@ if ($ClangCL) { $cmakeArgs += @('-T','ClangCL') }
 # Keep the PE preferred image addresses in the kernel driver's address layout.
 & cmake @cmakeArgs
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed: $LASTEXITCODE" }
-$targets = @('oa2dp','oa2dpaudio','oa2dp_tests','oa2dp_lifecycle_tests','oa2dp_reconnect_tests')
+$targets = @('oa2dp','oa2dpaudio','oa2dp_tests','oa2dp_lifecycle_tests','oa2dp_reconnect_tests','oa2dp_reconnect_intent_tests','oa2dp_playback_retry_tests')
 if ($WithService) { $targets += @('oa2dpsvc','test_encoders','oa2dpctl','oa2dpgui') }
 & cmake --build $build --config RelWithDebInfo --target @targets
 if ($LASTEXITCODE -ne 0) { throw "Compile/link failed: $LASTEXITCODE" }
@@ -45,4 +45,5 @@ if ($WithService) {
 }
 Get-ChildItem -LiteralPath $out -File -Recurse | Get-FileHash -Algorithm SHA256 | Format-Table -AutoSize
 Write-Output "Unsigned compile artifacts: $out. NO installation or signing performed."
+
 
