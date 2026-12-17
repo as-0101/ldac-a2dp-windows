@@ -60,6 +60,16 @@ function New-ServiceActionCounters {
     }
 }
 
+function Convert-CoreAudioStateCode([uint32]$State) {
+    switch($State) {
+        1 { return 'Active' }
+        2 { return 'Disabled' }
+        4 { return 'NotPresent' }
+        8 { return 'Unplugged' }
+        default { return "Unknown($State)" }
+    }
+}
+
 function Update-ServiceActionCounters([System.Collections.IDictionary]$Counters,[string[]]$Lines) {
     foreach($line in $Lines) {
         if($line -match 'BtAudio action received: type=(\d+)') {
@@ -120,7 +130,7 @@ if ($Mark) {
 # Synthetic mode exercises JSONL ordering and disconnected/stale-UI fields
 # using fabricated values, without loading Bluetooth or Core Audio APIs.
 if ($Synthetic) {
-    $dir=Join-Path $PSScriptRoot ('TRACE-SYNTHETIC-'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+    $dir=Join-Path $PSScriptRoot ('TRACE-SYNTHETIC-'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))
     New-Item -ItemType Directory -Path $dir | Out-Null
     $events=Join-Path $dir 'events.jsonl'
     $base=[DateTimeOffset]::Now
@@ -158,14 +168,15 @@ if ($Synthetic) {
     [void](Read-NewServiceLogLines -Path $testLog)
     if($script:serviceLogActionCounters.settingsDisconnectActions -ne 1 -or $script:serviceLogActionCounters.userDisconnectedPreferenceSaves -ne 1){throw 'Synthetic second incremental service-log read assertions failed.'}
     $testCounts=$script:serviceLogActionCounters
+    if((Convert-CoreAudioStateCode 1) -ne 'Active' -or (Convert-CoreAudioStateCode 4) -ne 'NotPresent' -or (Convert-CoreAudioStateCode 8) -ne 'Unplugged'){throw 'Synthetic Core Audio state-code assertions failed.'}
     $rows=@(
-      [ordered]@{eventType='Sample';timestampUtc=$base.UtcDateTime.ToString('o');timestampLocal=$base.ToString('o');requestedState='None';settingsDisplayedState='Connected';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=(New-ServiceActionCounters);openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointState='Absent';source='Synthetic'},
+      [ordered]@{eventType='Sample';timestampUtc=$base.UtcDateTime.ToString('o');timestampLocal=$base.ToString('o');requestedState='None';settingsDisplayedState='Connected';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=(New-ServiceActionCounters);openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointEnumerated=$false;renderEndpointActive=$false;renderEndpointState='AbsentFromMmdevice';renderEndpoints=@();source='Synthetic'},
       [ordered]@{eventType='SettingsAction';timestampUtc=$base.AddMilliseconds(510).UtcDateTime.ToString('o');timestampLocal=$base.AddMilliseconds(510).ToString('o');requestedState='Disconnect';settingsDisplayedState='Connected';markerSource='synthetic';note='Synthetic marker only; no UI input'},
-      [ordered]@{eventType='Sample';timestampUtc=$base.AddMilliseconds(520).UtcDateTime.ToString('o');timestampLocal=$base.AddMilliseconds(520).ToString('o');requestedState='Disconnect';settingsDisplayedState='DisconnectError';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=$testCounts;openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointState='Absent';source='Synthetic'}
+      [ordered]@{eventType='Sample';timestampUtc=$base.AddMilliseconds(520).UtcDateTime.ToString('o');timestampLocal=$base.AddMilliseconds(520).ToString('o');requestedState='Disconnect';settingsDisplayedState='DisconnectError';bluetoothApiSuccess=$true;bluetoothConnected=$false;remembered=$true;authenticated=$true;serviceState='Stopped';servicePid=0;serviceProcessState='NotRunning';serviceLogLastWriteUtc=$null;serviceLogActionCounts=$testCounts;openA2dpStatus='not connected (synthetic)';renderEndpointPresent=$false;renderEndpointEnumerated=$false;renderEndpointActive=$false;renderEndpointState='AbsentFromMmdevice';renderEndpoints=@();source='Synthetic'}
     )
     foreach($row in $rows){Write-JsonLine $events $row}
     $read=@(Get-Content -LiteralPath $events | ForEach-Object { $_ | ConvertFrom-Json })
-    if ($read.Count -ne 3 -or $read[0].settingsDisplayedState -ne 'Connected' -or $read[2].bluetoothConnected -ne $false -or $read[2].serviceState -ne 'Stopped' -or $read[2].renderEndpointPresent -ne $false -or $read[1].requestedState -ne 'Disconnect' -or $read[2].settingsDisplayedState -ne 'DisconnectError' -or $read[2].serviceLogActionCounts.settingsReconnectActions -ne 1 -or $read[2].serviceLogActionCounts.settingsDisconnectActions -ne 1 -or $read[2].serviceLogActionCounts.signallingOpenFailures -ne 1) { throw 'Synthetic trace assertions failed.' }
+    if ($read.Count -ne 3 -or $read[0].settingsDisplayedState -ne 'Connected' -or $read[2].bluetoothConnected -ne $false -or $read[2].serviceState -ne 'Stopped' -or $read[2].renderEndpointPresent -ne $false -or $read[2].renderEndpointEnumerated -ne $false -or $read[2].renderEndpointActive -ne $false -or $read[2].renderEndpointState -ne 'AbsentFromMmdevice' -or $read[1].requestedState -ne 'Disconnect' -or $read[2].settingsDisplayedState -ne 'DisconnectError' -or $read[2].serviceLogActionCounts.settingsReconnectActions -ne 1 -or $read[2].serviceLogActionCounts.settingsDisconnectActions -ne 1 -or $read[2].serviceLogActionCounts.signallingOpenFailures -ne 1) { throw 'Synthetic trace assertions failed.' }
     Write-Output "SYNTHETIC_TEST=PASS rows=$($read.Count) output=$events"
     exit 0
 }
@@ -202,25 +213,30 @@ public static class TraceHostOppo {
 if (-not ('TraceCoreAudio' -as [type])) {
     Add-Type -TypeDefinition @"
 using System;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using System.Runtime.InteropServices;
+[StructLayout(LayoutKind.Sequential)] public struct TracePropertyKey { public Guid fmtid; public uint pid; }
+[StructLayout(LayoutKind.Explicit,Size=24)] public struct TracePropVariant { [FieldOffset(0)] public ushort vt; [FieldOffset(8)] public IntPtr pwszVal; }
 public static class TraceCoreAudio {
  [ComImport,Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator {}
  [ComImport,Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface EnumApi { void EnumAudioEndpoints(int flow,uint states,out Collection c); }
  [ComImport,Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface Collection { void GetCount(out uint n); void Item(uint i,out Device d); }
- [ComImport,Guid("D666063F-1587-4E43-81F1-B948E807363F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface Device { void Activate(); void OpenPropertyStore(); void GetId([MarshalAs(UnmanagedType.LPWStr)]out string id); void GetState(out uint state); }
- public static string Read(Guid endpointGuid) {
-  EnumApi e=(EnumApi)new Enumerator(); Collection c=null;
-  try { e.EnumAudioEndpoints(0,15,out c); uint n; c.GetCount(out n);
-   for(uint i=0;i<n;i++){Device d=null; try {c.Item(i,out d); string id; d.GetId(out id);
-    if(id.EndsWith("{"+endpointGuid.ToString()+"}",StringComparison.OrdinalIgnoreCase)){uint s;d.GetState(out s);return s.ToString();}}
-    finally {if(d!=null)Marshal.ReleaseComObject(d);}}
-   return "Absent";
-  } finally {if(c!=null)Marshal.ReleaseComObject(c); if(e!=null)Marshal.ReleaseComObject(e);}
+ [ComImport,Guid("D666063F-1587-4E43-81F1-B948E807363F"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface Device { void Activate(); void OpenPropertyStore(int stgm,out PropertyStore store); void GetId([MarshalAs(UnmanagedType.LPWStr)]out string id); void GetState(out uint state); }
+ [ComImport,Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface PropertyStore { void GetCount(out uint c); void GetAt(uint i,out TracePropertyKey key); void GetValue(ref TracePropertyKey key,out TracePropVariant value); void SetValue(ref TracePropertyKey key,ref TracePropVariant value); void Commit(); }
+ [DllImport("ole32.dll")] static extern int PropVariantClear(ref TracePropVariant value);
+ public static string[] ReadAll() {
+  EnumApi e=(EnumApi)new Enumerator(); Collection c=null; List<string> rows=new List<string>();
+  try { e.EnumAudioEndpoints(0,15,out c); uint n; c.GetCount(out n); TracePropertyKey friendlyNameKey=new TracePropertyKey{fmtid=new Guid("A45C254E-DF1C-4EFD-8020-67D146A850E0"),pid=14};
+   for(uint i=0;i<n;i++){Device d=null;PropertyStore store=null;TracePropVariant value=new TracePropVariant();try{c.Item(i,out d);string id;uint state;d.GetId(out id);d.GetState(out state);string name="Unknown";try{d.OpenPropertyStore(0,out store);store.GetValue(ref friendlyNameKey,out value);if(value.vt==31&&value.pwszVal!=IntPtr.Zero)name=Marshal.PtrToStringUni(value.pwszVal);else if(value.vt==8&&value.pwszVal!=IntPtr.Zero)name=Marshal.PtrToStringUni(value.pwszVal);}catch{}finally{if(store!=null)Marshal.ReleaseComObject(store);if(value.vt!=0)PropVariantClear(ref value);}using(SHA256 sha=SHA256.Create()){byte[] digest=sha.ComputeHash(Encoding.UTF8.GetBytes(id));StringBuilder hash=new StringBuilder(12);for(int j=0;j<6;j++)hash.Append(digest[j].ToString("X2"));rows.Add(state+"\t"+name+"\t"+hash.ToString());}}
+    finally{if(d!=null)Marshal.ReleaseComObject(d);}}
+   return rows.ToArray();
+  } finally {if(c!=null)Marshal.ReleaseComObject(c);if(e!=null)Marshal.ReleaseComObject(e);}
  }
 }
 "@
 }
-$endpointGuid=[Guid]'0b2f5e98-577d-4db6-8d70-8348b1d35b13'
 $seenMarkers=0
 $latestSettingsState='Unknown'
 $deadline=[DateTime]::UtcNow.AddSeconds($DurationSeconds)
@@ -232,7 +248,10 @@ while([DateTime]::UtcNow -lt $deadline) {
     $svc=Get-CimInstance Win32_Service -Filter "Name='oa2dpsvc'" -ErrorAction SilentlyContinue
     $svcProcess=$null
     if($svc -and $svc.ProcessId -gt 0){$svcProcess=Get-Process -Id $svc.ProcessId -ErrorAction SilentlyContinue}
-    $endpointState=[TraceCoreAudio]::Read($endpointGuid)
+    $renderEndpoints=@([TraceCoreAudio]::ReadAll() | ForEach-Object { $parts=$_ -split "`t",3; if($parts.Count -eq 3){[ordered]@{state=(Convert-CoreAudioStateCode ([uint32]$parts[0]));name=$parts[1];idHash=$parts[2]}} })
+    $targetEndpoints=@($renderEndpoints | Where-Object { $_.name -match 'OpenA2DP|OPPO' })
+    $endpointState=if($targetEndpoints.Count -gt 0){(@($targetEndpoints | ForEach-Object state | Sort-Object -Unique) -join ',')}else{'AbsentFromMmdevice'}
+    $endpointActive=[bool](@($targetEndpoints | Where-Object state -eq 'Active').Count -gt 0)
     $ctlStatus='unavailable'
     if(-not [string]::IsNullOrWhiteSpace($ctl) -and (Test-Path -LiteralPath $ctl)){try{$ctlStatus=((& $ctl status $DeviceAddress 2>&1 | Out-String).Trim()).Replace($DeviceAddress,'<redacted>')}catch{$ctlStatus='error: '+$_.Exception.Message}}
     $logWrite=$null
@@ -243,7 +262,7 @@ while([DateTime]::UtcNow -lt $deadline) {
     $state=if($apiRc -eq 0){[bool]$bt.connected}else{$null}
     # Each record captures independent OS views under one timestamp so a stale
     # Settings label can be compared with ACL, service, endpoint and log timestamp.
-    $row=[ordered]@{eventType='Sample';timestampUtc=$utc.ToString('o');timestampLocal=[DateTimeOffset]::Now.ToString('o');requestedState=$latestRequest;settingsDisplayedState=$latestSettingsState;bluetoothApiSuccess=($apiRc -eq 0);bluetoothApiResult=$apiRc;bluetoothConnected=$state;remembered=([bool]$bt.remembered);authenticated=([bool]$bt.authenticated);serviceState=if($svc){$svc.State}else{'Missing'};servicePid=if($svc){$svc.ProcessId}else{0};serviceProcessState=if($svcProcess){'Running'}else{'NotRunning'};serviceProcessStartUtc=if($svcProcess){$svcProcess.StartTime.ToUniversalTime().ToString('o')}else{$null};serviceLogLastWriteUtc=$logWrite;serviceLogActionCounts=$script:serviceLogActionCounters;openA2dpStatus=$ctlStatus;renderEndpointPresent=($endpointState -ne 'Absent');renderEndpointState=$endpointState;source='ReadOnlyHostSampler'}
+    $row=[ordered]@{eventType='Sample';timestampUtc=$utc.ToString('o');timestampLocal=[DateTimeOffset]::Now.ToString('o');requestedState=$latestRequest;settingsDisplayedState=$latestSettingsState;bluetoothApiSuccess=($apiRc -eq 0);bluetoothApiResult=$apiRc;bluetoothConnected=$state;remembered=([bool]$bt.remembered);authenticated=([bool]$bt.authenticated);serviceState=if($svc){$svc.State}else{'Missing'};servicePid=if($svc){$svc.ProcessId}else{0};serviceProcessState=if($svcProcess){'Running'}else{'NotRunning'};serviceProcessStartUtc=if($svcProcess){$svcProcess.StartTime.ToUniversalTime().ToString('o')}else{$null};serviceLogLastWriteUtc=$logWrite;serviceLogActionCounts=$script:serviceLogActionCounters;openA2dpStatus=$ctlStatus;renderEndpointPresent=($targetEndpoints.Count -gt 0);renderEndpointEnumerated=($targetEndpoints.Count -gt 0);renderEndpointActive=$endpointActive;renderEndpointState=$endpointState;renderEndpoints=$renderEndpoints;source='ReadOnlyHostSampler'}
     Write-JsonLine $eventsPath $row
     Start-Sleep -Milliseconds $IntervalMilliseconds
 }
