@@ -35,6 +35,10 @@ Read-only provider metadata inspection on `WIN2022-CODEX` confirmed that the pre
 
 No ETW session was started. A tool-policy check rejected a temporary `logman create trace` configuration-validation command before PowerShell launched, so collector-creation syntax is not claimed as validated. No provider channel, driver, service, or pairing setting changed. The next live capture should use a supported short-lived ETW route for the Bluetooth Policy provider and correlate its timestamp with the existing service counter log; sanitize `bthAddr` before any artifact is committed. This is additional setup evidence, not a substitute for the awake-earbud Settings Connect test.
 
+## Scope of OPPO's automatic-connection claim
+
+OPPO's official Enco Buds2 product page says “Instant Auto Connection” after a simple setup through a phone pop-up and says the buds connect automatically once the case is opened. Its footnote limits the quick-connection pop-up to supported ColorOS 11.0+ models. This documents a vendor phone feature; it does not specify Windows Server or guarantee that Windows will initiate an A2DP profile reconnect when the earbuds are removed from a closed case. The Windows test therefore remains a product-specific interoperability test, and must distinguish headset wake/advertising, Bluetooth ACL establishment, OpenA2DP profile channels, endpoint availability, and actual sound. Source: [OPPO Enco Buds2](https://www.oppo.com/en/accessories/oppo-enco-buds2/) (sections “Open Up Flash Connect” and footnote 8).
+
 ## Source pointers
 
 - `service/src/reconnect_policy.h`: intent state transitions and `should_attempt()` gate.
