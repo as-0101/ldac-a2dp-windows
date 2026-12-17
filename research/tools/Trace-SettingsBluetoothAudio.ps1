@@ -59,6 +59,10 @@ if ([string]::IsNullOrWhiteSpace($ctl)) {
         if (Test-Path -LiteralPath $candidateCtl) { $ctl=$candidateCtl; break }
     }
 }
+if ([string]::IsNullOrWhiteSpace($ctl) -and -not [string]::IsNullOrWhiteSpace($env:ProgramFiles)) {
+    $installedCtl=Join-Path $env:ProgramFiles 'OpenA2DP\oa2dpctl.exe'
+    if (Test-Path -LiteralPath $installedCtl) { $ctl=$installedCtl }
+}
 
 if (-not ('TraceHostOppo' -as [type])) {
     Add-Type -TypeDefinition @"
