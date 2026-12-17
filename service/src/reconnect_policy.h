@@ -9,6 +9,21 @@ enum class ProfileConnectPreference : unsigned long {
     UserDisconnected = 2,
 };
 
+constexpr ProfileConnectPreference decode_connect_preference(unsigned long value) noexcept
+{
+    switch (value) {
+    case static_cast<unsigned long>(ProfileConnectPreference::Unspecified):
+        return ProfileConnectPreference::Unspecified;
+    case static_cast<unsigned long>(ProfileConnectPreference::AutoReconnect):
+        return ProfileConnectPreference::AutoReconnect;
+    case static_cast<unsigned long>(ProfileConnectPreference::UserDisconnected):
+        return ProfileConnectPreference::UserDisconnected;
+    default:
+        // Fail closed for unknown persisted values.
+        return ProfileConnectPreference::UserDisconnected;
+    }
+}
+
 // A successful Connect remains the user's desired profile state across a transient link loss.
 // Only an explicit Windows Disconnect clears that intent and blocks ACL-driven retries.
 class ProfileConnectIntent final {

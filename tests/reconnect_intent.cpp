@@ -17,6 +17,19 @@ void check(bool condition, const char *label)
 
 int main()
 {
+    check(oa2dp::decode_connect_preference(0) ==
+              oa2dp::ProfileConnectPreference::Unspecified,
+          "persisted unspecified value remains idle after unpair");
+    check(oa2dp::decode_connect_preference(1) ==
+              oa2dp::ProfileConnectPreference::AutoReconnect,
+          "persisted auto reconnect value is restored");
+    check(oa2dp::decode_connect_preference(2) ==
+              oa2dp::ProfileConnectPreference::UserDisconnected,
+          "persisted manual disconnect value is restored");
+    check(oa2dp::decode_connect_preference(99) ==
+              oa2dp::ProfileConnectPreference::UserDisconnected,
+          "unknown persisted preference fails closed");
+
     oa2dp::ProfileConnectIntent intent;
 
     // A newly paired, disconnected peer is not contacted without a user/stack intent.

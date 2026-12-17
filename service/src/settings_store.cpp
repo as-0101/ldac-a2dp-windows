@@ -99,15 +99,7 @@ ProfileConnectPreference load_connect_preference(uint64_t bt_addr)
         return ProfileConnectPreference::UserDisconnected;
     if (type != REG_DWORD || bytes != sizeof(value))
         return ProfileConnectPreference::UserDisconnected;
-    switch (value) {
-    case static_cast<DWORD>(ProfileConnectPreference::AutoReconnect):
-        return ProfileConnectPreference::AutoReconnect;
-    case static_cast<DWORD>(ProfileConnectPreference::UserDisconnected):
-        return ProfileConnectPreference::UserDisconnected;
-    default:
-        // Fail closed for an unknown persisted value.
-        return ProfileConnectPreference::UserDisconnected;
-    }
+    return decode_connect_preference(value);
 }
 
 bool save_connect_preference(uint64_t bt_addr, ProfileConnectPreference preference)
