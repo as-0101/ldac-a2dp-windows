@@ -1,0 +1,9 @@
+# Capture bridge integration, prototype
+Portable adapter: wavert_capture.h. Builds as C11; target compiler C++ requires replacing the C compound literal in pcm_bridge.h with portable C/C++ initialization or keeping the adapter in a C TU. Only place it in a new HFP endpoint. No patch to the current OA2DP stereo branch.
+Microsoft reference: Windows-driver-samples/audio/sysvad/EndpointsCommon/minwavertstream.cpp blob adea0c824c0830fd213fd2f7061160e7f111c556, CMiniportWaveRTStream::WriteBytes. Original writes a tone at each position. In the HFP-specific implementation, replace the body with a call under the capture ring's dedicated lock:
+  hfp_capture_result r;
+  int ok = hfp_capture_write(session_capture_ring, session_generation,
+      reinterpret_cast<int16_t*>(m_pDmaBuffer), m_ulDmaBufferSize,
+      m_ullLinearPosition, ByteDisplacement, &r);
+The symbols session_capture_ring and session_generation are endpoint-owned, not present in SYSVAD. Keep WaveRT's existing position accounting, notification cadence and memory barrier when publishing bytes; an inactive/stale result requires endpoint/stream teardown synchronized with DMA callbacks, not advancing over untouched memory. If a stop races the callback, bound the stop while lock held and ensure no timer continues presenting capture data from the old session. Count transient active underruns and excessive lag as discontinuities; coalesce counters outside realtime. Verify all negotiated pin formats and allocations enforce block alignment=2, 1ch, 8000 samples/sec, 16-bit PCM. Verify the callback's IRQL, ownership, lock order, nonpaged placement, and exact meaning of linear position in the actual target fork before compiling. The captured content comes only from the SCO producer. No synthetic microphone.
+This is a tested copy loop adapter, not a buildable patch to a complete HFP WaveRT driver. Registration, topology, SCO integration, WDK build, signatures and target tests remain open.
