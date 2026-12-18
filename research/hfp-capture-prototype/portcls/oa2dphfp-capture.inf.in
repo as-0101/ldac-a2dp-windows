@@ -1,0 +1,22 @@
+; Intentionally non-installable template: .inf.in, placeholders and no SourceDisks
+; until actual signed binaries, factories, rollback and endpoint format are verified.
+[Version]
+Signature="$WINDOWS NT$"
+Class=MEDIA
+ClassGuid={4D36E96C-E325-11CE-BFC1-08002BE10318}
+Provider=%Provider%
+DriverVer=@VERIFIED_DRIVER_VERSION@
+CatalogFile=@SIGNED_HFP_CATALOG@
+
+[Manufacturer]
+%Provider%=Research,NTamd64.10.0...20348
+[Research.NTamd64.10.0...20348]
+%Description%=HfpCapture,ROOT\OA2DPHFP_CAPTURE_RESEARCH
+
+[HfpCapture.NT]
+; CopyFiles and AddInterface intentionally absent until real miniports exist;
+; the capture wave and topology reference strings must match registration.
+
+[Strings]
+Provider="OpenA2DP HFP Research"
+Description="OpenA2DP HFP Capture Research"

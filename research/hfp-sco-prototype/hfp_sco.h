@@ -13,7 +13,7 @@ extern "C" {
  * All provided context, codec and backend must outlive a non-IDLE engine. */
 enum { HFP_SCO_FRAME_SAMPLES_MAX = 160, HFP_SCO_PACKET_MAX = 512, HFP_SCO_RX_COUNT = 2 };
 typedef enum { HFP_SCO_IDLE, HFP_SCO_OPENING, HFP_SCO_RUNNING, HFP_SCO_DRAINING,
-               HFP_SCO_CLOSING, HFP_SCO_QUARANTINED } hfp_sco_state;
+               HFP_SCO_CLOSING, HFP_SCO_QUARANTINED, HFP_SCO_RETIRED } hfp_sco_state;
 typedef enum { HFP_SCO_OPEN, HFP_SCO_READ, HFP_SCO_WRITE, HFP_SCO_CLOSE } hfp_sco_op;
 typedef enum { HFP_SCO_OK, HFP_SCO_CANCELLED, HFP_SCO_ERROR,
                HFP_SCO_GONE_QUIESCED } hfp_sco_result;
@@ -93,8 +93,13 @@ int hfp_sco_start(hfp_sco *, uint64_t generation, uint64_t peer);
 void hfp_sco_pump(hfp_sco *, uint64_t generation);
 void hfp_sco_stop(hfp_sco *, uint64_t generation);
 void hfp_sco_complete(hfp_sco *, const hfp_sco_completion *);
-/* Only IDLE is proof that all borrows and the handle have been relinquished. */
+/* Only IDLE and RETIRED are proof that all borrows and the handle have been relinquished. */
 int hfp_sco_releasable(const hfp_sco *);
+/* WDK teardown only: caller has proved terminal lower removal, no future
+ * indications and all backend completion/loan rundown for this generation.
+ * Failed CLOSE, timeout or transport disconnect is not that proof. Never call
+ * this to obtain permission to reconnect the same backend. */
+int hfp_sco_confirm_provider_gone(hfp_sco *, uint64_t generation);
 #ifdef __cplusplus
 }
 #endif

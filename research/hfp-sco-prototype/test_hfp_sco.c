@@ -335,6 +335,10 @@ static void close_quarantines(void)
         CHECK(!hfp_sco_releasable(&s) && !hfp_sco_start(&s, 2, PEER));
         hfp_sco_stop(&s, 1);
         CHECK(m.attempts[HFP_SCO_CLOSE] == 1);
+        CHECK(!hfp_sco_confirm_provider_gone(&s, 2));
+        CHECK(hfp_sco_confirm_provider_gone(&s, 1));
+        CHECK(s.state == HFP_SCO_RETIRED && hfp_sco_releasable(&s));
+        CHECK(!hfp_sco_start(&s, 2, PEER));
     }
 }
 

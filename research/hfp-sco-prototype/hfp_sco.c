@@ -5,7 +5,8 @@ static int submit(hfp_sco *s, hfp_sco_slot *slot, hfp_sco_op op,
                   uint8_t *buffer, size_t length)
 {
     if (s->serial == UINT64_MAX) return 0;
-    slot->token = (hfp_sco_token){s->generation, ++s->serial, op};
+    const hfp_sco_token token = {s->generation, ++s->serial, op};
+    slot->token = token;
     slot->length = length;
     slot->pending = 1;
     slot->cancelling = 0;
@@ -235,6 +236,17 @@ void hfp_sco_complete(hfp_sco *s, const hfp_sco_completion *c)
 
 int hfp_sco_releasable(const hfp_sco *s)
 {
-    return s && s->initialized && s->state == HFP_SCO_IDLE && !s->channel &&
+    return s && s->initialized && (s->state == HFP_SCO_IDLE || s->state == HFP_SCO_RETIRED) &&
+           !s->channel &&
            !s->control.pending && !rx_pending(s) && !s->tx.pending;
+}
+
+int hfp_sco_confirm_provider_gone(hfp_sco *s, uint64_t generation)
+{
+    if (!s || !s->initialized || generation == 0 || generation != s->generation ||
+        s->state != HFP_SCO_QUARANTINED || s->control.pending || s->tx.pending ||
+        rx_pending(s)) return 0;
+    s->channel = 0;
+    s->state = HFP_SCO_RETIRED;
+    return 1;
 }
